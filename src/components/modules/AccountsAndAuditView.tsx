@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ShieldCheck, UserPlus } from 'lucide-react';
 import { apiRequest, ROLE_LABELS } from '../../lib/api';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount, UserRole } from '../../shared/types';
+import { ALL_MENU_PERMISSIONS } from './UserManagementView';
 
 interface AccountsAndAuditViewProps {
   user: UserAccount;
@@ -9,24 +10,7 @@ interface AccountsAndAuditViewProps {
   onRefresh: () => void;
 }
 
-const ALL_MODULES: Array<{ key: ModuleKey; label: string }> = [
-  { key: 'dashboard', label: 'Dasbor' },
-  { key: 'akun', label: 'Akun & Audit' },
-  { key: 'master', label: 'Data Master' },
-  { key: 'ppdb', label: 'PPDB' },
-  { key: 'jadwal_absensi', label: 'Jadwal & Absensi' },
-  { key: 'nilai_tahfidz', label: 'Nilai & Tahfidz' },
-  { key: 'kesiswaan', label: 'Kesiswaan' },
-  { key: 'keuangan', label: 'Keuangan' },
-  { key: 'portal_ortu', label: 'Portal Ortu' },
-  { key: 'identitas_web', label: 'Identitas & Web' },
-  { key: 'alumni', label: 'Alumni' },
-  { key: 'surat', label: 'Surat Menyurat' },
-  { key: 'buku_tamu', label: 'Buku Tamu' },
-  { key: 'uks', label: 'UKS Kesehatan' },
-  { key: 'kartu_siswa', label: 'Kartu Siswa QR' },
-  { key: 'silabus_lms', label: 'Silabus & LMS' },
-];
+const ALL_MODULES = ALL_MENU_PERMISSIONS;
 
 export function AccountsAndAuditView({ user, db, onRefresh }: AccountsAndAuditViewProps) {
   const [tab, setTab] = useState<'akun' | 'audit' | 'sandi'>('akun');

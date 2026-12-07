@@ -13,6 +13,7 @@ import {
   canEditGrades,
   computeFinalGrade,
   detectScheduleConflict,
+  formatPpdbRegistrationNumber,
   gradeObjectiveExam,
   parseCsvLines,
   validateMigrationRows,
@@ -20,11 +21,14 @@ import {
 } from './src/shared/sisitLogic';
 import type {
   GradeRecord,
+  ModuleKey,
   RealtimeMessage,
   SisitDatabase,
   Student,
+  Teacher,
   UnitCode,
   UserAccount,
+  UserRole,
 } from './src/shared/types';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -115,10 +119,24 @@ function buildScopedDatabase(user: UserAccount): SisitDatabase {
     return allowedUnits.has(b.unit);
   });
 
+  const visibleStudentClassIds = new Set(visibleStudents.map((s) => s.classId));
+  const canManageUsers =
+    isYayasan ||
+    user.permissions.includes('akun') ||
+    user.permissions.includes('manajemen_pengguna');
+
+  const visibleUsers = isYayasan
+    ? db.users
+    : canManageUsers
+      ? db.users.filter(
+          (u) => u.role !== 'YAYASAN' && u.units.some((unit) => allowedUnits.has(unit))
+        )
+      : db.users.filter((u) => u.id === user.id || u.role === 'WALI_KELAS' || u.role === 'GURU');
+
   return {
     identity: db.identity,
     webSections: db.webSections,
-    users: isYayasan || user.permissions.includes('akun') ? db.users : db.users.filter((u) => u.id === user.id || u.role === 'WALI_KELAS' || u.role === 'GURU'),
+    users: visibleUsers,
     academicYears: db.academicYears,
     classrooms: visibleClasses,
     subjects: db.subjects.filter((s) => isYayasan || allowedUnits.has(s.unit)),
@@ -127,7 +145,11 @@ function buildScopedDatabase(user: UserAccount): SisitDatabase {
     calendarEvents: db.calendarEvents.filter((e) => isYayasan || e.unit === 'ALL' || allowedUnits.has(e.unit)),
     ppdbWaves: db.ppdbWaves.filter((w) => isYayasan || allowedUnits.has(w.unit)),
     ppdbApplicants: isParent || isStudent ? [] : db.ppdbApplicants.filter((a) => isYayasan || allowedUnits.has(a.unit)),
-    schedules: db.schedules.filter((s) => isYayasan || allowedUnits.has(s.unit)),
+    schedules: db.schedules.filter((s) => {
+      if (isYayasan) return true;
+      if (isParent || isStudent) return visibleStudentClassIds.has(s.classId);
+      return allowedUnits.has(s.unit);
+    }),
     attendance: db.attendance.filter((a) => isYayasan || visibleStudentIds.has(a.studentId)),
     teacherAttendance: isParent || isStudent ? [] : db.teacherAttendance.filter((t) => isYayasan || allowedUnits.has(t.unit)),
     journals: isParent || isStudent ? [] : db.journals.filter((j) => isYayasan || allowedUnits.has(j.unit)),
@@ -199,11 +221,11 @@ app.post('/api/public/ppdb', (req, res) => {
     return;
   }
   const db = store.getDb();
-  const seq = String(db.ppdbApplicants.length + 1).padStart(3, '0');
-  const registrationNumber = `PPDB-${unit}-2027-${seq}`;
+  const registrationNumber = formatPpdbRegistrationNumber(unit as UnitCode, 'ONLINE', db.ppdbApplicants.length + 1);
   const created = {
     id: `app-${Date.now()}`,
     registrationNumber,
+    registrationChannel: 'ONLINE' as const,
     unit,
     waveId,
     studentName: String(studentName).trim(),
@@ -307,15 +329,22 @@ app.get('/api/workspace', requireAuth, (req: AuthenticatedRequest, res) => {
   });
 });
 
-// --- MODUL 1: AKUN & PERAN ---
+// --- MODUL 1 & MANAJEMEN PENGGUNA ---
+function canManageTargetUser(actor: UserAccount, targetRole: UserRole, targetUnits: UnitCode[]): boolean {
+  if (actor.role === 'YAYASAN') return true;
+  if (actor.role !== 'KEPALA_UNIT' && !actor.permissions.includes('manajemen_pengguna')) return false;
+  if (targetRole === 'YAYASAN') return false;
+  return targetUnits.length > 0 && targetUnits.every((u) => actor.units.includes(u));
+}
+
 app.post('/api/users', requireAuth, (req: AuthenticatedRequest, res) => {
-  if (req.user!.role !== 'YAYASAN') {
-    res.status(403).json({ error: 'Hanya Yayasan yang dapat membuat akun baru.' });
-    return;
-  }
-  const { name, email, role, units, permissions, password, isUksOfficer } = req.body || {};
+  const { name, email, role, units, permissions, password, isUksOfficer, homeroomClassId, linkedStudentIds } = req.body || {};
   if (!name || !email || !role || !Array.isArray(units) || units.length === 0) {
     res.status(400).json({ error: 'Data akun belum lengkap.' });
+    return;
+  }
+  if (!canManageTargetUser(req.user!, role as UserRole, units as UnitCode[])) {
+    res.status(403).json({ error: 'Anda tidak memiliki wewenang membuat akun untuk peran atau unit tersebut.' });
     return;
   }
   const db = store.getDb();
@@ -331,25 +360,68 @@ app.post('/api/users', requireAuth, (req: AuthenticatedRequest, res) => {
     units,
     active: true,
     isUksOfficer: Boolean(isUksOfficer),
+    homeroomClassId: homeroomClassId || undefined,
+    linkedStudentIds: Array.isArray(linkedStudentIds) ? linkedStudentIds : undefined,
     permissions: Array.isArray(permissions) ? permissions : ['dashboard'],
     createdAt: new Date().toISOString(),
   };
   db.users.push(created);
-  store.setUserPassword(created.id, password || 'amanah123');
-  store.addAuditLog(req.user!, 'TAMBAH_AKUN', 'Akun & Peran', `Membuat akun ${created.name} (${created.role}).`);
+  store.setUserPassword(created.id, password && String(password).length >= 6 ? String(password) : 'amanah123');
+  store.addAuditLog(req.user!, 'TAMBAH_AKUN', 'Manajemen Pengguna', `Membuat akun ${created.name} (${created.role}).`);
   store.persist();
   broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'users' }, timestamp: new Date().toISOString() });
   res.status(201).json(created);
 });
 
-app.patch('/api/users/:id/toggle', requireAuth, (req: AuthenticatedRequest, res) => {
-  if (req.user!.role !== 'YAYASAN') {
-    res.status(403).json({ error: 'Akses ditolak.' });
-    return;
-  }
+app.patch('/api/users/:id', requireAuth, (req: AuthenticatedRequest, res) => {
   const target = store.getDb().users.find((u) => u.id === req.params.id);
   if (!target) {
     res.status(404).json({ error: 'Akun tidak ditemukan.' });
+    return;
+  }
+  const { name, role, units, permissions, isUksOfficer, active, homeroomClassId, linkedStudentIds, password } = req.body || {};
+  const nextRole = (role || target.role) as UserRole;
+  const nextUnits = (Array.isArray(units) && units.length > 0 ? units : target.units) as UnitCode[];
+
+  if (
+    !canManageTargetUser(req.user!, target.role, target.units) ||
+    !canManageTargetUser(req.user!, nextRole, nextUnits)
+  ) {
+    res.status(403).json({ error: 'Akses edit akun dibatasi sesuai peran dan unit Anda.' });
+    return;
+  }
+
+  if (name && String(name).trim()) target.name = String(name).trim();
+  if (role) target.role = nextRole;
+  if (Array.isArray(units) && units.length > 0) target.units = nextUnits;
+  if (Array.isArray(permissions)) target.permissions = permissions as ModuleKey[];
+  if (typeof isUksOfficer === 'boolean') target.isUksOfficer = isUksOfficer;
+  if (typeof active === 'boolean' && target.id !== req.user!.id) target.active = active;
+  if (homeroomClassId !== undefined) target.homeroomClassId = homeroomClassId || undefined;
+  if (Array.isArray(linkedStudentIds)) target.linkedStudentIds = linkedStudentIds;
+
+  if (password && String(password).trim()) {
+    if (String(password).length < 6) {
+      res.status(400).json({ error: 'Kata sandi baru minimal 6 karakter.' });
+      return;
+    }
+    store.setUserPassword(target.id, String(password));
+  }
+
+  store.addAuditLog(req.user!, 'UBAH_AKUN', 'Manajemen Pengguna', `Memperbarui profil/akses akun ${target.name} (${target.role}).`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'users' }, timestamp: new Date().toISOString() });
+  res.json(target);
+});
+
+app.patch('/api/users/:id/toggle', requireAuth, (req: AuthenticatedRequest, res) => {
+  const target = store.getDb().users.find((u) => u.id === req.params.id);
+  if (!target) {
+    res.status(404).json({ error: 'Akun tidak ditemukan.' });
+    return;
+  }
+  if (!canManageTargetUser(req.user!, target.role, target.units) || target.id === req.user!.id) {
+    res.status(403).json({ error: 'Akses ditolak.' });
     return;
   }
   target.active = !target.active;
@@ -360,13 +432,13 @@ app.patch('/api/users/:id/toggle', requireAuth, (req: AuthenticatedRequest, res)
 });
 
 app.patch('/api/users/:id/permissions', requireAuth, (req: AuthenticatedRequest, res) => {
-  if (req.user!.role !== 'YAYASAN') {
-    res.status(403).json({ error: 'Akses ditolak.' });
-    return;
-  }
   const target = store.getDb().users.find((u) => u.id === req.params.id);
   if (!target) {
     res.status(404).json({ error: 'Akun tidak ditemukan.' });
+    return;
+  }
+  if (!canManageTargetUser(req.user!, target.role, target.units)) {
+    res.status(403).json({ error: 'Akses ditolak.' });
     return;
   }
   const { permissions, isUksOfficer } = req.body || {};
@@ -579,28 +651,241 @@ app.post('/api/master/subjects', requireAuth, (req: AuthenticatedRequest, res) =
   res.status(201).json(created);
 });
 
+// --- GURU & PEGAWAI CRUD ---
+function canManageStaff(user: UserAccount): boolean {
+  return (
+    user.role === 'YAYASAN' ||
+    user.role === 'KEPALA_UNIT' ||
+    user.role === 'TU' ||
+    user.permissions.includes('guru_pegawai') ||
+    user.permissions.includes('master')
+  );
+}
+
+app.post('/api/staff', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!canManageStaff(req.user!)) {
+    res.status(403).json({ error: 'Akses mengelola data guru & pegawai ditolak.' });
+    return;
+  }
+  const { name, nip, staffType, position, joinYear, units, subjectIds, employmentStatus, phone, email } = req.body || {};
+  if (!name || !nip || !Array.isArray(units) || units.length === 0) {
+    res.status(400).json({ error: 'Nama, NIP, dan minimal satu unit tugas wajib diisi.' });
+    return;
+  }
+  if (req.user!.role !== 'YAYASAN' && !units.every((u: UnitCode) => req.user!.units.includes(u))) {
+    res.status(403).json({ error: 'Tidak dapat menambah pegawai di luar unit wewenang Anda.' });
+    return;
+  }
+  const db = store.getDb();
+  const created: Teacher = {
+    id: `${staffType === 'PEGAWAI' ? 'stf' : 'tch'}-${Date.now()}`,
+    name: String(name).trim(),
+    nip: String(nip).trim(),
+    staffType: staffType === 'PEGAWAI' ? 'PEGAWAI' : 'GURU',
+    position: String(position || (staffType === 'PEGAWAI' ? 'Staf Administrasi' : 'Guru Mata Pelajaran')).trim(),
+    joinYear: String(joinYear || '2026').trim(),
+    units,
+    subjectIds: staffType === 'PEGAWAI' ? [] : Array.isArray(subjectIds) ? subjectIds : [],
+    employmentStatus: employmentStatus || 'Tetap Yayasan',
+    phone: String(phone || '-').trim(),
+    email: String(email || '-').trim(),
+  };
+  db.teachers.unshift(created);
+  store.addAuditLog(req.user!, 'TAMBAH_PEGAWAI', 'Guru & Pegawai', `Menambahkan ${created.staffType} ${created.name} (${created.nip}).`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'teachers' }, timestamp: new Date().toISOString() });
+  res.status(201).json(created);
+});
+
+app.patch('/api/staff/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!canManageStaff(req.user!)) {
+    res.status(403).json({ error: 'Akses mengelola data guru & pegawai ditolak.' });
+    return;
+  }
+  const db = store.getDb();
+  const staff = db.teachers.find((t) => t.id === req.params.id);
+  if (!staff) {
+    res.status(404).json({ error: 'Data guru/pegawai tidak ditemukan.' });
+    return;
+  }
+  if (req.user!.role !== 'YAYASAN' && !staff.units.some((u) => req.user!.units.includes(u))) {
+    res.status(403).json({ error: 'Data berada di luar unit wewenang Anda.' });
+    return;
+  }
+  const { name, nip, staffType, position, joinYear, units, subjectIds, employmentStatus, phone, email } = req.body || {};
+  if (name) staff.name = String(name).trim();
+  if (nip) staff.nip = String(nip).trim();
+  if (staffType === 'GURU' || staffType === 'PEGAWAI') staff.staffType = staffType;
+  if (position !== undefined) staff.position = String(position).trim();
+  if (joinYear !== undefined) staff.joinYear = String(joinYear).trim();
+  if (Array.isArray(units) && units.length > 0) staff.units = units;
+  if (Array.isArray(subjectIds)) staff.subjectIds = staff.staffType === 'PEGAWAI' ? [] : subjectIds;
+  if (employmentStatus) staff.employmentStatus = employmentStatus;
+  if (phone !== undefined) staff.phone = String(phone).trim();
+  if (email !== undefined) staff.email = String(email).trim();
+
+  store.addAuditLog(req.user!, 'UBAH_PEGAWAI', 'Guru & Pegawai', `Memperbarui data ${staff.name} (${staff.nip}).`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'teachers' }, timestamp: new Date().toISOString() });
+  res.json(staff);
+});
+
+app.delete('/api/staff/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!canManageStaff(req.user!)) {
+    res.status(403).json({ error: 'Akses ditolak.' });
+    return;
+  }
+  const db = store.getDb();
+  const idx = db.teachers.findIndex((t) => t.id === req.params.id);
+  if (idx < 0) {
+    res.status(404).json({ error: 'Data guru/pegawai tidak ditemukan.' });
+    return;
+  }
+  const target = db.teachers[idx];
+  if (req.user!.role !== 'YAYASAN' && !target.units.some((u) => req.user!.units.includes(u))) {
+    res.status(403).json({ error: 'Data berada di luar unit wewenang Anda.' });
+    return;
+  }
+  db.teachers.splice(idx, 1);
+  store.addAuditLog(req.user!, 'HAPUS_PEGAWAI', 'Guru & Pegawai', `Menghapus data ${target.name} (${target.nip}).`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'teachers' }, timestamp: new Date().toISOString() });
+  res.json({ ok: true });
+});
+
 app.post('/api/master/calendar', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!['YAYASAN', 'KEPALA_UNIT', 'TU'].includes(req.user!.role)) {
+    res.status(403).json({ error: 'Hanya Yayasan, Kepala Unit, atau TU yang dapat menambah agenda kalender akademik.' });
+    return;
+  }
   const { unit, title, date, category, description } = req.body || {};
   if (!title || !date) {
     res.status(400).json({ error: 'Judul dan tanggal kegiatan wajib diisi.' });
     return;
   }
+  const targetUnit = (unit || 'ALL') as UnitCode | 'ALL';
+  if (req.user!.role !== 'YAYASAN' && targetUnit !== 'ALL' && !req.user!.units.includes(targetUnit)) {
+    res.status(403).json({ error: 'Tidak dapat menambah agenda untuk unit lain.' });
+    return;
+  }
   const db = store.getDb();
   const created = {
     id: `cal-${Date.now()}`,
-    unit: unit || 'ALL',
+    unit: targetUnit,
     title: String(title).trim(),
     date,
     category: category || 'Kegiatan',
-    description: description || '',
+    description: String(description || '').trim(),
   };
   db.calendarEvents.push(created);
+  store.addAuditLog(req.user!, 'TAMBAH_AGENDA_KALENDER', 'Kalender Akademik', `Agenda "${created.title}" (${created.date}, Unit ${created.unit}).`);
   store.persist();
   broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'calendar' }, timestamp: new Date().toISOString() });
   res.status(201).json(created);
 });
 
-// --- MODUL 3: PPDB ---
+app.delete('/api/master/calendar/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!['YAYASAN', 'KEPALA_UNIT', 'TU'].includes(req.user!.role)) {
+    res.status(403).json({ error: 'Akses ditolak.' });
+    return;
+  }
+  const db = store.getDb();
+  const idx = db.calendarEvents.findIndex((e) => e.id === req.params.id);
+  if (idx < 0) {
+    res.status(404).json({ error: 'Agenda kalender tidak ditemukan.' });
+    return;
+  }
+  const ev = db.calendarEvents[idx];
+  if (req.user!.role !== 'YAYASAN' && ev.unit !== 'ALL' && !req.user!.units.includes(ev.unit)) {
+    res.status(403).json({ error: 'Tidak berhak menghapus agenda unit lain.' });
+    return;
+  }
+  db.calendarEvents.splice(idx, 1);
+  store.addAuditLog(req.user!, 'HAPUS_AGENDA_KALENDER', 'Kalender Akademik', `Menghapus agenda "${ev.title}".`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'calendar' }, timestamp: new Date().toISOString() });
+  res.json({ ok: true });
+});
+
+// --- MODUL 3: PPDB (ONLINE & OFFLINE LOKET TU) ---
+app.post('/api/ppdb/offline', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!req.user!.permissions.includes('ppdb') && req.user!.role !== 'YAYASAN') {
+    res.status(403).json({ error: 'Akses pendaftaran PPDB offline ditolak.' });
+    return;
+  }
+  const {
+    unit,
+    waveId,
+    studentName,
+    gender,
+    birthDate,
+    originSchool,
+    parentName,
+    parentPhone,
+    parentEmail,
+    address,
+    physicalDocs,
+    docsComplete,
+    selectionDate,
+  } = req.body || {};
+  if (!unit || !waveId || !studentName || !parentName || !parentPhone) {
+    res.status(400).json({ error: 'Unit, gelombang, nama calon siswa, nama orang tua, dan no. HP wajib diisi.' });
+    return;
+  }
+  if (req.user!.role !== 'YAYASAN' && !req.user!.units.includes(unit as UnitCode)) {
+    res.status(403).json({ error: 'Tidak dapat mendaftarkan calon siswa PPDB untuk unit lain.' });
+    return;
+  }
+  const db = store.getDb();
+  const registrationNumber = formatPpdbRegistrationNumber(unit as UnitCode, 'OFFLINE', db.ppdbApplicants.length + 1);
+  const docsList =
+    Array.isArray(physicalDocs) && physicalDocs.length > 0
+      ? physicalDocs
+      : ['Formulir Fisik Loket TU'];
+  const created = {
+    id: `app-off-${Date.now()}`,
+    registrationNumber,
+    registrationChannel: 'OFFLINE' as const,
+    unit: unit as UnitCode,
+    waveId: String(waveId),
+    studentName: String(studentName).trim(),
+    gender: gender === 'P' ? ('P' as const) : ('L' as const),
+    birthDate: birthDate || '2020-01-01',
+    originSchool: String(originSchool || '-').trim(),
+    parentName: String(parentName).trim(),
+    parentPhone: String(parentPhone).trim(),
+    parentEmail: String(parentEmail || '-').trim(),
+    address: String(address || '-').trim(),
+    docsStatus: docsComplete ? ('LENGKAP' as const) : ('KURANG' as const),
+    docsNote: docsComplete
+      ? `Berkas fisik lengkap diterima langsung di Loket TU oleh ${req.user!.name}.`
+      : `Pendaftaran offline dicatat di Loket TU oleh ${req.user!.name}. Berkas fisik menyusul.`,
+    uploadedDocs: docsList,
+    selectionDate: selectionDate || undefined,
+    selectionResult: 'MENUNGGU' as const,
+    decisionStatus: 'PROSES' as const,
+    createdAt: new Date().toISOString(),
+  };
+  db.ppdbApplicants.unshift(created);
+  db.notifications.unshift({
+    id: `ntf-${Date.now()}`,
+    targetRole: 'KEPALA_UNIT',
+    unit: unit as UnitCode,
+    title: `Pendaftar PPDB Offline (${unit})`,
+    message: `${created.studentName} didaftarkan via Loket TU (${registrationNumber}).`,
+    read: false,
+    createdAt: new Date().toISOString(),
+  });
+  store.addAuditLog(req.user!, 'DAFTAR_PPDB_OFFLINE', 'PPDB', `Mendaftarkan ${created.studentName} melalui loket offline (${registrationNumber}).`);
+  store.persist();
+  broadcastRealtime({
+    type: 'STATE_UPDATED',
+    payload: { entity: 'ppdb', action: 'CREATED_OFFLINE', registrationNumber },
+    timestamp: new Date().toISOString(),
+  });
+  res.status(201).json(created);
+});
+
 app.patch('/api/ppdb/applicants/:id', requireAuth, (req: AuthenticatedRequest, res) => {
   if (!req.user!.permissions.includes('ppdb') && req.user!.role !== 'YAYASAN') {
     res.status(403).json({ error: 'Akses ditolak.' });
@@ -650,7 +935,7 @@ app.patch('/api/ppdb/applicants/:id', requireAuth, (req: AuthenticatedRequest, r
         req.user!,
         'TERIMA_PPDB',
         'PPDB & Data Siswa',
-        `Calon ${applicant.studentName} diterima dan otomatis menjadi siswa aktif (NIS ${newNis}).`
+        `Calon ${applicant.studentName} (${applicant.registrationChannel || 'ONLINE'}) diterima dan otomatis menjadi siswa aktif (NIS ${newNis}).`
       );
     }
   }
@@ -659,12 +944,20 @@ app.patch('/api/ppdb/applicants/:id', requireAuth, (req: AuthenticatedRequest, r
   res.json(applicant);
 });
 
-// --- MODUL 4, 16, 17: JADWAL, ABSENSI, QR & JURNAL ---
+// --- MODUL 4, 16, 17 & KALENDER MAPEL ---
 app.post('/api/schedules', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!['YAYASAN', 'KEPALA_UNIT', 'TU', 'GURU', 'WALI_KELAS'].includes(req.user!.role)) {
+    res.status(403).json({ error: 'Siswa dan Orang Tua hanya dapat melihat jadwal pelajaran.' });
+    return;
+  }
   const db = store.getDb();
   const { unit, classId, subjectId, teacherId, day, startTime, endTime, room } = req.body || {};
   if (!unit || !classId || !subjectId || !teacherId || !day || !startTime || !endTime || !room) {
     res.status(400).json({ error: 'Seluruh field jadwal wajib diisi.' });
+    return;
+  }
+  if (req.user!.role !== 'YAYASAN' && !req.user!.units.includes(unit as UnitCode)) {
+    res.status(403).json({ error: 'Tidak dapat menyusun jadwal untuk unit di luar wewenang Anda.' });
     return;
   }
   const check = detectScheduleConflict({ unit, classId, subjectId, teacherId, day, startTime, endTime, room }, db.schedules);
@@ -684,9 +977,33 @@ app.post('/api/schedules', requireAuth, (req: AuthenticatedRequest, res) => {
     room: String(room).trim(),
   };
   db.schedules.push(created);
+  store.addAuditLog(req.user!, 'TAMBAH_JADWAL', 'Kalender Mata Pelajaran', `Slot jadwal ${day} ${startTime}-${endTime} (${room}) ditambahkan.`);
   store.persist();
   broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'schedules' }, timestamp: new Date().toISOString() });
   res.status(201).json(created);
+});
+
+app.delete('/api/schedules/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!['YAYASAN', 'KEPALA_UNIT', 'TU'].includes(req.user!.role)) {
+    res.status(403).json({ error: 'Hanya Yayasan, Kepala Unit, atau TU yang dapat menghapus slot jadwal.' });
+    return;
+  }
+  const db = store.getDb();
+  const idx = db.schedules.findIndex((s) => s.id === req.params.id);
+  if (idx < 0) {
+    res.status(404).json({ error: 'Slot jadwal tidak ditemukan.' });
+    return;
+  }
+  const slot = db.schedules[idx];
+  if (req.user!.role !== 'YAYASAN' && !req.user!.units.includes(slot.unit)) {
+    res.status(403).json({ error: 'Tidak berhak menghapus jadwal unit lain.' });
+    return;
+  }
+  db.schedules.splice(idx, 1);
+  store.addAuditLog(req.user!, 'HAPUS_JADWAL', 'Kalender Mata Pelajaran', `Menghapus slot jadwal ${slot.day} ${slot.startTime}-${slot.endTime}.`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'schedules' }, timestamp: new Date().toISOString() });
+  res.json({ ok: true });
 });
 
 app.post('/api/attendance/record', requireAuth, (req: AuthenticatedRequest, res) => {
@@ -1642,11 +1959,12 @@ app.post('/api/lms/courses/:id/forum', requireAuth, (req: AuthenticatedRequest, 
 });
 
 app.get('/api/backup', requireAuth, (req: AuthenticatedRequest, res) => {
-  if (req.user!.role !== 'YAYASAN') {
-    res.status(403).json({ error: 'Ekspor cadangan penuh hanya untuk Yayasan.' });
+  if (!['YAYASAN', 'KEPALA_UNIT', 'TU'].includes(req.user!.role)) {
+    res.status(403).json({ error: 'Ekspor cadangan data hanya untuk Yayasan, Kepala Unit, atau TU.' });
     return;
   }
-  res.json({ exportedAt: new Date().toISOString(), data: store.getDb() });
+  const scoped = req.user!.role === 'YAYASAN' ? store.getDb() : buildScopedDatabase(req.user!);
+  res.json({ exportedAt: new Date().toISOString(), data: scoped });
 });
 
 async function startServer() {

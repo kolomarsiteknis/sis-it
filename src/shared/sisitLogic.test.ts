@@ -10,7 +10,13 @@ import {
   parseCsvLines,
   gradeObjectiveExam,
   verifyStudentQrToken,
+  searchWorkspaceRecords,
+  formatPpdbRegistrationNumber,
+  buildMonthCalendarGrid,
+  calculateTeacherWeeklyLoad,
+  getDefaultNewModulePermissions,
 } from './sisitLogic';
+import { createSeedDatabase } from '../../server/seedData';
 import type { ScheduleSlot, Student, UserAccount, LmsCourse } from './types';
 
 test('detectScheduleConflict flags teacher overlap on same day', () => {
@@ -237,3 +243,62 @@ test('gradeObjectiveExam and verifyStudentQrToken work deterministically', () =>
   assert.equal(verifyStudentQrToken('SISIT-QR-ACTIVE-1', students).valid, true);
   assert.equal(verifyStudentQrToken('SISIT-QR-OLD-REVOKED', students).valid, false);
 });
+
+test('searchWorkspaceRecords filters students, teachers, and finance records by unit and role', () => {
+  const db = createSeedDatabase();
+  const yayasan = db.users.find((u) => u.role === 'YAYASAN')!;
+  const guru = db.users.find((u) => u.role === 'GURU')!;
+  const ortu = db.users.find((u) => u.role === 'ORANG_TUA')!;
+
+  // Yayasan searching "Zaidan" finds student and Zaidan's invoice in SD
+  const zaidanAll = searchWorkspaceRecords(db, yayasan, 'ALL', 'Zaidan');
+  assert.ok(zaidanAll.some((r) => r.category === 'STUDENT' && r.title.includes('Zaidan')));
+  assert.ok(zaidanAll.some((r) => r.category === 'FINANCE' && r.unitLabel === 'SD'));
+
+  // Filtering by TK hides SD results
+  const zaidanTk = searchWorkspaceRecords(db, yayasan, 'TK', 'Zaidan');
+  assert.equal(zaidanTk.length, 0);
+
+  // Searching teachers by name or NIP works across permitted units
+  const ridwanMatches = searchWorkspaceRecords(db, guru, 'ALL', 'Ridwan');
+  assert.ok(ridwanMatches.some((r) => r.category === 'TEACHER' && r.title.includes('Ridwan')));
+
+  // Guru without finance permission must NOT receive finance records in search
+  const guruFinanceSearch = searchWorkspaceRecords(db, guru, 'ALL', 'INV-');
+  assert.equal(guruFinanceSearch.length, 0);
+
+  // Parent only sees linked children (Nadia TK & Zaidan SD) and their finance records, never unrelated students (Rafi SMP)
+  const ortuUnrelated = searchWorkspaceRecords(db, ortu, 'ALL', 'Rafi');
+  assert.equal(ortuUnrelated.some((r) => r.category === 'STUDENT'), false);
+  const ortuLinkedFinance = searchWorkspaceRecords(db, ortu, 'ALL', 'Nadia');
+  assert.ok(ortuLinkedFinance.some((r) => r.category === 'STUDENT' && r.targetModule === 'portal_ortu'));
+  assert.ok(ortuLinkedFinance.some((r) => r.category === 'FINANCE' && r.targetModule === 'portal_ortu'));
+
+  // Staff with guru_pegawai permission routes teacher/staff search to guru_pegawai
+  const yayasanTeacher = searchWorkspaceRecords(db, yayasan, 'ALL', 'Hendra');
+  assert.ok(yayasanTeacher.some((r) => r.category === 'TEACHER' && r.targetModule === 'guru_pegawai'));
+});
+
+test('PPDB offline registration formatting, monthly calendar grid, teacher load, and role permission defaults work deterministically', () => {
+  assert.equal(formatPpdbRegistrationNumber('SD', 'ONLINE', 4), 'PPDB-SD-2027-004');
+  assert.equal(formatPpdbRegistrationNumber('SMP', 'OFFLINE', 12), 'PPDB-SMP-OFF-2027-012');
+
+  const dec2026 = buildMonthCalendarGrid(2026, 11);
+  assert.equal(dec2026.length % 7, 0);
+  const inMonthDays = dec2026.filter((c) => c.inCurrentMonth);
+  assert.equal(inMonthDays.length, 31);
+  assert.equal(inMonthDays[0].dateStr, '2026-12-01');
+  assert.equal(inMonthDays[30].dateStr, '2026-12-31');
+
+  const db = createSeedDatabase();
+  const ridwanLoad = calculateTeacherWeeklyLoad('tch-1', db.schedules);
+  assert.equal(ridwanLoad.sessions, 4);
+  assert.equal(ridwanLoad.totalMinutes, 360);
+  assert.equal(ridwanLoad.totalJp, 8);
+
+  const tuNewPerms = getDefaultNewModulePermissions('TU');
+  assert.ok(tuNewPerms.includes('kalender_akademik'));
+  assert.ok(tuNewPerms.includes('guru_pegawai'));
+  assert.equal(tuNewPerms.includes('manajemen_pengguna'), false);
+});
+

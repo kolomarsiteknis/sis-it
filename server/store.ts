@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { SisitDatabase, UserAccount } from '../src/shared/types';
 import { createSeedDatabase } from './seedData';
+import { getDefaultNewModulePermissions } from '../src/shared/sisitLogic';
 
 interface AuthCredentialRecord {
   userId: string;
@@ -39,6 +40,69 @@ export class SisitStore {
     this.bundle = this.loadOrInitialize();
   }
 
+  private migrateExistingBundle(bundle: PersistedBundle): boolean {
+    let changed = false;
+    const db = bundle.db;
+    const seed = createSeedDatabase();
+
+    // 1. Backfill permissions for the 5 new modules once if none are present across non-Yayasan users
+    const newKeys = new Set([
+      'kalender_akademik',
+      'kalender_mapel',
+      'manajemen_pengguna',
+      'guru_pegawai',
+      'laporan_dokumen',
+    ]);
+    const hasMigratedPermissions = db.users.some(
+      (u) => u.role !== 'YAYASAN' && u.permissions.some((p) => newKeys.has(p))
+    );
+    if (!hasMigratedPermissions) {
+      for (const u of db.users) {
+        const additions = getDefaultNewModulePermissions(u.role);
+        for (const k of additions) {
+          if (!u.permissions.includes(k)) {
+            u.permissions.push(k);
+          }
+        }
+      }
+      changed = true;
+    }
+
+    // 2. Backfill staffType on existing teachers and ensure seeded PEGAWAI records exist if missing
+    for (const t of db.teachers) {
+      if (!t.staffType) {
+        t.staffType = 'GURU';
+        changed = true;
+      }
+    }
+    if (!db.teachers.some((t) => t.staffType === 'PEGAWAI')) {
+      for (const seedStaff of seed.teachers.filter((t) => t.staffType === 'PEGAWAI')) {
+        if (!db.teachers.some((t) => t.id === seedStaff.id)) {
+          db.teachers.push(seedStaff);
+          changed = true;
+        }
+      }
+    }
+
+    // 3. Backfill registrationChannel on PPDB applicants and ensure sample OFFLINE applicant exists if none
+    for (const app of db.ppdbApplicants) {
+      if (!app.registrationChannel) {
+        app.registrationChannel = app.registrationNumber.includes('-OFF-') ? 'OFFLINE' : 'ONLINE';
+        changed = true;
+      }
+    }
+    if (!db.ppdbApplicants.some((a) => a.registrationChannel === 'OFFLINE')) {
+      for (const seedOff of seed.ppdbApplicants.filter((a) => a.registrationChannel === 'OFFLINE')) {
+        if (!db.ppdbApplicants.some((a) => a.id === seedOff.id)) {
+          db.ppdbApplicants.push(seedOff);
+          changed = true;
+        }
+      }
+    }
+
+    return changed;
+  }
+
   private loadOrInitialize(): PersistedBundle {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -48,6 +112,9 @@ export class SisitStore {
         const raw = fs.readFileSync(STORE_PATH, 'utf-8');
         const parsed = JSON.parse(raw) as PersistedBundle;
         if (parsed && parsed.db && parsed.credentials) {
+          if (this.migrateExistingBundle(parsed)) {
+            this.saveBundle(parsed);
+          }
           return parsed;
         }
       } catch {

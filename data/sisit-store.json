@@ -119,7 +119,12 @@
           "surat",
           "buku_tamu",
           "kartu_siswa",
-          "silabus_lms"
+          "silabus_lms",
+          "kalender_akademik",
+          "kalender_mapel",
+          "manajemen_pengguna",
+          "guru_pegawai",
+          "laporan_dokumen"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -144,7 +149,12 @@
           "surat",
           "buku_tamu",
           "kartu_siswa",
-          "silabus_lms"
+          "silabus_lms",
+          "kalender_akademik",
+          "kalender_mapel",
+          "manajemen_pengguna",
+          "guru_pegawai",
+          "laporan_dokumen"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -168,7 +178,11 @@
           "buku_tamu",
           "uks",
           "kartu_siswa",
-          "identitas_web"
+          "identitas_web",
+          "kalender_akademik",
+          "kalender_mapel",
+          "guru_pegawai",
+          "laporan_dokumen"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -188,7 +202,9 @@
           "jadwal_absensi",
           "nilai_tahfidz",
           "kesiswaan",
-          "silabus_lms"
+          "silabus_lms",
+          "kalender_akademik",
+          "kalender_mapel"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -210,7 +226,10 @@
           "kesiswaan",
           "portal_ortu",
           "uks",
-          "silabus_lms"
+          "silabus_lms",
+          "kalender_akademik",
+          "kalender_mapel",
+          "laporan_dokumen"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -230,7 +249,9 @@
           "dashboard",
           "jadwal_absensi",
           "nilai_tahfidz",
-          "silabus_lms"
+          "silabus_lms",
+          "kalender_akademik",
+          "kalender_mapel"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -252,7 +273,9 @@
           "dashboard",
           "portal_ortu",
           "uks",
-          "silabus_lms"
+          "silabus_lms",
+          "kalender_akademik",
+          "kalender_mapel"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       }
@@ -396,7 +419,8 @@
         ],
         "employmentStatus": "Tetap Yayasan",
         "phone": "081227001101",
-        "email": "guru@sitalhikmah.sch.id"
+        "email": "guru@sitalhikmah.sch.id",
+        "staffType": "GURU"
       },
       {
         "id": "tch-2",
@@ -411,7 +435,8 @@
         ],
         "employmentStatus": "Tetap Yayasan",
         "phone": "081227001102",
-        "email": "walikelas@sitalhikmah.sch.id"
+        "email": "walikelas@sitalhikmah.sch.id",
+        "staffType": "GURU"
       },
       {
         "id": "tch-3",
@@ -425,7 +450,8 @@
         ],
         "employmentStatus": "Tetap Yayasan",
         "phone": "081227001103",
-        "email": "rahma.tk@sitalhikmah.sch.id"
+        "email": "rahma.tk@sitalhikmah.sch.id",
+        "staffType": "GURU"
       },
       {
         "id": "tch-4",
@@ -439,7 +465,40 @@
         ],
         "employmentStatus": "Kontrak",
         "phone": "081227001104",
-        "email": "fajar.smp@sitalhikmah.sch.id"
+        "email": "fajar.smp@sitalhikmah.sch.id",
+        "staffType": "GURU"
+      },
+      {
+        "id": "stf-1",
+        "name": "Bapak Hendra Wijaya",
+        "nip": "TDK-2017-002",
+        "staffType": "PEGAWAI",
+        "position": "Kepala Tata Usaha & Operator Dapodik SD",
+        "joinYear": "2017",
+        "units": [
+          "SD"
+        ],
+        "subjectIds": [],
+        "employmentStatus": "Tetap Yayasan",
+        "phone": "081227002201",
+        "email": "tu.sd@sitalhikmah.sch.id"
+      },
+      {
+        "id": "stf-2",
+        "name": "Ibu Anisa Puspita, A.Md.Kep.",
+        "nip": "TDK-2021-009",
+        "staffType": "PEGAWAI",
+        "position": "Petugas UKS & Pengelola Perpustakaan Terpadu",
+        "joinYear": "2021",
+        "units": [
+          "TK",
+          "SD",
+          "SMP"
+        ],
+        "subjectIds": [],
+        "employmentStatus": "Kontrak",
+        "phone": "081227002202",
+        "email": "uks@sitalhikmah.sch.id"
       }
     ],
     "students": [
@@ -659,6 +718,31 @@
     ],
     "ppdbApplicants": [
       {
+        "id": "app-off-1796623107215",
+        "registrationNumber": "PPDB-TK-OFF-2027-005",
+        "registrationChannel": "OFFLINE",
+        "unit": "TK",
+        "waveId": "wav-tk-1",
+        "studentName": "Fathan Al-Farisi",
+        "gender": "L",
+        "birthDate": "2019-05-10",
+        "originSchool": "-",
+        "parentName": "Bapak Ridho Al-Farisi",
+        "parentPhone": "081288997766",
+        "parentEmail": "-",
+        "address": "-",
+        "docsStatus": "LENGKAP",
+        "docsNote": "Berkas fisik lengkap diterima langsung di Loket TU oleh Dr. H. Ahmad Zaki.",
+        "uploadedDocs": [
+          "Formulir Fisik TU",
+          "Fotokopi Akta Kelahiran",
+          "Fotokopi KK"
+        ],
+        "selectionResult": "MENUNGGU",
+        "decisionStatus": "PROSES",
+        "createdAt": "2026-12-07T05:58:27.215Z"
+      },
+      {
         "id": "app-1796620293231",
         "registrationNumber": "PPDB-SD-2027-003",
         "unit": "SD",
@@ -680,7 +764,8 @@
         "selectionResult": "LULUS_SELEKSI",
         "decisionStatus": "DITERIMA",
         "createdAt": "2026-12-07T05:11:33.231Z",
-        "convertedStudentId": "stu-1796620327064"
+        "convertedStudentId": "stu-1796620327064",
+        "registrationChannel": "ONLINE"
       },
       {
         "id": "app-1",
@@ -705,7 +790,8 @@
         "selectionDate": "2026-12-14 09:00",
         "selectionResult": "LULUS_SELEKSI",
         "decisionStatus": "PROSES",
-        "createdAt": "2026-12-01T09:15:00Z"
+        "createdAt": "2026-12-01T09:15:00Z",
+        "registrationChannel": "ONLINE"
       },
       {
         "id": "app-2",
@@ -727,7 +813,35 @@
         ],
         "selectionResult": "MENUNGGU",
         "decisionStatus": "PROSES",
-        "createdAt": "2026-12-03T10:30:00Z"
+        "createdAt": "2026-12-03T10:30:00Z",
+        "registrationChannel": "ONLINE"
+      },
+      {
+        "id": "app-3",
+        "registrationNumber": "PPDB-SMP-OFF-2027-003",
+        "registrationChannel": "OFFLINE",
+        "unit": "SMP",
+        "waveId": "wav-smp-1",
+        "studentName": "Bilal Al-Ghifari",
+        "gender": "L",
+        "birthDate": "2014-07-19",
+        "originSchool": "SDIT Al-Falah Sleman",
+        "parentName": "Bapak Hasan Basri",
+        "parentPhone": "081322110099",
+        "parentEmail": "hasan.basri@contoh.id",
+        "address": "Jl. Kaliurang KM 11, Ngaglik, Sleman",
+        "docsStatus": "LENGKAP",
+        "docsNote": "Berkas fisik (Akta, KK, Foto, Formulir Loket TU) diterima langsung.",
+        "uploadedDocs": [
+          "Formulir Fisik TU",
+          "Fotokopi Akta Kelahiran",
+          "Fotokopi KK",
+          "Pas Foto 3x4"
+        ],
+        "selectionDate": "2026-12-16 09:00",
+        "selectionResult": "MENUNGGU",
+        "decisionStatus": "PROSES",
+        "createdAt": "2026-12-05T11:20:00Z"
       }
     ],
     "schedules": [
@@ -1247,6 +1361,15 @@
     ],
     "notifications": [
       {
+        "id": "ntf-1796623107215",
+        "targetRole": "KEPALA_UNIT",
+        "unit": "TK",
+        "title": "Pendaftar PPDB Offline (TK)",
+        "message": "Fathan Al-Farisi didaftarkan via Loket TU (PPDB-TK-OFF-2027-005).",
+        "read": false,
+        "createdAt": "2026-12-07T05:58:27.215Z"
+      },
+      {
         "id": "ntf-1796620293231",
         "targetRole": "TU",
         "unit": "SD",
@@ -1625,6 +1748,15 @@
       }
     ],
     "auditLogs": [
+      {
+        "id": "aud-1796623107215-cfn1",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "DAFTAR_PPDB_OFFLINE",
+        "entity": "PPDB",
+        "detail": "Mendaftarkan Fathan Al-Farisi melalui loket offline (PPDB-TK-OFF-2027-005).",
+        "timestamp": "2026-12-07T05:58:27.215Z"
+      },
       {
         "id": "aud-1796620327064-b2jv",
         "actorName": "Dr. H. Ahmad Zaki",

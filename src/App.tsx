@@ -2,9 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Award,
   BookOpen,
+  Briefcase,
   CalendarCheck,
+  CalendarDays,
+  CalendarRange,
   CreditCard,
   FileSpreadsheet,
+  FileText,
   Globe,
   GraduationCap,
   HeartPulse,
@@ -16,6 +20,7 @@ import {
   QrCode,
   ShieldCheck,
   UserCheck,
+  UserCog,
   Users,
   Wallet,
   X,
@@ -29,8 +34,9 @@ import {
   useRealtimeSync,
   type PublicWebPayload,
 } from './lib/api';
-import { canAccessModule } from './shared/sisitLogic';
+import { canAccessModule, type GlobalSearchResult } from './shared/sisitLogic';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from './shared/types';
+import { GlobalSearchBar } from './components/GlobalSearchBar';
 import { PublicSchoolWeb } from './components/PublicSchoolWeb';
 import { PrintDocumentModal, type PrintableDoc } from './components/PrintDocumentModal';
 import { DashboardView } from './components/modules/DashboardView';
@@ -45,22 +51,32 @@ import { ParentPortalView } from './components/modules/ParentPortalView';
 import { IdentityAndWebConfigView } from './components/modules/IdentityAndWebConfigView';
 import { AdminOpsView } from './components/modules/AdminOpsView';
 import { SyllabusAndLmsView } from './components/modules/SyllabusAndLmsView';
+import { AcademicCalendarView } from './components/modules/AcademicCalendarView';
+import { SubjectCalendarView } from './components/modules/SubjectCalendarView';
+import { UserManagementView } from './components/modules/UserManagementView';
+import { TeachersAndStaffView } from './components/modules/TeachersAndStaffView';
+import { ReportsAndDocsView } from './components/modules/ReportsAndDocsView';
 
 const NAV_ITEMS: Array<{ key: ModuleKey; label: string; icon: typeof LayoutDashboard }> = [
-  { key: 'dashboard', label: 'Dasbor & Laporan', icon: LayoutDashboard },
+  { key: 'dashboard', label: 'Dasbor & Ringkasan', icon: LayoutDashboard },
+  { key: 'kalender_akademik', label: 'Kalender Akademik', icon: CalendarDays },
+  { key: 'kalender_mapel', label: 'Kalender Mata Pelajaran', icon: CalendarRange },
   { key: 'portal_ortu', label: 'Portal Ortu & Pesan', icon: MessageSquare },
-  { key: 'ppdb', label: 'PPDB Online', icon: UserCheck },
+  { key: 'ppdb', label: 'PPDB Online & Offline', icon: UserCheck },
   { key: 'master', label: 'Data Master & Impor', icon: FileSpreadsheet },
+  { key: 'guru_pegawai', label: 'Guru & Pegawai', icon: Briefcase },
   { key: 'jadwal_absensi', label: 'Jadwal, QR & KBM', icon: CalendarCheck },
   { key: 'nilai_tahfidz', label: 'Nilai, Rapor & Tahfidz', icon: Award },
   { key: 'silabus_lms', label: 'Silabus & LMS', icon: BookOpen },
   { key: 'kesiswaan', label: 'Kesiswaan & BK', icon: Users },
   { key: 'keuangan', label: 'Keuangan & SPP', icon: Wallet },
+  { key: 'laporan_dokumen', label: 'Laporan & Dokumen', icon: FileText },
   { key: 'kartu_siswa', label: 'Kartu Siswa QR', icon: CreditCard },
   { key: 'uks', label: 'Kesehatan (UKS)', icon: HeartPulse },
   { key: 'surat', label: 'Surat Menyurat', icon: Mail },
   { key: 'buku_tamu', label: 'Buku Tamu Digital', icon: QrCode },
   { key: 'alumni', label: 'Alumni & Tracer', icon: GraduationCap },
+  { key: 'manajemen_pengguna', label: 'Manajemen Pengguna', icon: UserCog },
   { key: 'identitas_web', label: 'Identitas & Web', icon: Globe },
   { key: 'akun', label: 'Akun & Audit Log', icon: ShieldCheck },
 ];
@@ -75,6 +91,12 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [printDoc, setPrintDoc] = useState<PrintableDoc | null>(null);
   const [liveNotice, setLiveNotice] = useState<string | null>(null);
+  const [navigationFocus, setNavigationFocus] = useState<{
+    key: number;
+    subTab?: string;
+    query?: string;
+    studentId?: string;
+  } | null>(null);
 
   const loadPublic = useCallback(async () => {
     const pub = await fetchPublicWeb();
@@ -116,8 +138,19 @@ export default function App() {
       loggedInUser.role === 'YAYASAN' || loggedInUser.units.length > 1 ? 'ALL' : loggedInUser.units[0] || 'ALL';
     setActiveUnit(defaultUnit);
     setActiveModule(loggedInUser.role === 'ORANG_TUA' ? 'portal_ortu' : 'dashboard');
+    setNavigationFocus(null);
     setViewMode('WORKSPACE');
     await loadWorkspace();
+  }
+
+  function handleSearchSelect(result: GlobalSearchResult) {
+    setActiveModule(result.targetModule);
+    setNavigationFocus({
+      key: Date.now(),
+      subTab: result.targetSubTab,
+      query: result.searchQuery,
+      studentId: result.studentId,
+    });
   }
 
   async function handleLogout() {
@@ -268,13 +301,13 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <header className="sticky top-0 z-10 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-10 min-h-16 py-2.5 md:py-0 md:h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               aria-label="Buka menu navigasi"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 cursor-pointer"
+              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 cursor-pointer shrink-0"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -285,6 +318,15 @@ export default function App() {
                 {allowedNav.find((n) => n.key === activeModule)?.label || 'Ruang Kerja'}
               </span>
             </div>
+          </div>
+
+          <div className="order-last basis-full w-full md:order-none md:basis-auto md:w-auto md:flex-1 flex md:justify-center">
+            <GlobalSearchBar
+              db={workspaceDb}
+              user={user}
+              activeUnit={activeUnit}
+              onSelectResult={handleSearchSelect}
+            />
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -302,7 +344,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <span className="hidden sm:inline text-xs text-slate-500 whitespace-nowrap">
+            <span className="hidden xl:inline text-xs text-slate-500 whitespace-nowrap">
               {wsConnected ? 'Sinkronisasi Aktif' : 'Menyambung...'}
             </span>
           </div>
@@ -324,14 +366,60 @@ export default function App() {
               onPrint={setPrintDoc}
             />
           )}
+          {activeModule === 'kalender_akademik' && (
+            <AcademicCalendarView
+              user={user}
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onRefresh={loadWorkspace}
+            />
+          )}
+          {activeModule === 'kalender_mapel' && (
+            <SubjectCalendarView
+              user={user}
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onRefresh={loadWorkspace}
+            />
+          )}
+          {activeModule === 'manajemen_pengguna' && (
+            <UserManagementView
+              user={user}
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onRefresh={loadWorkspace}
+            />
+          )}
+          {activeModule === 'guru_pegawai' && (
+            <TeachersAndStaffView
+              user={user}
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onRefresh={loadWorkspace}
+              navigationFocus={navigationFocus}
+            />
+          )}
+          {activeModule === 'laporan_dokumen' && (
+            <ReportsAndDocsView
+              user={user}
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onPrint={setPrintDoc}
+            />
+          )}
           {activeModule === 'akun' && (
             <AccountsAndAuditView user={user} db={workspaceDb} onRefresh={loadWorkspace} />
           )}
           {activeModule === 'master' && (
-            <MasterDataAndImportView db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />
+            <MasterDataAndImportView
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onRefresh={loadWorkspace}
+              navigationFocus={navigationFocus}
+            />
           )}
           {activeModule === 'ppdb' && (
-            <PpdbView db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />
+            <PpdbView user={user} db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />
           )}
           {activeModule === 'jadwal_absensi' && (
             <ScheduleAttendanceView user={user} db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />
@@ -355,6 +443,7 @@ export default function App() {
               activeUnit={activeUnit}
               onRefresh={loadWorkspace}
               onPrint={setPrintDoc}
+              navigationFocus={navigationFocus}
             />
           )}
           {activeModule === 'portal_ortu' && (
@@ -363,6 +452,7 @@ export default function App() {
               db={workspaceDb}
               onRefresh={loadWorkspace}
               onPrint={setPrintDoc}
+              navigationFocus={navigationFocus}
             />
           )}
           {activeModule === 'identitas_web' && (

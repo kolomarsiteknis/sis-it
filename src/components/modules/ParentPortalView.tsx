@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Bell, MessageSquare, Printer, Send } from 'lucide-react';
 import { apiRequest, formatRupiah } from '../../lib/api';
 import type { SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
@@ -9,13 +9,20 @@ interface ParentPortalViewProps {
   db: SisitDatabase;
   onRefresh: () => void;
   onPrint: (doc: PrintableDoc) => void;
+  navigationFocus?: { key: number; studentId?: string } | null;
 }
 
-export function ParentPortalView({ user, db, onRefresh, onPrint }: ParentPortalViewProps) {
+export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus }: ParentPortalViewProps) {
   const children = user.role === 'ORANG_TUA'
     ? db.students.filter((s) => (user.linkedStudentIds || []).includes(s.id))
     : db.students;
   const [selectedChildId, setSelectedChildId] = useState(children[0]?.id || '');
+
+  useEffect(() => {
+    if (navigationFocus?.studentId && children.some((c) => c.id === navigationFocus.studentId)) {
+      setSelectedChildId(navigationFocus.studentId);
+    }
+  }, [navigationFocus, children]);
 
   const activeChild = children.find((c) => c.id === selectedChildId) || children[0];
   const childClass = db.classrooms.find((c) => c.id === activeChild?.classId);

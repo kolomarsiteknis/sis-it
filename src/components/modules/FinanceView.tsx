@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Printer, Receipt } from 'lucide-react';
 import { apiRequest, formatRupiah } from '../../lib/api';
 import type { SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
@@ -10,11 +10,20 @@ interface FinanceViewProps {
   activeUnit: UnitCode | 'ALL';
   onRefresh: () => void;
   onPrint: (doc: PrintableDoc) => void;
+  navigationFocus?: { key: number; subTab?: string; query?: string } | null;
 }
 
-export function FinanceView({ user, db, activeUnit, onRefresh, onPrint }: FinanceViewProps) {
+export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigationFocus }: FinanceViewProps) {
   const [tab, setTab] = useState<'tagihan' | 'pembayaran' | 'keringanan' | 'tunggakan'>('tagihan');
+  const [financeSearch, setFinanceSearch] = useState('');
   const unitMatch = (u: UnitCode) => activeUnit === 'ALL' || u === activeUnit;
+
+  useEffect(() => {
+    if (!navigationFocus) return;
+    if (navigationFocus.subTab === 'pembayaran') setTab('pembayaran');
+    else if (navigationFocus.subTab === 'tagihan') setTab('tagihan');
+    if (navigationFocus.query !== undefined) setFinanceSearch(navigationFocus.query);
+  }, [navigationFocus]);
 
   const [monthLabel, setMonthLabel] = useState('Januari 2027');
   const [payInvoiceId, setPayInvoiceId] = useState(db.invoices.find((i) => i.status !== 'LUNAS')?.id || '');
@@ -26,8 +35,15 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint }: Financ
   const [waiverAmount, setWaiverAmount] = useState('150000');
   const [waiverReason, setWaiverReason] = useState('');
 
-  const visibleInvoices = db.invoices.filter((i) => unitMatch(i.unit));
-  const arrearsInvoices = visibleInvoices.filter((i) => i.status !== 'LUNAS');
+  const visibleInvoices = db.invoices.filter((i) => {
+    if (!unitMatch(i.unit)) return false;
+    if (!financeSearch.trim()) return true;
+    const st = db.students.find((s) => s.id === i.studentId);
+    return `${i.invoiceNumber} ${i.category} ${i.monthLabel} ${i.status} ${st?.name || ''} ${st?.nis || ''}`
+      .toLowerCase()
+      .includes(financeSearch.trim().toLowerCase());
+  });
+  const arrearsInvoices = db.invoices.filter((i) => unitMatch(i.unit) && i.status !== 'LUNAS');
 
   async function handleGenerateMonthly() {
     await apiRequest('/api/finance/generate-monthly', {
@@ -127,6 +143,16 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint }: Financ
           </div>
 
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-slate-900">Daftar Tagihan ({visibleInvoices.length})</h2>
+              <input
+                aria-label="Filter tagihan atau siswa"
+                value={financeSearch}
+                onChange={(e) => setFinanceSearch(e.target.value)}
+                placeholder="Cari no. tagihan atau nama siswa..."
+                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
+              />
+            </div>
             <table className="w-full text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
@@ -204,7 +230,26 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint }: Financ
           </form>
 
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
-            {db.payments.filter((p) => unitMatch(p.unit)).map((pay) => {
+            <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-slate-900">Riwayat Pembayaran</h2>
+              <input
+                aria-label="Filter pembayaran atau kuitansi"
+                value={financeSearch}
+                onChange={(e) => setFinanceSearch(e.target.value)}
+                placeholder="Cari no. kuitansi atau nama siswa..."
+                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
+              />
+            </div>
+            {db.payments
+              .filter((p) => {
+                if (!unitMatch(p.unit)) return false;
+                if (!financeSearch.trim()) return true;
+                const st = db.students.find((s) => s.id === p.studentId);
+                return `${p.receiptNumber} ${p.method} ${p.date} ${st?.name || ''} ${st?.nis || ''}`
+                  .toLowerCase()
+                  .includes(financeSearch.trim().toLowerCase());
+              })
+              .map((pay) => {
               const st = db.students.find((s) => s.id === pay.studentId);
               return (
                 <div key={pay.id} className="p-4 flex items-center justify-between gap-4">

@@ -11,6 +11,11 @@ export type UserRole =
 
 export type ModuleKey =
   | 'dashboard'
+  | 'kalender_akademik'
+  | 'kalender_mapel'
+  | 'manajemen_pengguna'
+  | 'guru_pegawai'
+  | 'laporan_dokumen'
   | 'akun'
   | 'master'
   | 'ppdb'
@@ -113,6 +118,9 @@ export interface Teacher {
   id: string;
   name: string;
   nip: string;
+  staffType?: 'GURU' | 'PEGAWAI';
+  position?: string;
+  joinYear?: string;
   units: UnitCode[];
   subjectIds: string[];
   employmentStatus: 'Tetap Yayasan' | 'Kontrak' | 'Honorer';
@@ -167,6 +175,7 @@ export interface PpdbWave {
 export interface PpdbApplicant {
   id: string;
   registrationNumber: string;
+  registrationChannel?: 'ONLINE' | 'OFFLINE';
   unit: UnitCode;
   waveId: string;
   studentName: string;

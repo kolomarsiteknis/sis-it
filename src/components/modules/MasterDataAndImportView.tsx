@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import type { MigrationValidationResult } from '../../shared/sisitLogic';
@@ -8,15 +8,28 @@ interface MasterDataAndImportViewProps {
   db: SisitDatabase;
   activeUnit: UnitCode | 'ALL';
   onRefresh: () => void;
+  navigationFocus?: { key: number; subTab?: string; query?: string } | null;
 }
 
 const SAMPLE_CSV = `NIS,NISN,Nama,Unit,Kelas,NamaOrtu,EmailOrtu
 2602088,0159988771,Bilal Al-Ghifari,SD,5A - Abu Bakar,Bapak Hasanudin,hasanudin@contoh.id
 2602089,0159988772,Khadijah Azzahra,SD,5A - Abu Bakar,Ibu Maryam,maryam@contoh.id`;
 
-export function MasterDataAndImportView({ db, activeUnit, onRefresh }: MasterDataAndImportViewProps) {
+export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationFocus }: MasterDataAndImportViewProps) {
   const [tab, setTab] = useState<'siswa' | 'guru' | 'rombel' | 'mapel' | 'kalender' | 'migrasi'>('siswa');
   const [search, setSearch] = useState('');
+  const [teacherSearch, setTeacherSearch] = useState('');
+
+  useEffect(() => {
+    if (!navigationFocus) return;
+    if (navigationFocus.subTab === 'guru') {
+      setTab('guru');
+      if (navigationFocus.query !== undefined) setTeacherSearch(navigationFocus.query);
+    } else if (navigationFocus.subTab === 'siswa') {
+      setTab('siswa');
+      if (navigationFocus.query !== undefined) setSearch(navigationFocus.query);
+    }
+  }, [navigationFocus]);
 
   // Add student state
   const [stUnit, setStUnit] = useState<UnitCode>(activeUnit === 'ALL' ? 'SD' : activeUnit);
@@ -262,8 +275,15 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh }: MasterDat
 
       {tab === 'guru' && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200">
+          <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-sm font-bold text-slate-900">Data Guru & Tenaga Kependidikan</h2>
+            <input
+              aria-label="Cari nama atau NIP guru"
+              value={teacherSearch}
+              onChange={(e) => setTeacherSearch(e.target.value)}
+              placeholder="Cari nama, NIP, atau email..."
+              className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
+            />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -277,15 +297,21 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh }: MasterDat
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {db.teachers.map((t) => (
-                  <tr key={t.id}>
-                    <td className="px-5 py-3 font-mono text-slate-500">{t.nip}</td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">{t.name}</td>
-                    <td className="px-4 py-3">{t.units.join(', ')}</td>
-                    <td className="px-4 py-3">{t.employmentStatus}</td>
-                    <td className="px-5 py-3 font-mono text-slate-600">{t.phone} · {t.email}</td>
-                  </tr>
-                ))}
+                {db.teachers
+                  .filter(
+                    (t) =>
+                      (activeUnit === 'ALL' || t.units.includes(activeUnit)) &&
+                      `${t.name} ${t.nip} ${t.email}`.toLowerCase().includes(teacherSearch.toLowerCase())
+                  )
+                  .map((t) => (
+                    <tr key={t.id}>
+                      <td className="px-5 py-3 font-mono text-slate-500">{t.nip}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">{t.name}</td>
+                      <td className="px-4 py-3">{t.units.join(', ')}</td>
+                      <td className="px-4 py-3">{t.employmentStatus}</td>
+                      <td className="px-5 py-3 font-mono text-slate-600">{t.phone} · {t.email}</td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>

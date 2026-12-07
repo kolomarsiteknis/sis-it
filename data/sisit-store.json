@@ -1,0 +1,1685 @@
+{
+  "db": {
+    "identity": {
+      "schoolName": "SIT Al-Hikmah Nusantara",
+      "yayasanName": "Yayasan Pendidikan Islam Al-Hikmah Nusantara",
+      "unitsActive": [
+        "TK",
+        "SD",
+        "SMP"
+      ],
+      "foundedYear": "2014",
+      "vision": "Menjadi sekolah Islam terpadu unggulan yang melahirkan generasi Qurani, berakhlak mulia, dan cakap teknologi.",
+      "mission": "Menyelenggarakan pendidikan terpadu antara nilai keislaman, tahfidz Al-Quran, dan kurikulum sains modern untuk jenjang TK, SD, dan SMP.",
+      "motto": "Berilmu, Beradab, dan Qurani",
+      "primaryColor": "#0B4F3A",
+      "logoUrl": "/src/assets/images/school_logo_emblem_1796619755667.jpg",
+      "yayasanLogoUrl": "/src/assets/images/school_logo_emblem_1796619755667.jpg",
+      "heroPhotoUrl": "/src/assets/images/hero_islamic_school_1796619755829.jpg",
+      "address": "Jl. Kaliurang KM 9,5 No. 48",
+      "village": "Sinduharjo",
+      "district": "Ngaglik",
+      "city": "Sleman",
+      "province": "DI Yogyakarta",
+      "postalCode": "55581",
+      "phone": "(0274) 884-512",
+      "email": "info@sitalhikmah.sch.id",
+      "website": "https://sitalhikmah.sch.id",
+      "npsn": "20409812",
+      "operationalPermit": "421.2/1094/DISDIK/2014",
+      "accreditation": "A (Unggul)",
+      "accreditationValidUntil": "2029-12-31",
+      "headmasterName": "Ustadz H. Fauzan Rahman, M.Pd.",
+      "yayasanChairName": "Dr. H. Ahmad Zaki, M.Ag.",
+      "letterheadTagline": "Terakreditasi A · Program Tahfidz & Sains Terpadu (TK · SD · SMP)",
+      "digitalStampText": "YAYASAN AL-HIKMAH NUSANTARA · RESMI"
+    },
+    "webSections": [
+      {
+        "id": "sec-1",
+        "key": "tentang",
+        "title": "Tentang Sekolah & Visi Misi",
+        "order": 1,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-2",
+        "key": "admission",
+        "title": "Informasi Penerimaan (Admission)",
+        "order": 2,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-3",
+        "key": "fasilitas",
+        "title": "Fasilitas Kampus Terpadu",
+        "order": 3,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-4",
+        "key": "ppdb",
+        "title": "Formulir Pendaftaran PPDB Online",
+        "order": 4,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-5",
+        "key": "artikel",
+        "title": "Berita & Pengumuman Terbaru",
+        "order": 5,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-6",
+        "key": "galeri",
+        "title": "Galeri Kegiatan Unit",
+        "order": 6,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-7",
+        "key": "alumni",
+        "title": "Jejak & Sebaran Alumni",
+        "order": 7,
+        "visibility": "PUBLIC"
+      },
+      {
+        "id": "sec-8",
+        "key": "brosur",
+        "title": "Unduh Brosur Sekolah",
+        "order": 8,
+        "visibility": "PUBLIC"
+      }
+    ],
+    "users": [
+      {
+        "id": "usr-yayasan",
+        "name": "Dr. H. Ahmad Zaki",
+        "email": "yayasan@sitalhikmah.sch.id",
+        "role": "YAYASAN",
+        "units": [
+          "TK",
+          "SD",
+          "SMP"
+        ],
+        "active": true,
+        "permissions": [
+          "dashboard",
+          "akun",
+          "master",
+          "ppdb",
+          "jadwal_absensi",
+          "nilai_tahfidz",
+          "kesiswaan",
+          "keuangan",
+          "portal_ortu",
+          "identitas_web",
+          "alumni",
+          "surat",
+          "buku_tamu",
+          "kartu_siswa",
+          "silabus_lms"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      },
+      {
+        "id": "usr-kepala-sd",
+        "name": "Ustadzah Siti Aminah, M.Pd.",
+        "email": "kepala.sd@sitalhikmah.sch.id",
+        "role": "KEPALA_UNIT",
+        "units": [
+          "SD"
+        ],
+        "active": true,
+        "permissions": [
+          "dashboard",
+          "master",
+          "ppdb",
+          "jadwal_absensi",
+          "nilai_tahfidz",
+          "kesiswaan",
+          "keuangan",
+          "alumni",
+          "surat",
+          "buku_tamu",
+          "kartu_siswa",
+          "silabus_lms"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      },
+      {
+        "id": "usr-tu-sd",
+        "name": "Bapak Hendra Wijaya",
+        "email": "tu.sd@sitalhikmah.sch.id",
+        "role": "TU",
+        "units": [
+          "SD"
+        ],
+        "active": true,
+        "isUksOfficer": true,
+        "permissions": [
+          "dashboard",
+          "master",
+          "ppdb",
+          "keuangan",
+          "alumni",
+          "surat",
+          "buku_tamu",
+          "uks",
+          "kartu_siswa",
+          "identitas_web"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      },
+      {
+        "id": "usr-guru-lintas",
+        "name": "Ustadz Muhammad Ridwan, Lc.",
+        "email": "guru@sitalhikmah.sch.id",
+        "role": "GURU",
+        "units": [
+          "SD",
+          "SMP"
+        ],
+        "teacherId": "tch-1",
+        "active": true,
+        "permissions": [
+          "dashboard",
+          "jadwal_absensi",
+          "nilai_tahfidz",
+          "kesiswaan",
+          "silabus_lms"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      },
+      {
+        "id": "usr-wali-5a",
+        "name": "Ustadzah Nurul Hidayah, S.Pd.",
+        "email": "walikelas@sitalhikmah.sch.id",
+        "role": "WALI_KELAS",
+        "units": [
+          "SD"
+        ],
+        "teacherId": "tch-2",
+        "homeroomClassId": "cls-sd-5a",
+        "active": true,
+        "permissions": [
+          "dashboard",
+          "jadwal_absensi",
+          "nilai_tahfidz",
+          "kesiswaan",
+          "portal_ortu",
+          "uks",
+          "silabus_lms"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      },
+      {
+        "id": "usr-siswa-smp",
+        "name": "Rafi Pratama Putra",
+        "email": "rafi.siswa@sitalhikmah.sch.id",
+        "role": "SISWA",
+        "units": [
+          "SMP"
+        ],
+        "linkedStudentIds": [
+          "stu-smp-1"
+        ],
+        "active": true,
+        "permissions": [
+          "dashboard",
+          "jadwal_absensi",
+          "nilai_tahfidz",
+          "silabus_lms"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      },
+      {
+        "id": "usr-ortu",
+        "name": "Bapak Budi Santoso",
+        "email": "ortu@sitalhikmah.sch.id",
+        "role": "ORANG_TUA",
+        "units": [
+          "TK",
+          "SD"
+        ],
+        "linkedStudentIds": [
+          "stu-tk-1",
+          "stu-sd-1"
+        ],
+        "active": true,
+        "permissions": [
+          "dashboard",
+          "portal_ortu",
+          "uks",
+          "silabus_lms"
+        ],
+        "createdAt": "2026-07-01T08:00:00Z"
+      }
+    ],
+    "academicYears": [
+      {
+        "id": "ay-2026",
+        "name": "2026/2027",
+        "semester": "Ganjil",
+        "startDate": "2026-07-13",
+        "endDate": "2026-12-19",
+        "active": true
+      },
+      {
+        "id": "ay-2025",
+        "name": "2025/2026",
+        "semester": "Genap",
+        "startDate": "2026-01-05",
+        "endDate": "2026-06-20",
+        "active": false
+      }
+    ],
+    "classrooms": [
+      {
+        "id": "cls-tk-b1",
+        "unit": "TK",
+        "academicYearId": "ay-2026",
+        "name": "TK B1 - Al-Fajr",
+        "gradeLevel": "TK B",
+        "homeroomTeacherId": "tch-3",
+        "capacity": 20
+      },
+      {
+        "id": "cls-sd-5a",
+        "unit": "SD",
+        "academicYearId": "ay-2026",
+        "name": "5A - Abu Bakar",
+        "gradeLevel": "Kelas 5",
+        "homeroomTeacherId": "tch-2",
+        "capacity": 28
+      },
+      {
+        "id": "cls-sd-6a",
+        "unit": "SD",
+        "academicYearId": "ay-2026",
+        "name": "6A - Umar bin Khattab",
+        "gradeLevel": "Kelas 6",
+        "homeroomTeacherId": "tch-1",
+        "capacity": 28
+      },
+      {
+        "id": "cls-smp-7a",
+        "unit": "SMP",
+        "academicYearId": "ay-2026",
+        "name": "7A - Salahuddin",
+        "gradeLevel": "Kelas 7",
+        "homeroomTeacherId": "tch-4",
+        "capacity": 30
+      }
+    ],
+    "subjects": [
+      {
+        "id": "sub-tk-islam",
+        "unit": "TK",
+        "code": "TK-ISL",
+        "name": "Pembiasaan Ibadah & Akhlak",
+        "category": "Keislaman",
+        "weeklyHours": 6
+      },
+      {
+        "id": "sub-sd-tahfidz",
+        "unit": "SD",
+        "code": "SD-THF",
+        "name": "Tahfidz Al-Quran",
+        "category": "Keislaman",
+        "weeklyHours": 4
+      },
+      {
+        "id": "sub-sd-arab",
+        "unit": "SD",
+        "code": "SD-ARB",
+        "name": "Bahasa Arab",
+        "category": "Keislaman",
+        "weeklyHours": 2
+      },
+      {
+        "id": "sub-sd-mtk",
+        "unit": "SD",
+        "code": "SD-MTK",
+        "name": "Matematika",
+        "category": "Umum",
+        "weeklyHours": 5
+      },
+      {
+        "id": "sub-sd-ipa",
+        "unit": "SD",
+        "code": "SD-IPA",
+        "name": "Ilmu Pengetahuan Alam",
+        "category": "Umum",
+        "weeklyHours": 4
+      },
+      {
+        "id": "sub-smp-tahfidz",
+        "unit": "SMP",
+        "code": "SMP-THF",
+        "name": "Tahfidz & Tahsin Terpadu",
+        "category": "Keislaman",
+        "weeklyHours": 4
+      },
+      {
+        "id": "sub-smp-ipa",
+        "unit": "SMP",
+        "code": "SMP-IPA",
+        "name": "IPA Terpadu & Robotika",
+        "category": "Umum",
+        "weeklyHours": 5
+      },
+      {
+        "id": "sub-smp-arab",
+        "unit": "SMP",
+        "code": "SMP-ARB",
+        "name": "Bahasa Arab",
+        "category": "Keislaman",
+        "weeklyHours": 3
+      }
+    ],
+    "teachers": [
+      {
+        "id": "tch-1",
+        "name": "Ustadz Muhammad Ridwan, Lc.",
+        "nip": "YYS-2016-004",
+        "units": [
+          "SD",
+          "SMP"
+        ],
+        "subjectIds": [
+          "sub-sd-tahfidz",
+          "sub-sd-arab",
+          "sub-smp-tahfidz",
+          "sub-smp-arab"
+        ],
+        "employmentStatus": "Tetap Yayasan",
+        "phone": "081227001101",
+        "email": "guru@sitalhikmah.sch.id"
+      },
+      {
+        "id": "tch-2",
+        "name": "Ustadzah Nurul Hidayah, S.Pd.",
+        "nip": "YYS-2018-011",
+        "units": [
+          "SD"
+        ],
+        "subjectIds": [
+          "sub-sd-mtk",
+          "sub-sd-ipa"
+        ],
+        "employmentStatus": "Tetap Yayasan",
+        "phone": "081227001102",
+        "email": "walikelas@sitalhikmah.sch.id"
+      },
+      {
+        "id": "tch-3",
+        "name": "Ustadzah Rahma Maulida, S.Pd.AUD",
+        "nip": "YYS-2019-015",
+        "units": [
+          "TK"
+        ],
+        "subjectIds": [
+          "sub-tk-islam"
+        ],
+        "employmentStatus": "Tetap Yayasan",
+        "phone": "081227001103",
+        "email": "rahma.tk@sitalhikmah.sch.id"
+      },
+      {
+        "id": "tch-4",
+        "name": "Ustadz Fajar Nugroho, M.Si.",
+        "nip": "YYS-2020-022",
+        "units": [
+          "SMP"
+        ],
+        "subjectIds": [
+          "sub-smp-ipa"
+        ],
+        "employmentStatus": "Kontrak",
+        "phone": "081227001104",
+        "email": "fajar.smp@sitalhikmah.sch.id"
+      }
+    ],
+    "students": [
+      {
+        "id": "stu-tk-1",
+        "nis": "2601001",
+        "nisn": "3201000011",
+        "name": "Nadia Azzahra Santoso",
+        "gender": "P",
+        "unit": "TK",
+        "classId": "cls-tk-b1",
+        "status": "AKTIF",
+        "parentName": "Bapak Budi Santoso",
+        "parentPhone": "081234567890",
+        "parentEmail": "ortu@sitalhikmah.sch.id",
+        "birthDate": "2020-08-17",
+        "address": "Perum Pesona Palagan Blok C-12, Sleman",
+        "bloodType": "O",
+        "emergencyContact": "081234567890 (Bapak Budi)",
+        "qrToken": "SISIT-QR-TK-2601001",
+        "qrIssuedAt": "2026-07-13T07:00:00Z",
+        "classHistory": [
+          {
+            "academicYear": "2025/2026",
+            "className": "TK A1 - Al-Falaq",
+            "unit": "TK"
+          }
+        ]
+      },
+      {
+        "id": "stu-sd-1",
+        "nis": "2202014",
+        "nisn": "0154829104",
+        "name": "Zaidan Fatih Santoso",
+        "gender": "L",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "status": "AKTIF",
+        "parentName": "Bapak Budi Santoso",
+        "parentPhone": "081234567890",
+        "parentEmail": "ortu@sitalhikmah.sch.id",
+        "birthDate": "2016-03-11",
+        "address": "Perum Pesona Palagan Blok C-12, Sleman",
+        "bloodType": "A",
+        "emergencyContact": "081234567890 (Bapak Budi)",
+        "qrToken": "SISIT-QR-SD-2202014",
+        "qrIssuedAt": "2026-07-13T07:00:00Z",
+        "classHistory": [
+          {
+            "academicYear": "2024/2025",
+            "className": "3A - Utsman",
+            "unit": "SD"
+          },
+          {
+            "academicYear": "2025/2026",
+            "className": "4A - Ali",
+            "unit": "SD"
+          }
+        ]
+      },
+      {
+        "id": "stu-sd-2",
+        "nis": "2202015",
+        "nisn": "0154829105",
+        "name": "Aisyah Humaira Putri",
+        "gender": "P",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "status": "AKTIF",
+        "parentName": "Ibu Dewi Lestari",
+        "parentPhone": "081398761234",
+        "parentEmail": "dewi.lestari@contoh.id",
+        "birthDate": "2016-06-22",
+        "address": "Jl. Damai No. 19, Ngaglik, Sleman",
+        "bloodType": "B",
+        "emergencyContact": "081398761234 (Ibu Dewi)",
+        "qrToken": "SISIT-QR-SD-2202015",
+        "qrIssuedAt": "2026-07-13T07:00:00Z",
+        "classHistory": [
+          {
+            "academicYear": "2025/2026",
+            "className": "4A - Ali",
+            "unit": "SD"
+          }
+        ]
+      },
+      {
+        "id": "stu-smp-1",
+        "nis": "2603001",
+        "nisn": "0139048112",
+        "name": "Rafi Pratama Putra",
+        "gender": "L",
+        "unit": "SMP",
+        "classId": "cls-smp-7a",
+        "status": "AKTIF",
+        "parentName": "Bapak Arif Pratama",
+        "parentPhone": "081567890123",
+        "parentEmail": "arif.pratama@contoh.id",
+        "birthDate": "2014-01-25",
+        "address": "Jl. Monjali No. 88, Sleman",
+        "bloodType": "AB",
+        "emergencyContact": "081567890123 (Bapak Arif)",
+        "qrToken": "SISIT-QR-SMP-2603001",
+        "qrIssuedAt": "2026-07-13T07:00:00Z",
+        "classHistory": [
+          {
+            "academicYear": "2025/2026",
+            "className": "6A - SD Al-Hikmah",
+            "unit": "SD"
+          }
+        ]
+      },
+      {
+        "id": "stu-smp-2",
+        "nis": "2603002",
+        "nisn": "0139048119",
+        "name": "Salma Khairunnisa",
+        "gender": "P",
+        "unit": "SMP",
+        "classId": "cls-smp-7a",
+        "status": "AKTIF",
+        "parentName": "Ibu Kartika Sari",
+        "parentPhone": "081711223344",
+        "parentEmail": "kartika@contoh.id",
+        "birthDate": "2014-05-09",
+        "address": "Jl. Palagan Tentara Pelajar KM 8",
+        "bloodType": "O",
+        "emergencyContact": "081711223344 (Ibu Kartika)",
+        "qrToken": "SISIT-QR-SMP-2603002",
+        "qrIssuedAt": "2026-07-13T07:00:00Z",
+        "classHistory": []
+      },
+      {
+        "id": "stu-1796620327064",
+        "nis": "2702006",
+        "nisn": "0170327064",
+        "name": "Hasan Al-Banna",
+        "gender": "L",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "status": "AKTIF",
+        "parentName": "Ibu Rahmawati",
+        "parentPhone": "081233445566",
+        "parentEmail": "rahma@contoh.id",
+        "birthDate": "2020-05-14",
+        "address": "Jl. Kaliurang KM 10",
+        "bloodType": "-",
+        "emergencyContact": "081233445566 (Ibu Rahmawati)",
+        "qrToken": "SISIT-QR-SD-D3161371",
+        "qrIssuedAt": "2026-12-07T05:12:07.064Z",
+        "classHistory": []
+      }
+    ],
+    "calendarEvents": [
+      {
+        "id": "cal-1",
+        "unit": "ALL",
+        "title": "Munaqosyah Tahfidz Semester Ganjil",
+        "date": "2026-12-12",
+        "category": "Ujian",
+        "description": "Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP."
+      },
+      {
+        "id": "cal-2",
+        "unit": "SD",
+        "title": "Field Trip Sains & Alam",
+        "date": "2026-12-15",
+        "category": "Kegiatan",
+        "description": "Kunjungan edukatif siswa kelas 5 & 6 ke observatorium dan kebun botani."
+      },
+      {
+        "id": "cal-3",
+        "unit": "ALL",
+        "title": "Pembagian Rapor Semester Ganjil",
+        "date": "2026-12-19",
+        "category": "Kegiatan",
+        "description": "Pengambilan rapor oleh orang tua dan konsultasi wali kelas."
+      }
+    ],
+    "ppdbWaves": [
+      {
+        "id": "wav-tk-1",
+        "unit": "TK",
+        "name": "Gelombang 1 TKIT Tahun Ajaran 2027/2028",
+        "academicYear": "2027/2028",
+        "quota": 40,
+        "startDate": "2026-11-01",
+        "endDate": "2027-01-31",
+        "feeInfo": "Pendaftaran Rp 250.000 · Daftar Ulang Rp 4.200.000",
+        "requirements": "Usia minimal 4 tahun (TK A) / 5 tahun (TK B), Akta Kelahiran, Kartu Keluarga, Pas Foto.",
+        "active": true
+      },
+      {
+        "id": "wav-sd-1",
+        "unit": "SD",
+        "name": "Gelombang 1 SDIT Tahun Ajaran 2027/2028",
+        "academicYear": "2027/2028",
+        "quota": 56,
+        "startDate": "2026-11-01",
+        "endDate": "2027-02-15",
+        "feeInfo": "Pendaftaran Rp 300.000 · Pengembangan Rp 7.500.000",
+        "requirements": "Usia minimal 6 tahun per Juli 2027, Akta Kelahiran, KK, Observasi Kesiapan Belajar.",
+        "active": true
+      },
+      {
+        "id": "wav-smp-1",
+        "unit": "SMP",
+        "name": "Gelombang 1 SMPIT Boarding & Fullday 2027/2028",
+        "academicYear": "2027/2028",
+        "quota": 60,
+        "startDate": "2026-11-01",
+        "endDate": "2027-02-28",
+        "feeInfo": "Pendaftaran Rp 350.000 · Pengembangan Rp 8.800.000",
+        "requirements": "Lulus SD/MI, Rapor kelas 4–5, Tes Baca Al-Quran & Akademik Dasar.",
+        "active": true
+      }
+    ],
+    "ppdbApplicants": [
+      {
+        "id": "app-1796620293231",
+        "registrationNumber": "PPDB-SD-2027-003",
+        "unit": "SD",
+        "waveId": "wav-sd-1",
+        "studentName": "Hasan Al-Banna",
+        "gender": "L",
+        "birthDate": "2020-05-14",
+        "originSchool": "TKIT Harapan",
+        "parentName": "Ibu Rahmawati",
+        "parentPhone": "081233445566",
+        "parentEmail": "rahma@contoh.id",
+        "address": "Jl. Kaliurang KM 10",
+        "docsStatus": "LENGKAP",
+        "docsNote": "Menunggu verifikasi berkas oleh TU unit.",
+        "uploadedDocs": [
+          "Akta Kelahiran.pdf",
+          "Kartu Keluarga.pdf"
+        ],
+        "selectionResult": "LULUS_SELEKSI",
+        "decisionStatus": "DITERIMA",
+        "createdAt": "2026-12-07T05:11:33.231Z",
+        "convertedStudentId": "stu-1796620327064"
+      },
+      {
+        "id": "app-1",
+        "registrationNumber": "PPDB-SD-2027-001",
+        "unit": "SD",
+        "waveId": "wav-sd-1",
+        "studentName": "Umar Faruq Hakim",
+        "gender": "L",
+        "birthDate": "2020-09-14",
+        "originSchool": "TKIT Harapan Bangsa",
+        "parentName": "Bapak Lukman Hakim",
+        "parentPhone": "081299001122",
+        "parentEmail": "lukman.hakim@contoh.id",
+        "address": "Jl. Magelang KM 7, Sleman",
+        "docsStatus": "LENGKAP",
+        "docsNote": "Akta, KK, dan Foto telah diverifikasi TU.",
+        "uploadedDocs": [
+          "Akta Kelahiran.pdf",
+          "Kartu Keluarga.pdf",
+          "Pas Foto 3x4.jpg"
+        ],
+        "selectionDate": "2026-12-14 09:00",
+        "selectionResult": "LULUS_SELEKSI",
+        "decisionStatus": "PROSES",
+        "createdAt": "2026-12-01T09:15:00Z"
+      },
+      {
+        "id": "app-2",
+        "registrationNumber": "PPDB-TK-2027-002",
+        "unit": "TK",
+        "waveId": "wav-tk-1",
+        "studentName": "Maryam Alifah",
+        "gender": "P",
+        "birthDate": "2022-02-10",
+        "originSchool": "KB Permata Bunda",
+        "parentName": "Ibu Nisa Rahmawati",
+        "parentPhone": "081344556677",
+        "parentEmail": "nisa.rahma@contoh.id",
+        "address": "Jl. Seturan Raya No. 12",
+        "docsStatus": "KURANG",
+        "docsNote": "Mohon unggah ulang scan Kartu Keluarga terbaru.",
+        "uploadedDocs": [
+          "Akta Kelahiran.pdf"
+        ],
+        "selectionResult": "MENUNGGU",
+        "decisionStatus": "PROSES",
+        "createdAt": "2026-12-03T10:30:00Z"
+      }
+    ],
+    "schedules": [
+      {
+        "id": "sch-1",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "subjectId": "sub-sd-tahfidz",
+        "teacherId": "tch-1",
+        "day": "Senin",
+        "startTime": "07:30",
+        "endTime": "09:00",
+        "room": "Ruang 5A"
+      },
+      {
+        "id": "sch-2",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "subjectId": "sub-sd-mtk",
+        "teacherId": "tch-2",
+        "day": "Senin",
+        "startTime": "09:15",
+        "endTime": "10:45",
+        "room": "Ruang 5A"
+      },
+      {
+        "id": "sch-3",
+        "unit": "SMP",
+        "classId": "cls-smp-7a",
+        "subjectId": "sub-smp-tahfidz",
+        "teacherId": "tch-1",
+        "day": "Senin",
+        "startTime": "09:15",
+        "endTime": "10:45",
+        "room": "Ruang 7A"
+      },
+      {
+        "id": "sch-4",
+        "unit": "SMP",
+        "classId": "cls-smp-7a",
+        "subjectId": "sub-smp-ipa",
+        "teacherId": "tch-4",
+        "day": "Selasa",
+        "startTime": "07:30",
+        "endTime": "09:00",
+        "room": "Lab Sains"
+      },
+      {
+        "id": "sch-5",
+        "unit": "TK",
+        "classId": "cls-tk-b1",
+        "subjectId": "sub-tk-islam",
+        "teacherId": "tch-3",
+        "day": "Senin",
+        "startTime": "08:00",
+        "endTime": "09:30",
+        "room": "Sentra Ibadah TK"
+      }
+    ],
+    "attendance": [
+      {
+        "id": "att-1",
+        "date": "2026-12-06",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "studentId": "stu-sd-1",
+        "status": "HADIR",
+        "method": "QR_SCAN",
+        "recordedBy": "Ustadzah Nurul Hidayah, S.Pd.",
+        "recordedAt": "2026-12-06T07:15:00Z"
+      },
+      {
+        "id": "att-2",
+        "date": "2026-12-06",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "studentId": "stu-sd-2",
+        "status": "HADIR",
+        "method": "MANUAL",
+        "recordedBy": "Ustadzah Nurul Hidayah, S.Pd.",
+        "recordedAt": "2026-12-06T07:20:00Z"
+      },
+      {
+        "id": "att-3",
+        "date": "2026-12-06",
+        "unit": "SMP",
+        "classId": "cls-smp-7a",
+        "studentId": "stu-smp-1",
+        "status": "HADIR",
+        "method": "QR_SCAN",
+        "recordedBy": "Ustadz Muhammad Ridwan, Lc.",
+        "recordedAt": "2026-12-06T07:18:00Z"
+      },
+      {
+        "id": "att-4",
+        "date": "2026-12-06",
+        "unit": "TK",
+        "classId": "cls-tk-b1",
+        "studentId": "stu-tk-1",
+        "status": "HADIR",
+        "method": "MANUAL",
+        "recordedBy": "Ustadzah Rahma Maulida, S.Pd.AUD",
+        "recordedAt": "2026-12-06T07:45:00Z"
+      }
+    ],
+    "teacherAttendance": [
+      {
+        "id": "tatt-1",
+        "date": "2026-12-06",
+        "unit": "SD",
+        "teacherId": "tch-1",
+        "scheduleId": "sch-1",
+        "status": "HADIR"
+      },
+      {
+        "id": "tatt-2",
+        "date": "2026-12-06",
+        "unit": "SMP",
+        "teacherId": "tch-1",
+        "scheduleId": "sch-3",
+        "status": "HADIR"
+      }
+    ],
+    "journals": [
+      {
+        "id": "jrn-1",
+        "date": "2026-12-06",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "scheduleId": "sch-1",
+        "subjectId": "sub-sd-tahfidz",
+        "teacherId": "tch-1",
+        "syllabusItemId": "syl-1",
+        "topic": "Murajaah Surah An-Naba ayat 1-20 & Makharijul Huruf",
+        "notes": "Seluruh siswa mengikuti setoran bergilir dengan lancar.",
+        "realizedHours": 2,
+        "filledAt": "2026-12-06T09:05:00Z"
+      }
+    ],
+    "leaveRequests": [
+      {
+        "id": "lv-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "date": "2026-12-08",
+        "type": "IZIN",
+        "reason": "Keperluan keluarga ke luar kota (acara khitanan sepupu).",
+        "submittedBy": "Bapak Budi Santoso",
+        "status": "MENUNGGU",
+        "createdAt": "2026-12-06T12:00:00Z"
+      }
+    ],
+    "gradeWeights": [
+      {
+        "unit": "TK",
+        "tugas": 0,
+        "ulangan": 0,
+        "uts": 0,
+        "uas": 0
+      },
+      {
+        "unit": "SD",
+        "tugas": 25,
+        "ulangan": 25,
+        "uts": 25,
+        "uas": 25
+      },
+      {
+        "unit": "SMP",
+        "tugas": 20,
+        "ulangan": 30,
+        "uts": 25,
+        "uas": 25
+      }
+    ],
+    "grades": [
+      {
+        "id": "grd-1",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "classId": "cls-sd-5a",
+        "subjectId": "sub-sd-mtk",
+        "semester": "Ganjil 2026/2027",
+        "tugas": 90,
+        "ulangan": 86,
+        "uts": 88,
+        "uas": 91,
+        "finalScore": 88.8,
+        "description": "Sangat menguasai operasi pecahan dan bangun ruang serta aktif berdiskusi.",
+        "attitude": "Sangat Baik",
+        "homeroomNote": "Pertahankan semangat belajar dan ketekunan murajaah harian.",
+        "verifiedByHomeroom": true,
+        "published": true
+      },
+      {
+        "id": "grd-2",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "classId": "cls-sd-5a",
+        "subjectId": "sub-sd-tahfidz",
+        "semester": "Ganjil 2026/2027",
+        "tugas": 92,
+        "ulangan": 90,
+        "uts": 94,
+        "uas": 92,
+        "finalScore": 92,
+        "description": "Hafalan lancar dengan makhroj yang tepat pada Juz 30.",
+        "attitude": "Sangat Baik",
+        "homeroomNote": "Pertahankan semangat belajar dan ketekunan murajaah harian.",
+        "verifiedByHomeroom": true,
+        "published": true
+      },
+      {
+        "id": "grd-3",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "classId": "cls-smp-7a",
+        "subjectId": "sub-smp-ipa",
+        "semester": "Ganjil 2026/2027",
+        "tugas": 88,
+        "ulangan": 84,
+        "uts": 86,
+        "uas": 90,
+        "finalScore": 86.9,
+        "description": "Terampil merangkai sensor dasar dan memahami metode ilmiah dengan baik.",
+        "attitude": "Sangat Baik",
+        "homeroomNote": "Aktif dalam praktikum laboratorium dan organisasi siswa.",
+        "verifiedByHomeroom": true,
+        "published": true
+      }
+    ],
+    "tkReports": [
+      {
+        "id": "tkr-1",
+        "studentId": "stu-tk-1",
+        "classId": "cls-tk-b1",
+        "semester": "Ganjil 2026/2027",
+        "motorik": "Ananda Nadia mampu menjaga keseimbangan saat berjalan di papan titian dan terampil menggunting pola geometri.",
+        "bahasa": "Ananda lancar bercerita kembali tentang kisah nabi dan aktif bertanya menggunakan kalimat lengkap.",
+        "sosial": "Ananda senang berbagi alat main bersama teman dan mau menunggu giliran wudhu dengan tertib.",
+        "kemandirian": "Ananda sudah terbiasa merapikan sepatu, tas, serta membuka bekal makan siang secara mandiri.",
+        "keislaman": "Ananda hafal doa sebelum belajar, doa untuk kedua orang tua, serta surat An-Nas sampai Al-Fil.",
+        "homeroomNote": "Perkembangan ananda sangat menggembirakan di semester ini. Terus dampingi pembiasaan adab di rumah.",
+        "verifiedByHomeroom": true,
+        "published": true
+      }
+    ],
+    "tahfidz": [
+      {
+        "id": "thf-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "semester": "Ganjil 2026/2027",
+        "targetSurah": "Juz 30 Tuntas + Al-Mulk",
+        "achievedSurah": "An-Naba - Al-Mursalat",
+        "achievedAyat": "Juz 30 (37 Surah) + Al-Mulk 1-15",
+        "fluency": "Mumtaz",
+        "notes": "Tajwid dan panjang pendek mad sudah konsisten.",
+        "updatedAt": "2026-12-05"
+      },
+      {
+        "id": "thf-2",
+        "studentId": "stu-smp-1",
+        "unit": "SMP",
+        "classId": "cls-smp-7a",
+        "semester": "Ganjil 2026/2027",
+        "targetSurah": "Juz 29 Tuntas",
+        "achievedSurah": "Al-Mulk - Al-Jinn",
+        "achievedAyat": "148 Ayat",
+        "fluency": "Jayyid Jiddan",
+        "notes": "Perlu penguatan waqaf pada surah Al-Muzzammil.",
+        "updatedAt": "2026-12-05"
+      }
+    ],
+    "extracurriculars": [
+      {
+        "id": "eks-1",
+        "unit": "SD",
+        "name": "Panahan Sunnah (Archery)",
+        "coachName": "Coach Dimas",
+        "schedule": "Sabtu 08:00 - 09:30",
+        "memberIds": [
+          "stu-sd-1",
+          "stu-sd-2"
+        ]
+      },
+      {
+        "id": "eks-2",
+        "unit": "SMP",
+        "name": "Klub Robotika & Sains",
+        "coachName": "Ustadz Fajar Nugroho",
+        "schedule": "Jumat 15:30 - 17:00",
+        "memberIds": [
+          "stu-smp-1",
+          "stu-smp-2"
+        ]
+      }
+    ],
+    "achievements": [
+      {
+        "id": "ach-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "title": "Juara 1 Musabaqah Hifdzil Quran Kategori Juz 30",
+        "level": "Kabupaten",
+        "date": "2026-10-18",
+        "certificateNumber": "PIAGAM/KAB/2026/88"
+      },
+      {
+        "id": "ach-2",
+        "studentId": "stu-smp-1",
+        "unit": "SMP",
+        "title": "Medali Perak Olimpiade Sains Nasional Tingkat Provinsi",
+        "level": "Provinsi",
+        "date": "2026-11-09",
+        "certificateNumber": "PIAGAM/PROV/2026/142"
+      }
+    ],
+    "behaviors": [
+      {
+        "id": "beh-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "date": "2026-11-20",
+        "type": "PEMBINAAN_BK",
+        "description": "Pendampingan manajemen waktu murajaah pagi sebelum masuk kelas.",
+        "points": 0,
+        "followUp": "Orang tua menyepakati jadwal murajaah ba-da Maghrib 15 menit.",
+        "recordedBy": "Ustadzah Nurul Hidayah, S.Pd."
+      }
+    ],
+    "feeRules": [
+      {
+        "id": "fee-tk-spp",
+        "unit": "TK",
+        "classNamePattern": "Semua TK",
+        "category": "SPP Bulanan",
+        "amount": 550000,
+        "isMonthlyAuto": true
+      },
+      {
+        "id": "fee-sd-spp",
+        "unit": "SD",
+        "classNamePattern": "Semua SD",
+        "category": "SPP Bulanan",
+        "amount": 750000,
+        "isMonthlyAuto": true
+      },
+      {
+        "id": "fee-smp-spp",
+        "unit": "SMP",
+        "classNamePattern": "Semua SMP",
+        "category": "SPP Bulanan",
+        "amount": 950000,
+        "isMonthlyAuto": true
+      },
+      {
+        "id": "fee-sd-keg",
+        "unit": "SD",
+        "classNamePattern": "Kelas 5-6",
+        "category": "Uang Kegiatan",
+        "amount": 350000,
+        "isMonthlyAuto": false
+      }
+    ],
+    "invoices": [
+      {
+        "id": "inv-1",
+        "invoiceNumber": "INV/TK/202612/001",
+        "studentId": "stu-tk-1",
+        "unit": "TK",
+        "category": "SPP Bulanan",
+        "monthLabel": "Desember 2026",
+        "amount": 550000,
+        "discountAmount": 0,
+        "paidAmount": 550000,
+        "status": "LUNAS",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-01T06:00:00Z"
+      },
+      {
+        "id": "inv-2",
+        "invoiceNumber": "INV/SD/202612/002",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "SPP Bulanan",
+        "monthLabel": "Desember 2026",
+        "amount": 750000,
+        "discountAmount": 0,
+        "paidAmount": 0,
+        "status": "BELUM_BAYAR",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-01T06:00:00Z"
+      },
+      {
+        "id": "inv-3",
+        "invoiceNumber": "INV/SD/202612/003",
+        "studentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "SPP Bulanan",
+        "monthLabel": "Desember 2026",
+        "amount": 750000,
+        "discountAmount": 150000,
+        "paidAmount": 600000,
+        "status": "LUNAS",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-01T06:00:00Z"
+      },
+      {
+        "id": "inv-4",
+        "invoiceNumber": "INV/SMP/202612/004",
+        "studentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "SPP Bulanan",
+        "monthLabel": "Desember 2026",
+        "amount": 950000,
+        "discountAmount": 0,
+        "paidAmount": 500000,
+        "status": "CICIL",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-01T06:00:00Z"
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-1",
+        "receiptNumber": "KW/TK/202612/001",
+        "invoiceId": "inv-1",
+        "studentId": "stu-tk-1",
+        "unit": "TK",
+        "amount": 550000,
+        "method": "TRANSFER",
+        "date": "2026-12-02",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "note": "Transfer BSI a.n Budi Santoso"
+      },
+      {
+        "id": "pay-2",
+        "receiptNumber": "KW/SMP/202612/002",
+        "invoiceId": "inv-4",
+        "studentId": "stu-smp-1",
+        "unit": "SMP",
+        "amount": 500000,
+        "method": "TUNAI",
+        "date": "2026-12-04",
+        "recordedBy": "TU SMP",
+        "note": "Pembayaran tahap pertama"
+      }
+    ],
+    "waivers": [
+      {
+        "id": "wai-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "reason": "Program Keringanan Bersaudara (memiliki adik aktif di unit TKIT).",
+        "requestedDiscount": 150000,
+        "status": "MENUNGGU_YAYASAN",
+        "requestedBy": "Bapak Hendra Wijaya",
+        "createdAt": "2026-12-05T10:00:00Z"
+      }
+    ],
+    "announcements": [
+      {
+        "id": "ann-1",
+        "title": "Pembukaan PPDB Gelombang 1 Tahun Ajaran 2027/2028 (TK, SD, SMP)",
+        "content": "Pendaftaran peserta didik baru SIT Al-Hikmah Nusantara telah resmi dibuka secara daring. Kuota terbatas per unit, tersedia jalur prestasi tahfidz dan keringanan bersaudara.",
+        "unit": "ALL",
+        "publishToWeb": true,
+        "category": "Artikel",
+        "authorName": "Tim Humas & PPDB Yayasan",
+        "createdAt": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ann-2",
+        "title": "Jadwal Munaqosyah Tahfidz Semester Ganjil Unit SD & SMP",
+        "content": "Pelaksanaan munaqosyah tahfidz akan berlangsung pada 12 Desember 2026 pukul 07.30 WIB. Mohon orang tua mendampingi murajaah ananda di rumah.",
+        "unit": "SD",
+        "classId": "cls-sd-5a",
+        "publishToWeb": false,
+        "category": "Pengumuman",
+        "authorName": "Ustadzah Siti Aminah, M.Pd.",
+        "createdAt": "2026-12-04T09:30:00Z"
+      },
+      {
+        "id": "ann-3",
+        "title": "Prestasi Siswa SDIT & SMPIT di Ajang Sains dan Tahfidz Provinsi",
+        "content": "Alhamdulillah, ananda Zaidan dan Rafi berhasil menorehkan prestasi membanggakan pada kompetisi tingkat kabupaten dan provinsi bulan ini.",
+        "unit": "ALL",
+        "publishToWeb": true,
+        "category": "Artikel",
+        "authorName": "Admin Yayasan",
+        "createdAt": "2026-12-05T14:00:00Z"
+      }
+    ],
+    "messages": [
+      {
+        "id": "msg-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "senderId": "usr-ortu",
+        "senderName": "Bapak Budi Santoso",
+        "senderRole": "ORANG_TUA",
+        "body": "Assalamualaikum Ustadzah, untuk kegiatan Field Trip tanggal 15 Desember apakah ananda membawa baju ganti?",
+        "createdAt": "2026-12-06T08:15:00Z"
+      },
+      {
+        "id": "msg-2",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "senderId": "usr-wali-5a",
+        "senderName": "Ustadzah Nurul Hidayah, S.Pd.",
+        "senderRole": "WALI_KELAS",
+        "body": "Waalaikumussalam Bapak, betul mohon dibawakan kaos olahraga cadangan dan botol minum bertali.",
+        "createdAt": "2026-12-06T08:22:00Z"
+      }
+    ],
+    "notifications": [
+      {
+        "id": "ntf-1796620293231",
+        "targetRole": "TU",
+        "unit": "SD",
+        "title": "Pendaftar PPDB Baru (SD)",
+        "message": "Hasan Al-Banna mendaftar melalui portal publik (PPDB-SD-2027-003).",
+        "read": false,
+        "createdAt": "2026-12-07T05:11:33.231Z"
+      },
+      {
+        "id": "ntf-1",
+        "targetRole": "ORANG_TUA",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "title": "Tagihan SPP Desember 2026",
+        "message": "Tagihan SPP bulan Desember 2026 untuk Zaidan Fatih Santoso sebesar Rp 750.000 telah terbit.",
+        "read": false,
+        "createdAt": "2026-12-01T06:05:00Z"
+      },
+      {
+        "id": "ntf-2",
+        "targetRole": "ORANG_TUA",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "title": "Rapor Semester Ganjil Terbit",
+        "message": "Nilai dan rapor terverifikasi untuk Zaidan Fatih Santoso sudah dapat dilihat dan dicetak.",
+        "read": false,
+        "createdAt": "2026-12-05T16:00:00Z"
+      }
+    ],
+    "alumni": [
+      {
+        "id": "alm-1",
+        "studentId": "stu-old-1",
+        "name": "Muhammad Farhan Al-Ayyubi",
+        "unit": "SMP",
+        "graduationYear": "2025",
+        "phone": "081900112233",
+        "email": "farhan.alumni@contoh.id",
+        "pathway": "MONDOK",
+        "institutionName": "Pondok Pesantren Modern Darussalam",
+        "achievementNote": "Hafidz 15 Juz saat lulus SMPIT."
+      },
+      {
+        "id": "alm-2",
+        "studentId": "stu-old-2",
+        "name": "Siti Fatimah Az-Zahra",
+        "unit": "SMP",
+        "graduationYear": "2025",
+        "phone": "081900112244",
+        "email": "fatimah.alumni@contoh.id",
+        "pathway": "LANJUT_JENJANG",
+        "institutionName": "MAN Insan Cendekia",
+        "achievementNote": "Diterima melalui jalur prestasi sains."
+      },
+      {
+        "id": "alm-3",
+        "studentId": "stu-old-3",
+        "name": "Ahmad Yusuf",
+        "unit": "SMP",
+        "graduationYear": "2022",
+        "phone": "081900112255",
+        "email": "yusuf.alumni@contoh.id",
+        "pathway": "KULIAH",
+        "institutionName": "Universitas Gadjah Mada — Teknik Informatika"
+      },
+      {
+        "id": "alm-4",
+        "studentId": "stu-old-4",
+        "name": "Hana Khairani",
+        "unit": "SMP",
+        "graduationYear": "2021",
+        "phone": "081900112266",
+        "email": "hana.alumni@contoh.id",
+        "pathway": "BEKERJA",
+        "institutionName": "Analis Edukasi Digital Yogyakarta"
+      }
+    ],
+    "letters": [
+      {
+        "id": "let-1",
+        "direction": "MASUK",
+        "unit": "SD",
+        "letterNumber": "421/DISDIK/XI/2026",
+        "date": "2026-12-02",
+        "counterparty": "Dinas Pendidikan Kabupaten Sleman",
+        "subject": "Undangan Rapat Koordinasi Kurikulum & Dapodik Semester Genap",
+        "category": "Dinas",
+        "fileSummary": "Surat_Undangan_Dinas_Des2026.pdf",
+        "dispositionTo": "Kepala Unit SD & Operator TU",
+        "dispositionInstruction": "Mohon hadir dan siapkan rekap ekspor Dapodik terbaru.",
+        "dispositionDeadline": "2026-12-08",
+        "dispositionStatus": "BELUM_DITINDAKLANJUTI"
+      },
+      {
+        "id": "let-2",
+        "direction": "KELUAR",
+        "unit": "SD",
+        "letterNumber": "042/SKET/SDIT-AH/XII/2026",
+        "date": "2026-12-04",
+        "counterparty": "Orang Tua Zaidan Fatih Santoso",
+        "subject": "Surat Keterangan Siswa Aktif untuk Lomba MHQ",
+        "category": "Keterangan Siswa",
+        "fileSummary": "Menerangkan bahwa Zaidan Fatih Santoso tercatat sebagai siswa aktif kelas 5A.",
+        "signerName": "Ustadzah Siti Aminah, M.Pd."
+      }
+    ],
+    "guestbook": [
+      {
+        "id": "gst-1",
+        "unit": "SD",
+        "visitorName": "Bapak Lukman Hakim",
+        "organization": "Calon Wali Murid PPDB",
+        "purpose": "Konsultasi jadwal observasi PPDB SDIT",
+        "targetPerson": "Bapak Hendra Wijaya (TU SD)",
+        "checkInTime": "2026-12-06T09:10:00Z",
+        "checkOutTime": "2026-12-06T09:45:00Z",
+        "receiverName": "Bapak Hendra Wijaya",
+        "selfCheckIn": false
+      }
+    ],
+    "uksVisits": [
+      {
+        "id": "uks-1",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "date": "2026-12-05",
+        "complaint": "Pusing ringan setelah olahraga pagi",
+        "temperature": "36.8 °C",
+        "bloodPressure": "100/70 mmHg",
+        "treatment": "Istirahat 30 menit di ruang UKS dan diberi air mineral hangat.",
+        "medicine": "Tanpa obat kimia (observasi istirahat)",
+        "referred": false,
+        "allergyNote": "Alergi dingin berlebih",
+        "recordedBy": "Bapak Hendra Wijaya (Petugas UKS)"
+      }
+    ],
+    "syllabus": [
+      {
+        "id": "syl-1",
+        "unit": "SD",
+        "subjectId": "sub-sd-tahfidz",
+        "classId": "cls-sd-5a",
+        "meetingNumber": 1,
+        "competency": "KD 3.1 Membaca dan menghafal Surah An-Naba sesuai kaidah mad",
+        "topic": "Talaqqi & Murajaah Surah An-Naba ayat 1-20",
+        "durationMinutes": 90,
+        "teachingDocName": "RPP_Tahfidz_5A_Pertemuan1.pdf"
+      },
+      {
+        "id": "syl-2",
+        "unit": "SD",
+        "subjectId": "sub-sd-mtk",
+        "classId": "cls-sd-5a",
+        "meetingNumber": 1,
+        "competency": "KD 3.2 Penjumlahan dan pengurangan pecahan berpenyebut berbeda",
+        "topic": "Konsep Pecahan Senilai & KPK Penyebut",
+        "durationMinutes": 90,
+        "teachingDocName": "Modul_Matematika_5A_Pecahan.pdf"
+      },
+      {
+        "id": "syl-3",
+        "unit": "SMP",
+        "subjectId": "sub-smp-ipa",
+        "classId": "cls-smp-7a",
+        "meetingNumber": 1,
+        "competency": "KD 3.1 Pengukuran besaran pokok, turunan, dan konversi satuan",
+        "topic": "Praktikum Alat Ukur Panjang, Massa, dan Waktu",
+        "durationMinutes": 90,
+        "teachingDocName": "Silabus_IPA_7A_Ganjil.pdf"
+      }
+    ],
+    "lmsCourses": [
+      {
+        "id": "lms-smp-ipa",
+        "unit": "SMP",
+        "subjectId": "sub-smp-ipa",
+        "classId": "cls-smp-7a",
+        "teacherId": "tch-4",
+        "title": "IPA Terpadu & Robotika — Kelas 7A",
+        "description": "Kursus terhubung silabus untuk materi pengukuran ilmiah, energi, dan dasar sensor mikrokontroler.",
+        "liveSessionUrl": "https://meet.jit.si/sisit-smp-7a-ipa",
+        "liveSessionSchedule": "Kamis, 13:00 - 14:00 WIB",
+        "materials": [
+          {
+            "id": "mat-1",
+            "syllabusItemId": "syl-3",
+            "title": "Slide Pertemuan 1: Besaran Pokok & Alat Ukur Presisi",
+            "type": "SLIDE",
+            "urlOrSummary": "Materi pengenalan jangka sorong, mikrometer sekrup, dan ketelitian ukur.",
+            "openedByStudentIds": [
+              "stu-smp-1"
+            ]
+          },
+          {
+            "id": "mat-2",
+            "syllabusItemId": "syl-3",
+            "title": "Video Praktikum Laboratorium Pengukuran",
+            "type": "VIDEO",
+            "urlOrSummary": "Demonstrasi penggunaan jangka sorong di Lab Sains SMPIT.",
+            "openedByStudentIds": []
+          }
+        ],
+        "assignments": [
+          {
+            "id": "asg-1",
+            "title": "Laporan Praktikum Pengukuran Benda di Rumah",
+            "syllabusItemId": "syl-3",
+            "dueDate": "2026-12-12",
+            "description": "Ukur 3 benda di sekitar rumah dan tuliskan hasil konversi ke satuan SI.",
+            "submissions": [
+              {
+                "studentId": "stu-smp-1",
+                "answerText": "1. Buku tulis: panjang 21 cm = 0,21 m. 2. Meja belajar: lebar 60 cm = 0,6 m.",
+                "submittedAt": "2026-12-05T15:20:00Z",
+                "score": 90,
+                "feedback": "Rapi dan konversi satuan SI sudah tepat."
+              }
+            ]
+          }
+        ],
+        "exams": [
+          {
+            "id": "exm-1",
+            "title": "Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+            "durationMinutes": 15,
+            "randomize": true,
+            "questions": [
+              {
+                "id": "q-1",
+                "type": "PG",
+                "prompt": "Satuan Internasional (SI) untuk besaran panjang adalah...",
+                "options": [
+                  "Sentimeter",
+                  "Meter",
+                  "Kilometer",
+                  "Inci"
+                ],
+                "correctIndex": 1,
+                "points": 50
+              },
+              {
+                "id": "q-2",
+                "type": "PG",
+                "prompt": "Alat ukur yang paling teliti untuk mengukur diameter kawat tipis adalah...",
+                "options": [
+                  "Mistar",
+                  "Meteran gulung",
+                  "Mikrometer sekrup",
+                  "Neraca pegas"
+                ],
+                "correctIndex": 2,
+                "points": 50
+              }
+            ],
+            "attempts": []
+          }
+        ],
+        "forumPosts": [
+          {
+            "id": "frm-1",
+            "authorName": "Ustadz Fajar Nugroho, M.Si.",
+            "authorRole": "GURU",
+            "message": "Assalamualaikum anak-anak, silakan tanyakan di forum ini jika ada kesulitan memahami skala nonius pada jangka sorong.",
+            "createdAt": "2026-12-05T10:00:00Z"
+          }
+        ]
+      },
+      {
+        "id": "lms-sd-mtk",
+        "unit": "SD",
+        "subjectId": "sub-sd-mtk",
+        "classId": "cls-sd-5a",
+        "teacherId": "tch-2",
+        "title": "Matematika Kelas 5A — Abu Bakar",
+        "description": "Latihan terpadu pecahan, perbandingan, dan pemecahan soal cerita sehari-hari.",
+        "liveSessionUrl": "https://meet.jit.si/sisit-sd-5a-mtk",
+        "liveSessionSchedule": "Rabu, 10:00 - 10:45 WIB",
+        "materials": [
+          {
+            "id": "mat-sd-1",
+            "syllabusItemId": "syl-2",
+            "title": "PDF Lembar Latihan Pecahan Senilai",
+            "type": "PDF",
+            "urlOrSummary": "Berisi 10 latihan bertahap menyamakan penyebut pecahan menggunakan KPK.",
+            "openedByStudentIds": [
+              "stu-sd-1"
+            ]
+          }
+        ],
+        "assignments": [],
+        "exams": [
+          {
+            "id": "exm-sd-1",
+            "title": "Kuis Pecahan Sederhana",
+            "durationMinutes": 10,
+            "randomize": false,
+            "questions": [
+              {
+                "id": "qs-1",
+                "type": "PG",
+                "prompt": "Hasil dari 1/2 + 1/4 adalah...",
+                "options": [
+                  "2/6",
+                  "3/4",
+                  "1/4",
+                  "2/4"
+                ],
+                "correctIndex": 1,
+                "points": 100
+              }
+            ],
+            "attempts": []
+          }
+        ],
+        "forumPosts": []
+      },
+      {
+        "id": "lms-tk-panduan",
+        "unit": "TK",
+        "subjectId": "sub-tk-islam",
+        "classId": "cls-tk-b1",
+        "teacherId": "tch-3",
+        "title": "Panduan Belajar di Rumah TK B1 (Untuk Orang Tua)",
+        "description": "Materi stimulasi motorik halus, adab harian, dan murojaah surat pendek yang dipandu oleh orang tua di rumah.",
+        "materials": [
+          {
+            "id": "mat-tk-1",
+            "title": "Panduan Orang Tua: Pembiasaan Adab Makan & Doa Harian",
+            "type": "PDF",
+            "urlOrSummary": "Lembar ceklist kegiatan adab bersama ayah dan bunda di rumah.",
+            "openedByStudentIds": []
+          }
+        ],
+        "assignments": [],
+        "exams": [],
+        "forumPosts": []
+      }
+    ],
+    "facilities": [
+      {
+        "id": "fac-1",
+        "name": "Aula Tahfidz & Perpustakaan Qurani",
+        "unit": "ALL",
+        "description": "Ruang pembelajaran Al-Quran yang tenang dengan koleksi kitab klasik, mushaf standar, dan literatur anak Islam.",
+        "imageUrl": "/src/assets/images/facility_tahfidz_hall_1796619755672.jpg"
+      },
+      {
+        "id": "fac-2",
+        "name": "Laboratorium Sains & Robotika Terpadu",
+        "unit": "SMP",
+        "description": "Dilengkapi mikroskop optik, kit robotika mikrokontroler, dan perangkat praktikum fisika-biologi.",
+        "imageUrl": "/src/assets/images/facility_science_lab_1796619756398.jpg"
+      }
+    ],
+    "gallery": [
+      {
+        "id": "gal-1",
+        "title": "Latihan Ekstrakurikuler Panahan Sunnah",
+        "unit": "SD",
+        "date": "2026-11-28",
+        "imageUrl": "/src/assets/images/gallery_activity_archery_1796619755896.jpg"
+      },
+      {
+        "id": "gal-2",
+        "title": "Halaqah Pagi & Setoran Tahfidz",
+        "unit": "SD",
+        "date": "2026-12-01",
+        "imageUrl": "/src/assets/images/facility_tahfidz_hall_1796619755672.jpg"
+      },
+      {
+        "id": "gal-3",
+        "title": "Praktikum Riset & Robotika Siswa SMPIT",
+        "unit": "SMP",
+        "date": "2026-12-03",
+        "imageUrl": "/src/assets/images/facility_science_lab_1796619756398.jpg"
+      }
+    ],
+    "auditLogs": [
+      {
+        "id": "aud-1796620327064-b2jv",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "TERIMA_PPDB",
+        "entity": "PPDB & Data Siswa",
+        "detail": "Calon Hasan Al-Banna diterima dan otomatis menjadi siswa aktif (NIS 2702006).",
+        "timestamp": "2026-12-07T05:12:07.064Z"
+      },
+      {
+        "id": "aud-1",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "INISIALISASI",
+        "entity": "Identitas Sekolah",
+        "detail": "Profil resmi SIT Al-Hikmah Nusantara diaktifkan untuk kop dokumen dan web sekolah.",
+        "timestamp": "2026-12-01T08:00:00Z"
+      }
+    ]
+  },
+  "credentials": {
+    "usr-yayasan": {
+      "userId": "usr-yayasan",
+      "salt": "6ea8d2174f3b4bd54ee33198cbf0ecf1",
+      "hash": "f33c7db65fcf08c1767e090d2c1702fab76cfe5688dca5fbb2235c2f61dd25000eda2af974e52f73a95b71b25eaf770d7a3f8764d28ba2c68780a727c6683f62"
+    },
+    "usr-kepala-sd": {
+      "userId": "usr-kepala-sd",
+      "salt": "9463b72ca6e37f53f20a253aa60ae12f",
+      "hash": "c4e7067565dab5497de8e611c8a7719b285457754476129ea8ebdf07107fe87697169cdd6f5da5521f984928f6878a4513aeee4a58e68db6c72a15026ecb2417"
+    },
+    "usr-tu-sd": {
+      "userId": "usr-tu-sd",
+      "salt": "e728351e9eea1da1b47d7818cd909c7d",
+      "hash": "e51839094a2f9ceace59fc31717d4989b415a1318465c2e60112eb6bcc09eb0cebeddcf8ad69713e5a5baaddf8a440f4fd887643104c42687b009dcc37e23212"
+    },
+    "usr-guru-lintas": {
+      "userId": "usr-guru-lintas",
+      "salt": "ea1b30feae79a80a583e07f821f0bb3d",
+      "hash": "ad693af4b8141d76c6674fadb2508e54c4e602be62ec2d7318ab94534a1188ab8bf803065458f87faab4d48b70ab119471ee907b96baf56026c5905cab60f524"
+    },
+    "usr-wali-5a": {
+      "userId": "usr-wali-5a",
+      "salt": "60e53db853ea92282912610b257cfbde",
+      "hash": "0cab6fe6412bc003ab245105151bdfc9ccd010acbe955f2207c9a327eed09b8d4fe205b0f92c26d2c2d1e3b8d812b2051d03b83edb11281093c6180a4850fafd"
+    },
+    "usr-siswa-smp": {
+      "userId": "usr-siswa-smp",
+      "salt": "a797aa4ea02e8eb3d07b68bb1d551567",
+      "hash": "8370baf1e14f12f87ddec5e528102039c9ceee76c4766df6a15557e32e2c3a088a34dfda2acace1b9661dafcb5ddccaf7603c3a3d349d8d111a823be631e3e5f"
+    },
+    "usr-ortu": {
+      "userId": "usr-ortu",
+      "salt": "ded062ea644afb135fa847e89c0dc6b0",
+      "hash": "8785b28f3d42aa761e633232f381c1f27b10008e368cce36cf10692a87a5a4a9ae0eac45a89d6cd833daf8298c09abc578bf5f418b9982327a63833eaad4cce7"
+    }
+  }
+}

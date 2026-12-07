@@ -1,0 +1,6 @@
+{
+  "name": "SISIT — Sistem Informasi Sekolah Islam Terpadu",
+  "description": "Aplikasi sistem informasi sekolah Islam terpadu berbasis web real-time untuk manajemen tiga unit (TK, SD, SMP), PPDB, akademik, tahfidz, keuangan, portal orang tua, dan LMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

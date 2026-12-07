@@ -30,7 +30,8 @@ export type ModuleKey =
   | 'buku_tamu'
   | 'uks'
   | 'kartu_siswa'
-  | 'silabus_lms';
+  | 'silabus_lms'
+  | 'notifikasi';
 
 export interface UserAccount {
   id: string;
@@ -385,6 +386,24 @@ export interface PaymentRecord {
   note?: string;
 }
 
+export type ExpenseCategory =
+  | 'Gaji & Tunjangan'
+  | 'Operasional & Utilitas'
+  | 'Sarana & Prasarana'
+  | 'Kegiatan & KBM'
+  | 'Lainnya';
+
+export interface ExpenseRecord {
+  id: string;
+  unit: UnitCode;
+  category: ExpenseCategory;
+  description: string;
+  amount: number;
+  date: string;
+  recordedBy: string;
+  createdAt: string;
+}
+
 export interface FeeWaiverRequest {
   id: string;
   studentId: string;
@@ -420,15 +439,51 @@ export interface ParentMessage {
   createdAt: string;
 }
 
+export type NotificationCategory = 'SPP_REMINDER' | 'EXAM_TASK_REMINDER' | 'ACADEMIC' | 'SYSTEM';
+
+export type NotificationChannel = 'IN_APP' | 'PUSH' | 'EMAIL';
+
 export interface SystemNotification {
   id: string;
   targetRole?: UserRole;
+  targetUserId?: string;
   targetStudentId?: string;
   unit: UnitCode | 'ALL';
+  category?: NotificationCategory;
+  channels?: NotificationChannel[];
+  dueDate?: string;
+  referenceId?: string;
   title: string;
   message: string;
   read: boolean;
   createdAt: string;
+}
+
+export interface EmailDispatchLog {
+  id: string;
+  recipientEmail: string;
+  recipientName: string;
+  recipientRole: UserRole;
+  unit: UnitCode | 'ALL';
+  studentId?: string;
+  category: 'SPP_REMINDER' | 'EXAM_TASK_REMINDER' | 'SYSTEM';
+  referenceId?: string;
+  subject: string;
+  body: string;
+  status: 'TERKIRIM' | 'TERJADWAL' | 'DILEWATI';
+  deliveryNote: string;
+  sentBy: string;
+  sentAt: string;
+}
+
+export interface NotificationPreference {
+  userId: string;
+  pushEnabled: boolean;
+  emailEnabled: boolean;
+  emailAddress: string;
+  sppReminderDaysBefore: number;
+  examTaskReminderDaysBefore: number;
+  updatedAt: string;
 }
 
 export interface AlumniRecord {
@@ -538,6 +593,7 @@ export interface LmsCourse {
   exams: Array<{
     id: string;
     title: string;
+    scheduledDate?: string;
     durationMinutes: number;
     randomize: boolean;
     questions: Array<{
@@ -619,10 +675,13 @@ export interface SisitDatabase {
   feeRules: FeeRule[];
   invoices: Invoice[];
   payments: PaymentRecord[];
+  expenses: ExpenseRecord[];
   waivers: FeeWaiverRequest[];
   announcements: Announcement[];
   messages: ParentMessage[];
   notifications: SystemNotification[];
+  emailLogs?: EmailDispatchLog[];
+  notificationPreferences?: NotificationPreference[];
   alumni: AlumniRecord[];
   letters: SchoolLetter[];
   guestbook: GuestbookEntry[];

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Award,
+  Bell,
+  BellRing,
   BookOpen,
   Briefcase,
   CalendarCheck,
@@ -34,8 +36,9 @@ import {
   useRealtimeSync,
   type PublicWebPayload,
 } from './lib/api';
+import { showBrowserPushNotification } from './lib/pushNotifications';
 import { canAccessModule, type GlobalSearchResult } from './shared/sisitLogic';
-import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from './shared/types';
+import type { ModuleKey, SisitDatabase, SystemNotification, UnitCode, UserAccount } from './shared/types';
 import { GlobalSearchBar } from './components/GlobalSearchBar';
 import { PublicSchoolWeb } from './components/PublicSchoolWeb';
 import { PrintDocumentModal, type PrintableDoc } from './components/PrintDocumentModal';
@@ -56,29 +59,52 @@ import { SubjectCalendarView } from './components/modules/SubjectCalendarView';
 import { UserManagementView } from './components/modules/UserManagementView';
 import { TeachersAndStaffView } from './components/modules/TeachersAndStaffView';
 import { ReportsAndDocsView } from './components/modules/ReportsAndDocsView';
+import { NotificationsAndRemindersView } from './components/modules/NotificationsAndRemindersView';
 
-const NAV_ITEMS: Array<{ key: ModuleKey; label: string; icon: typeof LayoutDashboard }> = [
-  { key: 'dashboard', label: 'Dasbor & Ringkasan', icon: LayoutDashboard },
-  { key: 'kalender_akademik', label: 'Kalender Akademik', icon: CalendarDays },
-  { key: 'kalender_mapel', label: 'Kalender Mata Pelajaran', icon: CalendarRange },
-  { key: 'portal_ortu', label: 'Portal Ortu & Pesan', icon: MessageSquare },
-  { key: 'ppdb', label: 'PPDB Online & Offline', icon: UserCheck },
-  { key: 'master', label: 'Data Master & Impor', icon: FileSpreadsheet },
-  { key: 'guru_pegawai', label: 'Guru & Pegawai', icon: Briefcase },
-  { key: 'jadwal_absensi', label: 'Jadwal, QR & KBM', icon: CalendarCheck },
-  { key: 'nilai_tahfidz', label: 'Nilai, Rapor & Tahfidz', icon: Award },
-  { key: 'silabus_lms', label: 'Silabus & LMS', icon: BookOpen },
-  { key: 'kesiswaan', label: 'Kesiswaan & BK', icon: Users },
-  { key: 'keuangan', label: 'Keuangan & SPP', icon: Wallet },
-  { key: 'laporan_dokumen', label: 'Laporan & Dokumen', icon: FileText },
-  { key: 'kartu_siswa', label: 'Kartu Siswa QR', icon: CreditCard },
-  { key: 'uks', label: 'Kesehatan (UKS)', icon: HeartPulse },
-  { key: 'surat', label: 'Surat Menyurat', icon: Mail },
-  { key: 'buku_tamu', label: 'Buku Tamu Digital', icon: QrCode },
-  { key: 'alumni', label: 'Alumni & Tracer', icon: GraduationCap },
-  { key: 'manajemen_pengguna', label: 'Manajemen Pengguna', icon: UserCog },
-  { key: 'identitas_web', label: 'Identitas & Web', icon: Globe },
-  { key: 'akun', label: 'Akun & Audit Log', icon: ShieldCheck },
+interface NavItemConfig {
+  key: ModuleKey;
+  label: string;
+  icon: typeof LayoutDashboard;
+  section: 'utama' | 'operasional' | 'layanan' | 'keuangan' | 'laporan' | 'pengaturan';
+}
+
+const NAV_SECTIONS: Array<{ key: NavItemConfig['section']; label: string }> = [
+  { key: 'utama', label: 'Utama' },
+  { key: 'operasional', label: 'Operasional' },
+  { key: 'layanan', label: 'Layanan' },
+  { key: 'keuangan', label: 'Keuangan' },
+  { key: 'laporan', label: 'Laporan' },
+  { key: 'pengaturan', label: 'Pengaturan & Akses' },
+];
+
+const NAV_ITEMS: NavItemConfig[] = [
+  { key: 'dashboard', label: 'Dasbor & Ringkasan', icon: LayoutDashboard, section: 'utama' },
+  { key: 'kalender_akademik', label: 'Kalender Akademik', icon: CalendarDays, section: 'utama' },
+  { key: 'kalender_mapel', label: 'Kalender Mata Pelajaran', icon: CalendarRange, section: 'utama' },
+
+  { key: 'master', label: 'Data Master & Impor', icon: FileSpreadsheet, section: 'operasional' },
+  { key: 'guru_pegawai', label: 'Guru & Pegawai', icon: Briefcase, section: 'operasional' },
+  { key: 'jadwal_absensi', label: 'Jadwal, QR & KBM', icon: CalendarCheck, section: 'operasional' },
+  { key: 'nilai_tahfidz', label: 'Nilai, Rapor & Tahfidz', icon: Award, section: 'operasional' },
+  { key: 'silabus_lms', label: 'Silabus & LMS', icon: BookOpen, section: 'operasional' },
+  { key: 'kesiswaan', label: 'Kesiswaan & BK', icon: Users, section: 'operasional' },
+
+  { key: 'portal_ortu', label: 'Portal Ortu & Pesan', icon: MessageSquare, section: 'layanan' },
+  { key: 'notifikasi', label: 'Notifikasi & Pengingat', icon: BellRing, section: 'layanan' },
+  { key: 'ppdb', label: 'PPDB Online & Offline', icon: UserCheck, section: 'layanan' },
+  { key: 'kartu_siswa', label: 'Kartu Siswa QR', icon: CreditCard, section: 'layanan' },
+  { key: 'uks', label: 'Kesehatan (UKS)', icon: HeartPulse, section: 'layanan' },
+  { key: 'surat', label: 'Surat Menyurat', icon: Mail, section: 'layanan' },
+  { key: 'buku_tamu', label: 'Buku Tamu Digital', icon: QrCode, section: 'layanan' },
+  { key: 'alumni', label: 'Alumni & Tracer', icon: GraduationCap, section: 'layanan' },
+
+  { key: 'keuangan', label: 'Keuangan & SPP', icon: Wallet, section: 'keuangan' },
+
+  { key: 'laporan_dokumen', label: 'Laporan & Dokumen', icon: FileText, section: 'laporan' },
+
+  { key: 'manajemen_pengguna', label: 'Manajemen Pengguna', icon: UserCog, section: 'pengaturan' },
+  { key: 'identitas_web', label: 'Identitas & Web', icon: Globe, section: 'pengaturan' },
+  { key: 'akun', label: 'Akun & Audit Log', icon: ShieldCheck, section: 'pengaturan' },
 ];
 
 export default function App() {
@@ -89,6 +115,7 @@ export default function App() {
   const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
   const [activeUnit, setActiveUnit] = useState<UnitCode | 'ALL'>('ALL');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
   const [printDoc, setPrintDoc] = useState<PrintableDoc | null>(null);
   const [liveNotice, setLiveNotice] = useState<string | null>(null);
   const [navigationFocus, setNavigationFocus] = useState<{
@@ -99,15 +126,21 @@ export default function App() {
   } | null>(null);
 
   const loadPublic = useCallback(async () => {
-    const pub = await fetchPublicWeb();
-    setPublicData(pub);
+    try {
+      const pub = await fetchPublicWeb();
+      setPublicData(pub);
+    } catch {
+      // ignore transient public fetch failure
+    }
   }, []);
 
   const loadWorkspace = useCallback(async () => {
     try {
       const res = await fetchWorkspace();
-      setUser(res.user);
-      setWorkspaceDb(res.data);
+      if (res?.user?.role && res?.data) {
+        setUser(res.user);
+        setWorkspaceDb(res.data);
+      }
     } catch {
       // session expired or not logged in
     }
@@ -122,8 +155,26 @@ export default function App() {
     if (user) {
       loadWorkspace();
       if (evt.type === 'NOTIFICATION' || evt.type === 'CHAT_MESSAGE' || evt.type === 'QR_SCANNED') {
-        setLiveNotice(`Pembaruan real-time: ${evt.type.replace('_', ' ')}`);
-        setTimeout(() => setLiveNotice(null), 3500);
+        const payload = evt.payload as { items?: SystemNotification[]; title?: string; message?: string } | undefined;
+        const firstItem = Array.isArray(payload?.items)
+          ? payload.items.find(
+              (n) =>
+                user.role === 'YAYASAN' ||
+                n.targetUserId === user.id ||
+                (!n.targetUserId && (!n.targetRole || n.targetRole === user.role))
+            )
+          : undefined;
+        const userPref = (workspaceDb?.notificationPreferences || []).find((p) => p.userId === user.id);
+        const pushAllowed = userPref ? userPref.pushEnabled : true;
+        if (evt.type === 'NOTIFICATION' && pushAllowed) {
+          const pushTitle = firstItem?.title || payload?.title || 'Pengingat Baru SISIT';
+          const pushBody = firstItem?.message || payload?.message || 'Ada pembaruan notifikasi baru.';
+          showBrowserPushNotification(pushTitle, pushBody, firstItem?.id);
+          setLiveNotice(`Notifikasi Push: ${pushTitle}`);
+        } else {
+          setLiveNotice(`Pembaruan real-time: ${evt.type.replace('_', ' ')}`);
+        }
+        setTimeout(() => setLiveNotice(null), 4500);
       }
     }
   });
@@ -132,15 +183,32 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [viewMode, activeModule]);
 
-  async function handleAuthenticated(loggedInUser: UserAccount) {
-    setUser(loggedInUser);
+  async function handleAuthenticated(loggedInUser?: UserAccount | null) {
+    if (!loggedInUser || !loggedInUser.role) {
+      setAuthToken(null);
+      setUser(null);
+      setWorkspaceDb(null);
+      setViewMode('PUBLIC');
+      throw new Error('Data pengguna tidak valid. Silakan masuk kembali.');
+    }
+    const units = Array.isArray(loggedInUser.units) ? loggedInUser.units : [];
     const defaultUnit: UnitCode | 'ALL' =
-      loggedInUser.role === 'YAYASAN' || loggedInUser.units.length > 1 ? 'ALL' : loggedInUser.units[0] || 'ALL';
+      loggedInUser.role === 'YAYASAN' || units.length > 1 ? 'ALL' : units[0] || 'ALL';
+    setUser(loggedInUser);
     setActiveUnit(defaultUnit);
     setActiveModule(loggedInUser.role === 'ORANG_TUA' ? 'portal_ortu' : 'dashboard');
     setNavigationFocus(null);
+    const res = await fetchWorkspace();
+    if (!res?.user?.role || !res?.data) {
+      setAuthToken(null);
+      setUser(null);
+      setWorkspaceDb(null);
+      setViewMode('PUBLIC');
+      throw new Error('Gagal memuat ruang kerja sekolah. Silakan coba lagi.');
+    }
+    setUser(res.user);
+    setWorkspaceDb(res.data);
     setViewMode('WORKSPACE');
-    await loadWorkspace();
   }
 
   function handleSearchSelect(result: GlobalSearchResult) {
@@ -185,6 +253,11 @@ export default function App() {
   }
 
   const allowedNav = NAV_ITEMS.filter((item) => canAccessModule(user, item.key));
+  const unreadNotifs = workspaceDb.notifications.filter((n) => !n.read);
+  const groupedNav = NAV_SECTIONS.map((sec) => ({
+    ...sec,
+    items: allowedNav.filter((item) => item.section === sec.key),
+  })).filter((sec) => sec.items.length > 0);
   const unitOptions: Array<UnitCode | 'ALL'> =
     user.role === 'YAYASAN' || user.units.length > 1 ? ['ALL', ...user.units] : user.units;
 
@@ -205,26 +278,35 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
-          {allowedNav.map((item) => {
-            const Icon = item.icon;
-            const active = activeModule === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setActiveModule(item.key)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-emerald-950 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto p-3 space-y-3" aria-label="Navigasi Modul SISIT">
+          {groupedNav.map((group, idx) => (
+            <div key={group.key} className={idx > 0 ? 'pt-2 border-t border-slate-100' : ''}>
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeModule === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setActiveModule(item.key)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-emerald-950 text-white'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-slate-200 space-y-2 text-xs">
@@ -258,26 +340,35 @@ export default function App() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-              {allowedNav.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => {
-                      setActiveModule(item.key);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium cursor-pointer ${
-                      activeModule === item.key ? 'bg-emerald-950 text-white' : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+            <nav className="flex-1 overflow-y-auto p-3 space-y-3" aria-label="Navigasi Mobile">
+              {groupedNav.map((group, idx) => (
+                <div key={group.key} className={idx > 0 ? 'pt-2 border-t border-slate-100' : ''}>
+                  <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {group.label}
+                  </p>
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => {
+                            setActiveModule(item.key);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium cursor-pointer ${
+                            activeModule === item.key ? 'bg-emerald-950 text-white' : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </nav>
             <div className="p-3 border-t border-slate-200 space-y-2 text-xs">
               <button
@@ -329,7 +420,7 @@ export default function App() {
             />
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0 relative">
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
               {unitOptions.map((u) => (
                 <button
@@ -344,6 +435,82 @@ export default function App() {
                 </button>
               ))}
             </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={`Notifikasi (${unreadNotifs.length} belum dibaca)`}
+                onClick={() => setNotifPopoverOpen((prev) => !prev)}
+                className="relative p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadNotifs.length > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold font-mono flex items-center justify-center">
+                    {unreadNotifs.length > 9 ? '9+' : unreadNotifs.length}
+                  </span>
+                )}
+              </button>
+
+              {notifPopoverOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-lg z-30 overflow-hidden text-xs">
+                  <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                    <span className="font-bold text-slate-900">Notifikasi Push & Pengingat</span>
+                    <span className="font-mono text-[11px] text-amber-800 font-semibold">
+                      {unreadNotifs.length} belum dibaca
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                    {workspaceDb.notifications.length === 0 ? (
+                      <p className="p-4 text-slate-500">Belum ada notifikasi baru.</p>
+                    ) : (
+                      workspaceDb.notifications.slice(0, 5).map((ntf) => (
+                        <div
+                          key={ntf.id}
+                          className={`p-3.5 space-y-1 ${ntf.read ? 'bg-white' : 'bg-amber-50/50'}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-900 line-clamp-1">{ntf.title}</span>
+                            {!ntf.read && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await apiRequest(`/api/notifications/${ntf.id}/read`, { method: 'PATCH' });
+                                  loadWorkspace();
+                                }}
+                                className="text-[11px] text-emerald-800 font-semibold hover:underline shrink-0 cursor-pointer"
+                              >
+                                Dibaca
+                              </button>
+                            )}
+                          </div>
+                          <p className="text-slate-600 line-clamp-2">{ntf.message}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifPopoverOpen(false);
+                        setActiveModule('notifikasi');
+                      }}
+                      className="font-semibold text-emerald-800 hover:underline cursor-pointer"
+                    >
+                      Buka Pusat Notifikasi & Email →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNotifPopoverOpen(false)}
+                      className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <span className="hidden xl:inline text-xs text-slate-500 whitespace-nowrap">
               {wsConnected ? 'Sinkronisasi Aktif' : 'Menyambung...'}
             </span>
@@ -453,6 +620,16 @@ export default function App() {
               onRefresh={loadWorkspace}
               onPrint={setPrintDoc}
               navigationFocus={navigationFocus}
+              onNavigate={setActiveModule}
+            />
+          )}
+          {activeModule === 'notifikasi' && (
+            <NotificationsAndRemindersView
+              user={user}
+              db={workspaceDb}
+              activeUnit={activeUnit}
+              onRefresh={loadWorkspace}
+              onNavigate={setActiveModule}
             />
           )}
           {activeModule === 'identitas_web' && (

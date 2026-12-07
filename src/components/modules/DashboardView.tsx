@@ -1,5 +1,10 @@
-import { Download, FileText, Printer } from 'lucide-react';
+import { BellRing, Download, FileText, Printer } from 'lucide-react';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
+import {
+  evaluateSppDueReminders,
+  evaluateStudentExamTaskReminders,
+  formatReminderCountdownLabel,
+} from '../../shared/sisitLogic';
 import { formatRupiah, ROLE_LABELS } from '../../lib/api';
 import type { PrintableDoc } from '../PrintDocumentModal';
 
@@ -29,6 +34,11 @@ export function DashboardView({ user, db, activeUnit, onNavigate, onPrint }: Das
   const unfilledJournals = db.schedules.filter(
     (sch) => unitFilter(sch.unit) && !db.journals.some((j) => j.scheduleId === sch.id)
   );
+  const sppReminders =
+    user.role === 'SISWA' || user.role === 'GURU'
+      ? []
+      : evaluateSppDueReminders(db, todayStr, 7, activeUnit);
+  const studentReminders = evaluateStudentExamTaskReminders(db, todayStr, 7, activeUnit);
 
   function exportDapodikCsv() {
     const header = 'NIS,NISN,Nama_Siswa,JK,Unit,Rombel,Status,Nama_Orang_Tua,Email_Orang_Tua,Tanggal_Lahir,Alamat';
@@ -152,6 +162,40 @@ export function DashboardView({ user, db, activeUnit, onNavigate, onPrint }: Das
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Reminder Highlight Strip for SPP Deadlines & Student Exams/Assignments */}
+      {(sppReminders.length > 0 || studentReminders.length > 0) && (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+              <BellRing className="h-4 w-4 text-amber-700" />
+              <span>Pengingat Tenggat SPP & Jadwal Ujian/Tugas Terdekat</span>
+            </div>
+            <div className="flex flex-wrap gap-3 text-xs text-slate-700">
+              {sppReminders.length > 0 && (
+                <span>
+                  <strong className="font-mono text-amber-800">{sppReminders.length}</strong> tagihan SPP orang tua ({formatReminderCountdownLabel(sppReminders[0].daysRemaining)})
+                </span>
+              )}
+              {studentReminders.length > 0 && (
+                <span>
+                  <strong className="font-mono text-emerald-800">{studentReminders.length}</strong> agenda ujian & tugas siswa ({formatReminderCountdownLabel(studentReminders[0].daysRemaining)})
+                </span>
+              )}
+            </div>
+          </div>
+          {user.permissions.includes('notifikasi') && (
+            <button
+              type="button"
+              onClick={() => onNavigate('notifikasi')}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <BellRing className="h-3.5 w-3.5" />
+              Kelola Push & Email Pengingat
+            </button>
+          )}
         </div>
       )}
 

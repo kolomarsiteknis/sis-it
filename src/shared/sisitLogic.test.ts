@@ -15,6 +15,13 @@ import {
   buildMonthCalendarGrid,
   calculateTeacherWeeklyLoad,
   getDefaultNewModulePermissions,
+  buildMonthlyCashflowSeries,
+  buildSppTargetVsRealization,
+  buildExpenseCategoryBreakdown,
+  diffDaysFromRef,
+  formatReminderCountdownLabel,
+  evaluateSppDueReminders,
+  evaluateStudentExamTaskReminders,
 } from './sisitLogic';
 import { createSeedDatabase } from '../../server/seedData';
 import type { ScheduleSlot, Student, UserAccount, LmsCourse } from './types';
@@ -301,4 +308,81 @@ test('PPDB offline registration formatting, monthly calendar grid, teacher load,
   assert.ok(tuNewPerms.includes('guru_pegawai'));
   assert.equal(tuNewPerms.includes('manajemen_pengguna'), false);
 });
+
+test('Finance Recharts aggregators compute chronological cashflow, SPP target vs realization, and expense breakdown accurately', () => {
+  const db = createSeedDatabase();
+
+  const cashflowAll = buildMonthlyCashflowSeries(db.payments, db.expenses, 'ALL');
+  assert.deepEqual(
+    cashflowAll.map((c) => c.monthKey),
+    ['2026-09', '2026-10', '2026-11', '2026-12']
+  );
+  assert.equal(cashflowAll[0].monthLabel, 'Sep 2026');
+  assert.equal(cashflowAll[0].masuk, 3800000);
+  assert.equal(cashflowAll[0].keluar, 2120000);
+  assert.equal(cashflowAll[0].saldo, 1680000);
+
+  const cashflowSd = buildMonthlyCashflowSeries(db.payments, db.expenses, 'SD');
+  assert.equal(cashflowSd[0].masuk, 1350000);
+  assert.equal(cashflowSd[0].keluar, 950000);
+
+  const sppAll = buildSppTargetVsRealization(db.invoices, 'ALL');
+  assert.equal(sppAll.length, 3);
+  const sdRow = sppAll.find((r) => r.unit === 'SD')!;
+  assert.equal(sdRow.target, 1350000); // 750k + (750k - 150k discount)
+  assert.equal(sdRow.realisasi, 600000);
+  assert.equal(sdRow.sisa, 750000);
+  assert.equal(sdRow.persentase, 44.4);
+
+  const sppSmp = buildSppTargetVsRealization(db.invoices, 'SMP');
+  assert.equal(sppSmp.length, 1);
+  assert.equal(sppSmp[0].persentase, 52.6);
+
+  const expBreakdownAll = buildExpenseCategoryBreakdown(db.expenses, 'ALL');
+  assert.equal(expBreakdownAll[0].category, 'Gaji & Tunjangan');
+  const pctSum = expBreakdownAll.reduce((sum, item) => sum + item.percentage, 0);
+  assert.ok(pctSum >= 99.5 && pctSum <= 100.5);
+});
+
+test('SPP due-date and student exam/assignment reminder evaluators compute accurate targets and countdowns', () => {
+  const db = createSeedDatabase();
+  const refDate = '2026-12-07';
+
+  assert.equal(diffDaysFromRef('2026-12-10', refDate), 3);
+  assert.equal(diffDaysFromRef('2026-12-07', refDate), 0);
+  assert.equal(diffDaysFromRef('2026-12-05', refDate), -2);
+  assert.equal(formatReminderCountdownLabel(3), 'H-3');
+  assert.equal(formatReminderCountdownLabel(1), 'Besok (H-1)');
+  assert.equal(formatReminderCountdownLabel(0), 'Jatuh Tempo Hari Ini');
+  assert.equal(formatReminderCountdownLabel(-2), 'Terlambat 2 hari');
+
+  // SPP reminders on 2026-12-07 should include inv-2 (Zaidan, 750k, H-3) and inv-4 (Rafi, 450k, H-3), excluding LUNAS inv-1 and inv-3
+  const sppAll = evaluateSppDueReminders(db, refDate, 7, 'ALL');
+  assert.equal(sppAll.length, 2);
+  const zaidanRem = sppAll.find((r) => r.studentId === 'stu-sd-1')!;
+  assert.equal(zaidanRem.remainingAmount, 750000);
+  assert.equal(zaidanRem.daysRemaining, 3);
+  assert.equal(zaidanRem.recipientEmail, 'ortu@sitalhikmah.sch.id');
+  assert.equal(sppAll.some((r) => r.invoiceId === 'inv-1'), false);
+
+  // Overdue invoice on 2026-12-12 gets classified as TERLAMBAT
+  const sppOverdue = evaluateSppDueReminders(db, '2026-12-12', 7, 'SD');
+  assert.equal(sppOverdue[0].urgency, 'TERLAMBAT');
+  assert.equal(sppOverdue[0].daysRemaining, -2);
+
+  // Exam & assignment reminders on 2026-12-07 should flag unsubmitted assignments & scheduled exams & Ujian calendar events,
+  // but NOT flag Rafi for asg-1 which he already submitted!
+  const studentReminders = evaluateStudentExamTaskReminders(db, refDate, 7, 'ALL');
+  assert.ok(studentReminders.some((r) => r.referenceId === 'asg-smp-2' && r.studentId === 'stu-smp-1'));
+  assert.ok(studentReminders.some((r) => r.referenceId === 'exm-1' && r.studentId === 'stu-smp-1'));
+  assert.ok(studentReminders.some((r) => r.referenceId === 'cal-5' && r.studentId === 'stu-smp-1'));
+  // Rafi submitted asg-1 already, so Rafi must not appear for asg-1 (only Salma stu-smp-2 should)
+  assert.equal(studentReminders.some((r) => r.referenceId === 'asg-1' && r.studentId === 'stu-smp-1'), false);
+  assert.ok(studentReminders.some((r) => r.referenceId === 'asg-1' && r.studentId === 'stu-smp-2'));
+
+  // Default new module permissions include notifikasi for all roles
+  assert.ok(getDefaultNewModulePermissions('ORANG_TUA').includes('notifikasi'));
+  assert.ok(getDefaultNewModulePermissions('SISWA').includes('notifikasi'));
+});
+
 

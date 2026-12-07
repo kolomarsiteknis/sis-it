@@ -31,6 +31,7 @@ export const ALL_MENU_PERMISSIONS: Array<{ key: ModuleKey; label: string }> = [
   { key: 'surat', label: 'Surat Menyurat' },
   { key: 'buku_tamu', label: 'Buku Tamu Digital' },
   { key: 'alumni', label: 'Alumni & Tracer' },
+  { key: 'notifikasi', label: 'Notifikasi & Pengingat' },
   { key: 'identitas_web', label: 'Identitas & Web' },
   { key: 'akun', label: 'Akun & Audit Log' },
 ];

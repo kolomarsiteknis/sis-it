@@ -100,6 +100,104 @@ export class SisitStore {
       }
     }
 
+    // 4. Backfill expenses and historical cashflow payments for multi-month finance visualizations
+    if (!Array.isArray(db.expenses) || db.expenses.length === 0) {
+      db.expenses = seed.expenses;
+      changed = true;
+    }
+    if (!db.payments.some((p) => p.id.startsWith('pay-hist-'))) {
+      for (const seedPay of seed.payments.filter((p) => p.id.startsWith('pay-hist-') || p.id === 'pay-3')) {
+        if (!db.payments.some((p) => p.id === seedPay.id)) {
+          db.payments.push(seedPay);
+          changed = true;
+        }
+      }
+    }
+
+    // 5. Migrate school name from SIT Al-Hikmah Nusantara to SISIT International School
+    if (db.identity && db.identity.schoolName === 'SIT Al-Hikmah Nusantara') {
+      db.identity.schoolName = 'SISIT International School';
+      changed = true;
+    }
+    for (const ann of db.announcements || []) {
+      if (ann.content.includes('SIT Al-Hikmah Nusantara')) {
+        ann.content = ann.content.replaceAll('SIT Al-Hikmah Nusantara', 'SISIT International School');
+        changed = true;
+      }
+    }
+    for (const log of db.auditLogs || []) {
+      if (log.detail.includes('SIT Al-Hikmah Nusantara')) {
+        log.detail = log.detail.replaceAll('SIT Al-Hikmah Nusantara', 'SISIT International School');
+        changed = true;
+      }
+    }
+    for (const stu of db.students || []) {
+      for (const hist of stu.classHistory || []) {
+        if (hist.className === '6A - SD Al-Hikmah') {
+          hist.className = '6A - SD SISIT International School';
+          changed = true;
+        }
+      }
+    }
+
+    // 6. Backfill notification module permission, exam scheduledDate, emailLogs, and notificationPreferences
+    for (const u of db.users || []) {
+      if (!u.permissions.includes('notifikasi')) {
+        u.permissions.push('notifikasi');
+        changed = true;
+      }
+    }
+    if (!Array.isArray(db.emailLogs) || db.emailLogs.length === 0) {
+      db.emailLogs = seed.emailLogs || [];
+      changed = true;
+    }
+    if (!Array.isArray(db.notificationPreferences) || db.notificationPreferences.length === 0) {
+      db.notificationPreferences = seed.notificationPreferences || [];
+      changed = true;
+    }
+    for (const seedCourse of seed.lmsCourses || []) {
+      const existingCourse = (db.lmsCourses || []).find((c) => c.id === seedCourse.id);
+      if (existingCourse) {
+        for (const seedExm of seedCourse.exams) {
+          const ex = existingCourse.exams.find((e) => e.id === seedExm.id);
+          if (ex && !ex.scheduledDate && seedExm.scheduledDate) {
+            ex.scheduledDate = seedExm.scheduledDate;
+            changed = true;
+          }
+        }
+        for (const seedAsg of seedCourse.assignments) {
+          if (!existingCourse.assignments.some((a) => a.id === seedAsg.id)) {
+            existingCourse.assignments.push(seedAsg);
+            changed = true;
+          }
+        }
+      }
+    }
+    if (db.notifications && !db.notifications.some((n) => n.id === 'ntf-3')) {
+      const ntf3 = seed.notifications.find((n) => n.id === 'ntf-3');
+      if (ntf3) {
+        db.notifications.push(ntf3);
+        changed = true;
+      }
+    }
+    for (const seedEv of seed.calendarEvents || []) {
+      if (!(db.calendarEvents || []).some((e) => e.id === seedEv.id)) {
+        db.calendarEvents.push(seedEv);
+        changed = true;
+      }
+    }
+    for (const ntf of db.notifications || []) {
+      if (!ntf.category) {
+        ntf.category = ntf.id === 'ntf-1' ? 'SPP_REMINDER' : 'ACADEMIC';
+        ntf.channels = ntf.id === 'ntf-1' ? ['IN_APP', 'PUSH', 'EMAIL'] : ['IN_APP', 'PUSH'];
+        if (ntf.id === 'ntf-1' && !ntf.dueDate) {
+          ntf.dueDate = '2026-12-10';
+          ntf.referenceId = 'inv-2';
+        }
+        changed = true;
+      }
+    }
+
     return changed;
   }
 

@@ -1,5 +1,9 @@
 import type {
+  ExpenseCategory,
+  ExpenseRecord,
   GradeRecord,
+  Invoice,
+  PaymentRecord,
   ScheduleSlot,
   SisitDatabase,
   Student,
@@ -458,17 +462,17 @@ export function searchWorkspaceRecords(
 }
 
 const NEW_MODULE_ROLE_DEFAULTS: Record<string, ModuleKey[]> = {
-  YAYASAN: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen'],
-  KEPALA_UNIT: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen'],
-  TU: ['kalender_akademik', 'kalender_mapel', 'guru_pegawai', 'laporan_dokumen'],
-  GURU: ['kalender_akademik', 'kalender_mapel'],
-  WALI_KELAS: ['kalender_akademik', 'kalender_mapel', 'laporan_dokumen'],
-  SISWA: ['kalender_akademik', 'kalender_mapel'],
-  ORANG_TUA: ['kalender_akademik', 'kalender_mapel'],
+  YAYASAN: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen', 'notifikasi'],
+  KEPALA_UNIT: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen', 'notifikasi'],
+  TU: ['kalender_akademik', 'kalender_mapel', 'guru_pegawai', 'laporan_dokumen', 'notifikasi'],
+  GURU: ['kalender_akademik', 'kalender_mapel', 'notifikasi'],
+  WALI_KELAS: ['kalender_akademik', 'kalender_mapel', 'laporan_dokumen', 'notifikasi'],
+  SISWA: ['kalender_akademik', 'kalender_mapel', 'notifikasi'],
+  ORANG_TUA: ['kalender_akademik', 'kalender_mapel', 'notifikasi'],
 };
 
 export function getDefaultNewModulePermissions(role: UserAccount['role']): ModuleKey[] {
-  return NEW_MODULE_ROLE_DEFAULTS[role] || ['kalender_akademik'];
+  return NEW_MODULE_ROLE_DEFAULTS[role] || ['kalender_akademik', 'notifikasi'];
 }
 
 export function formatPpdbRegistrationNumber(
@@ -529,5 +533,481 @@ export function calculateTeacherWeeklyLoad(
     totalJp,
   };
 }
+
+const ID_MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+function formatYearMonthLabel(ym: string): string {
+  const [yStr, mStr] = ym.split('-');
+  const m = Number(mStr);
+  if (!yStr || Number.isNaN(m) || m < 1 || m > 12) return ym;
+  return `${ID_MONTH_SHORT[m - 1]} ${yStr}`;
+}
+
+export interface MonthlyCashflowPoint {
+  monthKey: string;
+  monthLabel: string;
+  masuk: number;
+  keluar: number;
+  saldo: number;
+}
+
+export function buildMonthlyCashflowSeries(
+  payments: PaymentRecord[],
+  expenses: ExpenseRecord[],
+  activeUnit: UnitCode | 'ALL'
+): MonthlyCashflowPoint[] {
+  const unitMatch = (u: UnitCode) => activeUnit === 'ALL' || u === activeUnit;
+  const buckets = new Map<string, { masuk: number; keluar: number }>();
+
+  for (const p of payments) {
+    if (!unitMatch(p.unit)) continue;
+    const key = (p.date || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(key)) continue;
+    const current = buckets.get(key) || { masuk: 0, keluar: 0 };
+    current.masuk += p.amount;
+    buckets.set(key, current);
+  }
+
+  for (const e of expenses) {
+    if (!unitMatch(e.unit)) continue;
+    const key = (e.date || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(key)) continue;
+    const current = buckets.get(key) || { masuk: 0, keluar: 0 };
+    current.keluar += e.amount;
+    buckets.set(key, current);
+  }
+
+  return Array.from(buckets.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([monthKey, val]) => ({
+      monthKey,
+      monthLabel: formatYearMonthLabel(monthKey),
+      masuk: val.masuk,
+      keluar: val.keluar,
+      saldo: val.masuk - val.keluar,
+    }));
+}
+
+export interface SppTargetRealizationPoint {
+  unit: UnitCode;
+  label: string;
+  target: number;
+  realisasi: number;
+  sisa: number;
+  persentase: number;
+}
+
+export function buildSppTargetVsRealization(
+  invoices: Invoice[],
+  activeUnit: UnitCode | 'ALL'
+): SppTargetRealizationPoint[] {
+  const units: UnitCode[] = activeUnit === 'ALL' ? ['TK', 'SD', 'SMP'] : [activeUnit];
+  return units.map((unit) => {
+    const unitInvoices = invoices.filter((inv) => inv.unit === unit && inv.category.toLowerCase().includes('spp'));
+    const target = unitInvoices.reduce((sum, inv) => sum + Math.max(0, inv.amount - inv.discountAmount), 0);
+    const realisasi = unitInvoices.reduce((sum, inv) => sum + inv.paidAmount, 0);
+    const sisa = Math.max(0, target - realisasi);
+    const persentase = target > 0 ? Math.min(100, Math.round((realisasi / target) * 1000) / 10) : 0;
+    return {
+      unit,
+      label: `Unit ${unit}`,
+      target,
+      realisasi,
+      sisa,
+      persentase,
+    };
+  });
+}
+
+export interface ExpenseCategoryPoint {
+  category: ExpenseCategory;
+  amount: number;
+  count: number;
+  percentage: number;
+}
+
+export function buildExpenseCategoryBreakdown(
+  expenses: ExpenseRecord[],
+  activeUnit: UnitCode | 'ALL'
+): ExpenseCategoryPoint[] {
+  const unitMatch = (u: UnitCode) => activeUnit === 'ALL' || u === activeUnit;
+  const filtered = expenses.filter((e) => unitMatch(e.unit));
+  const total = filtered.reduce((sum, e) => sum + e.amount, 0);
+
+  const grouped = new Map<ExpenseCategory, { amount: number; count: number }>();
+  for (const exp of filtered) {
+    const cur = grouped.get(exp.category) || { amount: 0, count: 0 };
+    cur.amount += exp.amount;
+    cur.count += 1;
+    grouped.set(exp.category, cur);
+  }
+
+  return Array.from(grouped.entries())
+    .map(([category, val]) => ({
+      category,
+      amount: val.amount,
+      count: val.count,
+      percentage: total > 0 ? Math.round((val.amount / total) * 1000) / 10 : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount);
+}
+
+export type ReminderUrgency = 'TERLAMBAT' | 'HARI_INI' | 'MENDATANG';
+
+export interface SppReminderCandidate {
+  id: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  studentId: string;
+  studentName: string;
+  unit: UnitCode;
+  category: string;
+  monthLabel: string;
+  dueDate: string;
+  daysRemaining: number;
+  urgency: ReminderUrgency;
+  remainingAmount: number;
+  recipientUserId?: string;
+  recipientName: string;
+  recipientEmail: string;
+  title: string;
+  message: string;
+  emailSubject: string;
+  emailBody: string;
+}
+
+export interface StudentExamTaskReminderCandidate {
+  id: string;
+  referenceId: string;
+  itemType: 'TUGAS' | 'UJIAN_LMS' | 'JADWAL_UJIAN';
+  studentId: string;
+  studentName: string;
+  unit: UnitCode;
+  className: string;
+  subjectName: string;
+  itemTitle: string;
+  dueDate: string;
+  daysRemaining: number;
+  urgency: ReminderUrgency;
+  recipientUserId?: string;
+  recipientRole: 'SISWA' | 'ORANG_TUA';
+  recipientName: string;
+  recipientEmail: string;
+  title: string;
+  message: string;
+  emailSubject: string;
+  emailBody: string;
+}
+
+export function diffDaysFromRef(targetDateStr: string, refDateStr: string): number {
+  const parseUtc = (s: string) => {
+    const clean = (s || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return NaN;
+    const [y, m, d] = clean.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  const targetMs = parseUtc(targetDateStr);
+  const refMs = parseUtc(refDateStr);
+  if (Number.isNaN(targetMs) || Number.isNaN(refMs)) return 9999;
+  return Math.round((targetMs - refMs) / 86_400_000);
+}
+
+export function formatReminderCountdownLabel(daysRemaining: number): string {
+  if (daysRemaining < 0) return `Terlambat ${Math.abs(daysRemaining)} hari`;
+  if (daysRemaining === 0) return 'Jatuh Tempo Hari Ini';
+  if (daysRemaining === 1) return 'Besok (H-1)';
+  return `H-${daysRemaining}`;
+}
+
+function classifyUrgency(daysRemaining: number): ReminderUrgency {
+  if (daysRemaining < 0) return 'TERLAMBAT';
+  if (daysRemaining === 0) return 'HARI_INI';
+  return 'MENDATANG';
+}
+
+export function evaluateSppDueReminders(
+  db: SisitDatabase,
+  refDateStr: string,
+  windowDays = 7,
+  unitFilter: UnitCode | 'ALL' = 'ALL'
+): SppReminderCandidate[] {
+  const candidates: SppReminderCandidate[] = [];
+
+  for (const inv of db.invoices) {
+    if (inv.status === 'LUNAS') continue;
+    if (unitFilter !== 'ALL' && inv.unit !== unitFilter) continue;
+
+    const student = db.students.find((s) => s.id === inv.studentId);
+    if (!student || student.status !== 'AKTIF') continue;
+
+    const remainingAmount = Math.max(0, inv.amount - inv.discountAmount - inv.paidAmount);
+    if (remainingAmount <= 0) continue;
+
+    const daysRemaining = diffDaysFromRef(inv.dueDate, refDateStr);
+    if (daysRemaining > windowDays) continue;
+
+    const parentUser = db.users.find(
+      (u) =>
+        u.role === 'ORANG_TUA' &&
+        u.active &&
+        ((u.linkedStudentIds || []).includes(student.id) ||
+          u.email.toLowerCase() === student.parentEmail.toLowerCase())
+    );
+    const pref = parentUser
+      ? (db.notificationPreferences || []).find((p) => p.userId === parentUser.id)
+      : undefined;
+    const recipientEmail = pref?.emailAddress || parentUser?.email || student.parentEmail;
+    const recipientName = parentUser?.name || student.parentName;
+    const countdown = formatReminderCountdownLabel(daysRemaining);
+    const urgency = classifyUrgency(daysRemaining);
+
+    const title =
+      urgency === 'TERLAMBAT'
+        ? `Tunggakan ${inv.category} Lewat Jatuh Tempo (${student.name})`
+        : `Pengingat ${inv.category} (${countdown}) — ${student.name}`;
+    const message = `${inv.invoiceNumber} (${inv.monthLabel}) sisa ${formatRupiahPure(remainingAmount)} jatuh tempo ${inv.dueDate}.`;
+    const emailSubject = `[${db.identity.schoolName}] ${title}`;
+    const emailBody = [
+      `Assalamualaikum Wr. Wb. ${recipientName},`,
+      '',
+      `Kami mengingatkan tenggat pembayaran ${inv.category} (${inv.monthLabel}) untuk ananda ${student.name} (Unit ${student.unit}, NIS ${student.nis}):`,
+      `- Nomor Tagihan: ${inv.invoiceNumber}`,
+      `- Sisa Tagihan: ${formatRupiahPure(remainingAmount)}`,
+      `- Tanggal Jatuh Tempo: ${inv.dueDate} (${countdown})`,
+      '',
+      `Mohon dapat menyelesaikan pembayaran melalui rekening sekolah atau loket Tata Usaha Unit ${student.unit}.`,
+      `Terima kasih atas perhatian Bapak/Ibu.`,
+      '',
+      `Wassalamualaikum Wr. Wb.`,
+      db.identity.schoolName,
+    ].join('\n');
+
+    candidates.push({
+      id: `rem-spp-${inv.id}`,
+      invoiceId: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      studentId: student.id,
+      studentName: student.name,
+      unit: student.unit,
+      category: inv.category,
+      monthLabel: inv.monthLabel,
+      dueDate: inv.dueDate,
+      daysRemaining,
+      urgency,
+      remainingAmount,
+      recipientUserId: parentUser?.id,
+      recipientName,
+      recipientEmail,
+      title,
+      message,
+      emailSubject,
+      emailBody,
+    });
+  }
+
+  return candidates.sort((a, b) => a.daysRemaining - b.daysRemaining);
+}
+
+export function evaluateStudentExamTaskReminders(
+  db: SisitDatabase,
+  refDateStr: string,
+  windowDays = 7,
+  unitFilter: UnitCode | 'ALL' = 'ALL'
+): StudentExamTaskReminderCandidate[] {
+  const candidates: StudentExamTaskReminderCandidate[] = [];
+
+  const resolveRecipient = (student: Student) => {
+    const studentUser = db.users.find(
+      (u) => u.role === 'SISWA' && u.active && (u.linkedStudentIds || []).includes(student.id)
+    );
+    if (studentUser) {
+      const pref = (db.notificationPreferences || []).find((p) => p.userId === studentUser.id);
+      return {
+        recipientUserId: studentUser.id,
+        recipientRole: 'SISWA' as const,
+        recipientName: studentUser.name,
+        recipientEmail: pref?.emailAddress || studentUser.email,
+      };
+    }
+    const parentUser = db.users.find(
+      (u) =>
+        u.role === 'ORANG_TUA' &&
+        u.active &&
+        ((u.linkedStudentIds || []).includes(student.id) ||
+          u.email.toLowerCase() === student.parentEmail.toLowerCase())
+    );
+    const pref = parentUser
+      ? (db.notificationPreferences || []).find((p) => p.userId === parentUser.id)
+      : undefined;
+    const fallbackEmail = `${student.nis}@siswa.sisit.sch.id`;
+    return {
+      recipientUserId: parentUser?.id,
+      recipientRole: student.unit === 'TK' ? ('ORANG_TUA' as const) : ('SISWA' as const),
+      recipientName: student.unit === 'TK' ? parentUser?.name || student.parentName : student.name,
+      recipientEmail:
+        student.unit === 'TK'
+          ? pref?.emailAddress || parentUser?.email || student.parentEmail
+          : student.parentEmail || fallbackEmail,
+    };
+  };
+
+  for (const course of db.lmsCourses) {
+    if (unitFilter !== 'ALL' && course.unit !== unitFilter) continue;
+    const cls = db.classrooms.find((c) => c.id === course.classId);
+    const subject = db.subjects.find((s) => s.id === course.subjectId);
+    const classStudents = db.students.filter((st) => st.status === 'AKTIF' && st.classId === course.classId);
+
+    for (const asg of course.assignments) {
+      const daysRemaining = diffDaysFromRef(asg.dueDate, refDateStr);
+      if (daysRemaining > windowDays || daysRemaining < -1) continue;
+      const countdown = formatReminderCountdownLabel(daysRemaining);
+      const urgency = classifyUrgency(daysRemaining);
+
+      for (const st of classStudents) {
+        if (asg.submissions.some((sub) => sub.studentId === st.id)) continue;
+        const rec = resolveRecipient(st);
+        const title = `Pengingat Tugas (${countdown}): ${asg.title}`;
+        const message = `${subject?.name || course.title} · Tenggat pengumpulan ${asg.dueDate} (${countdown}).`;
+        const emailSubject = `[${db.identity.schoolName}] ${title}`;
+        const emailBody = [
+          `Assalamualaikum ${rec.recipientName},`,
+          '',
+          `Pengingat batas waktu pengumpulan tugas untuk ${st.name} (${cls?.name || '-'}):`,
+          `- Mata Pelajaran: ${subject?.name || course.title}`,
+          `- Tugas: ${asg.title}`,
+          `- Tenggat Pengumpulan: ${asg.dueDate} (${countdown})`,
+          `- Catatan: ${asg.description}`,
+          '',
+          `Segera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.`,
+          '',
+          db.identity.schoolName,
+        ].join('\n');
+
+        candidates.push({
+          id: `rem-asg-${asg.id}-${st.id}`,
+          referenceId: asg.id,
+          itemType: 'TUGAS',
+          studentId: st.id,
+          studentName: st.name,
+          unit: st.unit,
+          className: cls?.name || '-',
+          subjectName: subject?.name || course.title,
+          itemTitle: asg.title,
+          dueDate: asg.dueDate,
+          daysRemaining,
+          urgency,
+          ...rec,
+          title,
+          message,
+          emailSubject,
+          emailBody,
+        });
+      }
+    }
+
+    for (const exam of course.exams) {
+      if (!exam.scheduledDate) continue;
+      const daysRemaining = diffDaysFromRef(exam.scheduledDate, refDateStr);
+      if (daysRemaining > windowDays || daysRemaining < 0) continue;
+      const countdown = formatReminderCountdownLabel(daysRemaining);
+      const urgency = classifyUrgency(daysRemaining);
+
+      for (const st of classStudents) {
+        if (exam.attempts.some((att) => att.studentId === st.id)) continue;
+        const rec = resolveRecipient(st);
+        const title = `Jadwal Ujian LMS (${countdown}): ${exam.title}`;
+        const message = `${subject?.name || course.title} · Dijadwalkan ${exam.scheduledDate} (${exam.durationMinutes} menit).`;
+        const emailSubject = `[${db.identity.schoolName}] ${title}`;
+        const emailBody = [
+          `Assalamualaikum ${rec.recipientName},`,
+          '',
+          `Pengingat jadwal ujian online LMS untuk ${st.name} (${cls?.name || '-'}):`,
+          `- Mata Pelajaran: ${subject?.name || course.title}`,
+          `- Ujian: ${exam.title}`,
+          `- Tanggal Pelaksanaan: ${exam.scheduledDate} (${countdown})`,
+          `- Durasi: ${exam.durationMinutes} menit (${exam.questions.length} soal)`,
+          '',
+          `Harap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.`,
+          '',
+          db.identity.schoolName,
+        ].join('\n');
+
+        candidates.push({
+          id: `rem-exm-${exam.id}-${st.id}`,
+          referenceId: exam.id,
+          itemType: 'UJIAN_LMS',
+          studentId: st.id,
+          studentName: st.name,
+          unit: st.unit,
+          className: cls?.name || '-',
+          subjectName: subject?.name || course.title,
+          itemTitle: exam.title,
+          dueDate: exam.scheduledDate,
+          daysRemaining,
+          urgency,
+          ...rec,
+          title,
+          message,
+          emailSubject,
+          emailBody,
+        });
+      }
+    }
+  }
+
+  for (const ev of db.calendarEvents) {
+    if (ev.category !== 'Ujian') continue;
+    const daysRemaining = diffDaysFromRef(ev.date, refDateStr);
+    if (daysRemaining > windowDays || daysRemaining < 0) continue;
+    const countdown = formatReminderCountdownLabel(daysRemaining);
+    const urgency = classifyUrgency(daysRemaining);
+
+    for (const st of db.students) {
+      if (st.status !== 'AKTIF') continue;
+      if (unitFilter !== 'ALL' && st.unit !== unitFilter) continue;
+      if (ev.unit !== 'ALL' && ev.unit !== st.unit) continue;
+      const cls = db.classrooms.find((c) => c.id === st.classId);
+      const rec = resolveRecipient(st);
+      const title = `Jadwal Ujian Sekolah (${countdown}): ${ev.title}`;
+      const message = `Unit ${st.unit} · Tanggal ${ev.date} (${countdown}) — ${ev.description}`;
+      const emailSubject = `[${db.identity.schoolName}] ${title}`;
+      const emailBody = [
+        `Assalamualaikum ${rec.recipientName},`,
+        '',
+        `Pengingat agenda ujian akademik untuk ${st.name} (Unit ${st.unit}, ${cls?.name || '-'}):`,
+        `- Agenda Ujian: ${ev.title}`,
+        `- Tanggal: ${ev.date} (${countdown})`,
+        `- Keterangan: ${ev.description}`,
+        '',
+        `Semoga ananda diberikan kelancaran dan keberhasilan.`,
+        '',
+        db.identity.schoolName,
+      ].join('\n');
+
+      candidates.push({
+        id: `rem-cal-${ev.id}-${st.id}`,
+        referenceId: ev.id,
+        itemType: 'JADWAL_UJIAN',
+        studentId: st.id,
+        studentName: st.name,
+        unit: st.unit,
+        className: cls?.name || '-',
+        subjectName: 'Kalender Akademik',
+        itemTitle: ev.title,
+        dueDate: ev.date,
+        daysRemaining,
+        urgency,
+        ...rec,
+        title,
+        message,
+        emailSubject,
+        emailBody,
+      });
+    }
+  }
+
+  return candidates.sort((a, b) => a.daysRemaining - b.daysRemaining);
+}
+
 
 

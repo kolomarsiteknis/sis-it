@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Bell, MessageSquare, Printer, Send } from 'lucide-react';
 import { apiRequest, formatRupiah } from '../../lib/api';
-import type { SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
+import { diffDaysFromRef, formatReminderCountdownLabel } from '../../shared/sisitLogic';
+import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
 
 interface ParentPortalViewProps {
@@ -10,9 +11,10 @@ interface ParentPortalViewProps {
   onRefresh: () => void;
   onPrint: (doc: PrintableDoc) => void;
   navigationFocus?: { key: number; studentId?: string } | null;
+  onNavigate?: (mod: ModuleKey) => void;
 }
 
-export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus }: ParentPortalViewProps) {
+export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus, onNavigate }: ParentPortalViewProps) {
   const children = user.role === 'ORANG_TUA'
     ? db.students.filter((s) => (user.linkedStudentIds || []).includes(s.id))
     : db.students;
@@ -188,15 +190,36 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
 
               {/* Bills */}
               <div className="space-y-2 pt-2">
-                <p className="font-semibold text-slate-900">Tagihan & Status Bayar</p>
-                {childInvoices.map((inv) => (
-                  <div key={inv.id} className="flex justify-between p-2.5 border border-slate-200 rounded-lg">
-                    <span>{inv.category} ({inv.monthLabel})</span>
-                    <span className="font-mono font-semibold tabular-nums">
-                      {formatRupiah(Math.max(0, inv.amount - inv.discountAmount))} · {inv.status}
-                    </span>
-                  </div>
-                ))}
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold text-slate-900">Tagihan & Status Bayar</p>
+                  {onNavigate && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('notifikasi')}
+                      className="text-[11px] font-semibold text-emerald-800 hover:underline cursor-pointer"
+                    >
+                      Atur Pengingat Push & Email SPP →
+                    </button>
+                  )}
+                </div>
+                {childInvoices.map((inv) => {
+                  const todayStr = new Date().toISOString().slice(0, 10);
+                  const daysLeft = diffDaysFromRef(inv.dueDate, todayStr);
+                  return (
+                    <div key={inv.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 border border-slate-200 rounded-lg">
+                      <div>
+                        <span className="font-medium text-slate-900">{inv.category} ({inv.monthLabel})</span>
+                        <span className="block text-[11px] font-mono text-slate-500">
+                          Jatuh tempo: {inv.dueDate}
+                          {inv.status !== 'LUNAS' ? ` · ${formatReminderCountdownLabel(daysLeft)}` : ''}
+                        </span>
+                      </div>
+                      <span className="font-mono font-semibold tabular-nums">
+                        {formatRupiah(Math.max(0, inv.amount - inv.discountAmount))} · {inv.status}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

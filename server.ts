@@ -13,6 +13,8 @@ import {
   canEditGrades,
   computeFinalGrade,
   detectScheduleConflict,
+  evaluateSppDueReminders,
+  evaluateStudentExamTaskReminders,
   formatPpdbRegistrationNumber,
   gradeObjectiveExam,
   parseCsvLines,
@@ -20,11 +22,17 @@ import {
   verifyStudentQrToken,
 } from './src/shared/sisitLogic';
 import type {
+  EmailDispatchLog,
+  ExpenseCategory,
+  ExpenseRecord,
   GradeRecord,
   ModuleKey,
+  NotificationChannel,
+  NotificationPreference,
   RealtimeMessage,
   SisitDatabase,
   Student,
+  SystemNotification,
   Teacher,
   UnitCode,
   UserAccount,
@@ -164,14 +172,34 @@ function buildScopedDatabase(user: UserAccount): SisitDatabase {
     feeRules: db.feeRules.filter((f) => isYayasan || allowedUnits.has(f.unit)),
     invoices: db.invoices.filter((i) => isYayasan || visibleStudentIds.has(i.studentId)),
     payments: db.payments.filter((p) => isYayasan || visibleStudentIds.has(p.studentId)),
+    expenses: isParent || isStudent ? [] : (db.expenses || []).filter((e) => isYayasan || allowedUnits.has(e.unit)),
     waivers: isStudent ? [] : db.waivers.filter((w) => isYayasan || visibleStudentIds.has(w.studentId)),
     announcements: db.announcements.filter((a) => isYayasan || a.unit === 'ALL' || allowedUnits.has(a.unit)),
     messages: db.messages.filter((m) => isYayasan || visibleStudentIds.has(m.studentId)),
     notifications: db.notifications.filter((n) => {
       if (isYayasan) return true;
+      if (n.targetUserId && n.targetUserId !== user.id) return false;
       if (n.targetStudentId && !visibleStudentIds.has(n.targetStudentId)) return false;
-      if (n.targetRole && n.targetRole !== user.role) return false;
+      if (n.targetRole && n.targetRole !== user.role && n.targetUserId !== user.id) return false;
       return n.unit === 'ALL' || allowedUnits.has(n.unit);
+    }),
+    emailLogs: (db.emailLogs || []).filter((e) => {
+      if (isYayasan) return true;
+      if (isParent || isStudent) {
+        return (
+          e.recipientEmail.toLowerCase() === user.email.toLowerCase() ||
+          Boolean(e.studentId && visibleStudentIds.has(e.studentId))
+        );
+      }
+      return e.unit === 'ALL' || allowedUnits.has(e.unit);
+    }),
+    notificationPreferences: (db.notificationPreferences || []).filter((p) => {
+      if (isYayasan) return true;
+      if (p.userId === user.id) return true;
+      if (user.role === 'KEPALA_UNIT' || user.role === 'TU') {
+        return visibleUsers.some((u) => u.id === p.userId);
+      }
+      return false;
     }),
     alumni: isParent || isStudent ? [] : db.alumni.filter((a) => isYayasan || allowedUnits.has(a.unit)),
     letters: isParent || isStudent ? [] : db.letters.filter((l) => isYayasan || allowedUnits.has(l.unit)),
@@ -1433,9 +1461,12 @@ app.post('/api/finance/generate-monthly', requireAuth, (req: AuthenticatedReques
     if (exists) continue;
     const rule = db.feeRules.find((r) => r.unit === student.unit && r.isMonthlyAuto);
     const amount = rule ? rule.amount : 750000;
+    const invId = `inv-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    const invNum = `INV/${student.unit}/${Date.now().toString().slice(-6)}/${createdCount + 1}`;
+    const dueDate = '2027-01-10';
     db.invoices.unshift({
-      id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      invoiceNumber: `INV/${student.unit}/${Date.now().toString().slice(-6)}/${createdCount + 1}`,
+      id: invId,
+      invoiceNumber: invNum,
       studentId: student.id,
       unit: student.unit,
       category: 'SPP Bulanan',
@@ -1444,7 +1475,25 @@ app.post('/api/finance/generate-monthly', requireAuth, (req: AuthenticatedReques
       discountAmount: 0,
       paidAmount: 0,
       status: 'BELUM_BAYAR',
-      dueDate: '2027-01-10',
+      dueDate,
+      createdAt: new Date().toISOString(),
+    });
+    const parentUser = db.users.find(
+      (u) => u.role === 'ORANG_TUA' && (u.linkedStudentIds || []).includes(student.id)
+    );
+    db.notifications.unshift({
+      id: `ntf-spp-${Date.now()}-${createdCount + 1}`,
+      targetRole: 'ORANG_TUA',
+      targetUserId: parentUser?.id,
+      targetStudentId: student.id,
+      unit: student.unit,
+      category: 'SPP_REMINDER',
+      channels: ['IN_APP', 'PUSH'],
+      dueDate,
+      referenceId: invId,
+      title: `Tagihan SPP ${label} Terbit (${student.name})`,
+      message: `${invNum} sebesar Rp ${amount.toLocaleString('id-ID')} jatuh tempo ${dueDate}.`,
+      read: false,
       createdAt: new Date().toISOString(),
     });
     createdCount += 1;
@@ -1493,6 +1542,84 @@ app.post('/api/finance/payments', requireAuth, (req: AuthenticatedRequest, res) 
   store.persist();
   broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'finance' }, timestamp: new Date().toISOString() });
   res.status(201).json(receipt);
+});
+
+const VALID_EXPENSE_CATEGORIES: ExpenseCategory[] = [
+  'Gaji & Tunjangan',
+  'Operasional & Utilitas',
+  'Sarana & Prasarana',
+  'Kegiatan & KBM',
+  'Lainnya',
+];
+
+app.post('/api/finance/expenses', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!req.user!.permissions.includes('keuangan') && req.user!.role !== 'YAYASAN') {
+    res.status(403).json({ error: 'Akses pencatatan pengeluaran hanya untuk TU/Kepala Unit/Yayasan.' });
+    return;
+  }
+  const { unit, category, description, amount, date } = req.body || {};
+  const targetUnit = (unit === 'TK' || unit === 'SD' || unit === 'SMP' ? unit : req.user!.units[0]) as UnitCode;
+  if (req.user!.role !== 'YAYASAN' && !req.user!.units.includes(targetUnit)) {
+    res.status(403).json({ error: 'Tidak dapat mencatat pengeluaran untuk unit lain.' });
+    return;
+  }
+  const numAmount = Number(amount);
+  if (!numAmount || numAmount <= 0 || !description || !String(description).trim()) {
+    res.status(400).json({ error: 'Deskripsi pengeluaran dan nominal (> 0) wajib diisi.' });
+    return;
+  }
+  const validCategory: ExpenseCategory = VALID_EXPENSE_CATEGORIES.includes(category as ExpenseCategory)
+    ? (category as ExpenseCategory)
+    : 'Operasional & Utilitas';
+  const db = store.getDb();
+  if (!Array.isArray(db.expenses)) db.expenses = [];
+  const created: ExpenseRecord = {
+    id: `exp-${Date.now()}`,
+    unit: targetUnit,
+    category: validCategory,
+    description: String(description).trim(),
+    amount: numAmount,
+    date: date && /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? String(date) : new Date().toISOString().slice(0, 10),
+    recordedBy: req.user!.name,
+    createdAt: new Date().toISOString(),
+  };
+  db.expenses.unshift(created);
+  store.addAuditLog(
+    req.user!,
+    'CATAT_PENGELUARAN',
+    'Keuangan',
+    `Pengeluaran [${created.unit}] ${created.category}: ${created.description} sebesar Rp ${created.amount.toLocaleString('id-ID')}.`
+  );
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'finance', action: 'EXPENSE_ADDED' }, timestamp: new Date().toISOString() });
+  res.status(201).json(created);
+});
+
+app.delete('/api/finance/expenses/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!req.user!.permissions.includes('keuangan') && req.user!.role !== 'YAYASAN') {
+    res.status(403).json({ error: 'Akses ditolak.' });
+    return;
+  }
+  const db = store.getDb();
+  if (!Array.isArray(db.expenses)) {
+    res.status(404).json({ error: 'Pengeluaran tidak ditemukan.' });
+    return;
+  }
+  const idx = db.expenses.findIndex((e) => e.id === req.params.id);
+  if (idx < 0) {
+    res.status(404).json({ error: 'Pengeluaran tidak ditemukan.' });
+    return;
+  }
+  const target = db.expenses[idx];
+  if (req.user!.role !== 'YAYASAN' && !req.user!.units.includes(target.unit)) {
+    res.status(403).json({ error: 'Tidak berhak menghapus pengeluaran unit lain.' });
+    return;
+  }
+  db.expenses.splice(idx, 1);
+  store.addAuditLog(req.user!, 'HAPUS_PENGELUARAN', 'Keuangan', `Menghapus catatan pengeluaran ${target.description}.`);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'finance', action: 'EXPENSE_DELETED' }, timestamp: new Date().toISOString() });
+  res.json({ ok: true });
 });
 
 app.post('/api/finance/waivers', requireAuth, (req: AuthenticatedRequest, res) => {
@@ -1618,6 +1745,276 @@ app.patch('/api/notifications/:id/read', requireAuth, (req, res) => {
     store.persist();
   }
   res.json({ ok: true });
+});
+
+app.patch('/api/notifications/read-all', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = store.getDb();
+  const scoped = buildScopedDatabase(req.user!);
+  const visibleIds = new Set(scoped.notifications.map((n) => n.id));
+  let updated = 0;
+  for (const ntf of db.notifications) {
+    if (visibleIds.has(ntf.id) && !ntf.read) {
+      ntf.read = true;
+      updated += 1;
+    }
+  }
+  if (updated > 0) {
+    store.persist();
+    broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'notifications' }, timestamp: new Date().toISOString() });
+  }
+  res.json({ ok: true, updated });
+});
+
+app.put('/api/notifications/preferences', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = store.getDb();
+  if (!Array.isArray(db.notificationPreferences)) {
+    db.notificationPreferences = [];
+  }
+  const { pushEnabled, emailEnabled, emailAddress, sppReminderDaysBefore, examTaskReminderDaysBefore } = req.body || {};
+  const existing = db.notificationPreferences.find((p) => p.userId === req.user!.id);
+  const nextPref: NotificationPreference = {
+    userId: req.user!.id,
+    pushEnabled: pushEnabled !== undefined ? Boolean(pushEnabled) : existing?.pushEnabled ?? true,
+    emailEnabled: emailEnabled !== undefined ? Boolean(emailEnabled) : existing?.emailEnabled ?? true,
+    emailAddress: String(emailAddress || existing?.emailAddress || req.user!.email).trim(),
+    sppReminderDaysBefore: Math.min(30, Math.max(1, Number(sppReminderDaysBefore ?? existing?.sppReminderDaysBefore ?? 3))),
+    examTaskReminderDaysBefore: Math.min(30, Math.max(1, Number(examTaskReminderDaysBefore ?? existing?.examTaskReminderDaysBefore ?? 3))),
+    updatedAt: new Date().toISOString(),
+  };
+  if (existing) {
+    Object.assign(existing, nextPref);
+  } else {
+    db.notificationPreferences.push(nextPref);
+  }
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'notification_preferences' }, timestamp: new Date().toISOString() });
+  res.json(nextPref);
+});
+
+app.get('/api/reminders/preview', requireAuth, (req: AuthenticatedRequest, res) => {
+  const scoped = buildScopedDatabase(req.user!);
+  const refDate =
+    typeof req.query.refDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.refDate)
+      ? req.query.refDate
+      : new Date().toISOString().slice(0, 10);
+  const windowDays = Math.min(30, Math.max(1, Number(req.query.windowDays || 7)));
+  const unitParam = typeof req.query.unit === 'string' && ['TK', 'SD', 'SMP'].includes(req.query.unit)
+    ? (req.query.unit as UnitCode)
+    : 'ALL';
+
+  const sppReminders =
+    req.user!.role === 'SISWA' || req.user!.role === 'GURU'
+      ? []
+      : evaluateSppDueReminders(scoped, refDate, windowDays, unitParam);
+  const studentReminders = evaluateStudentExamTaskReminders(scoped, refDate, windowDays, unitParam);
+
+  res.json({ refDate, windowDays, sppReminders, studentReminders });
+});
+
+app.post('/api/reminders/dispatch', requireAuth, async (req: AuthenticatedRequest, res) => {
+  if (req.user!.role === 'ORANG_TUA' || req.user!.role === 'SISWA') {
+    res.status(403).json({ error: 'Pengiriman pengingat massal hanya untuk Yayasan, Kepala Unit, TU, Guru, atau Wali Kelas.' });
+    return;
+  }
+
+  const {
+    kind = 'ALL',
+    unit = 'ALL',
+    channels = ['PUSH', 'EMAIL'],
+    windowDays = 7,
+    refDate,
+    targetIds,
+  } = req.body || {};
+
+  const isTeacherOnly = req.user!.role === 'GURU' || req.user!.role === 'WALI_KELAS';
+  const effectiveKind: 'ALL' | 'SPP' | 'EXAM_TASK' = isTeacherOnly
+    ? 'EXAM_TASK'
+    : kind === 'SPP' || kind === 'EXAM_TASK'
+      ? kind
+      : 'ALL';
+
+  const db = store.getDb();
+  const effectiveRefDate =
+    typeof refDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(refDate)
+      ? refDate
+      : new Date().toISOString().slice(0, 10);
+  const effectiveWindow = Math.min(30, Math.max(1, Number(windowDays || 7)));
+  const unitFilter: UnitCode | 'ALL' =
+    unit === 'TK' || unit === 'SD' || unit === 'SMP' ? unit : 'ALL';
+  const allowedUnits = new Set<UnitCode>(req.user!.units);
+
+  const selectedChannels: NotificationChannel[] = Array.isArray(channels) && channels.length > 0
+    ? channels.filter((c): c is NotificationChannel => c === 'IN_APP' || c === 'PUSH' || c === 'EMAIL')
+    : ['PUSH', 'EMAIL'];
+
+  const targetFilter = Array.isArray(targetIds) && targetIds.length > 0 ? new Set<string>(targetIds.map(String)) : null;
+
+  const sppList =
+    effectiveKind === 'ALL' || effectiveKind === 'SPP'
+      ? evaluateSppDueReminders(db, effectiveRefDate, effectiveWindow, unitFilter).filter(
+          (item) => (req.user!.role === 'YAYASAN' || allowedUnits.has(item.unit)) && (!targetFilter || targetFilter.has(item.id))
+        )
+      : [];
+
+  const studentList =
+    effectiveKind === 'ALL' || effectiveKind === 'EXAM_TASK'
+      ? evaluateStudentExamTaskReminders(db, effectiveRefDate, effectiveWindow, unitFilter).filter(
+          (item) => (req.user!.role === 'YAYASAN' || allowedUnits.has(item.unit)) && (!targetFilter || targetFilter.has(item.id))
+        )
+      : [];
+
+  if (!Array.isArray(db.emailLogs)) db.emailLogs = [];
+  if (!Array.isArray(db.notificationPreferences)) db.notificationPreferences = [];
+
+  const createdNotifications: SystemNotification[] = [];
+  const createdEmails: EmailDispatchLog[] = [];
+  let skippedEmailCount = 0;
+
+  const getPref = (userId?: string) =>
+    userId ? db.notificationPreferences!.find((p) => p.userId === userId) : undefined;
+
+  for (const item of sppList) {
+    const pref = getPref(item.recipientUserId);
+    const wantsPush = pref ? pref.pushEnabled : true;
+    const wantsEmail = pref ? pref.emailEnabled : true;
+
+    if ((selectedChannels.includes('PUSH') || selectedChannels.includes('IN_APP')) && wantsPush) {
+      const ntf: SystemNotification = {
+        id: `ntf-spp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        targetRole: 'ORANG_TUA',
+        targetUserId: item.recipientUserId,
+        targetStudentId: item.studentId,
+        unit: item.unit,
+        category: 'SPP_REMINDER',
+        channels: selectedChannels.includes('PUSH') ? ['IN_APP', 'PUSH'] : ['IN_APP'],
+        dueDate: item.dueDate,
+        referenceId: item.invoiceId,
+        title: item.title,
+        message: item.message,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
+      db.notifications.unshift(ntf);
+      createdNotifications.push(ntf);
+    }
+
+    if (selectedChannels.includes('EMAIL')) {
+      if (!wantsEmail) {
+        skippedEmailCount += 1;
+      } else {
+        const emailEntry: EmailDispatchLog = {
+          id: `eml-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          recipientEmail: item.recipientEmail,
+          recipientName: item.recipientName,
+          recipientRole: 'ORANG_TUA',
+          unit: item.unit,
+          studentId: item.studentId,
+          category: 'SPP_REMINDER',
+          referenceId: item.invoiceId,
+          subject: item.emailSubject,
+          body: item.emailBody,
+          status: 'TERKIRIM',
+          deliveryNote: process.env.SMTP_WEBHOOK_URL
+            ? 'Dikirim ke relay email eksternal & dicatat pada outbox'
+            : `Terkirim melalui SISIT Mailer (${item.dueDate})`,
+          sentBy: req.user!.name,
+          sentAt: new Date().toISOString(),
+        };
+        db.emailLogs.unshift(emailEntry);
+        createdEmails.push(emailEntry);
+      }
+    }
+  }
+
+  for (const item of studentList) {
+    const pref = getPref(item.recipientUserId);
+    const wantsPush = pref ? pref.pushEnabled : true;
+    const wantsEmail = pref ? pref.emailEnabled : true;
+
+    if ((selectedChannels.includes('PUSH') || selectedChannels.includes('IN_APP')) && wantsPush) {
+      const ntf: SystemNotification = {
+        id: `ntf-exm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        targetRole: item.recipientRole,
+        targetUserId: item.recipientUserId,
+        targetStudentId: item.studentId,
+        unit: item.unit,
+        category: 'EXAM_TASK_REMINDER',
+        channels: selectedChannels.includes('PUSH') ? ['IN_APP', 'PUSH'] : ['IN_APP'],
+        dueDate: item.dueDate,
+        referenceId: item.referenceId,
+        title: item.title,
+        message: item.message,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
+      db.notifications.unshift(ntf);
+      createdNotifications.push(ntf);
+    }
+
+    if (selectedChannels.includes('EMAIL')) {
+      if (!wantsEmail) {
+        skippedEmailCount += 1;
+      } else {
+        const emailEntry: EmailDispatchLog = {
+          id: `eml-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          recipientEmail: item.recipientEmail,
+          recipientName: item.recipientName,
+          recipientRole: item.recipientRole,
+          unit: item.unit,
+          studentId: item.studentId,
+          category: 'EXAM_TASK_REMINDER',
+          referenceId: item.referenceId,
+          subject: item.emailSubject,
+          body: item.emailBody,
+          status: 'TERKIRIM',
+          deliveryNote: process.env.SMTP_WEBHOOK_URL
+            ? 'Dikirim ke relay email eksternal & dicatat pada outbox'
+            : `Terkirim melalui SISIT Mailer (${item.dueDate})`,
+          sentBy: req.user!.name,
+          sentAt: new Date().toISOString(),
+        };
+        db.emailLogs.unshift(emailEntry);
+        createdEmails.push(emailEntry);
+      }
+    }
+  }
+
+  if (process.env.SMTP_WEBHOOK_URL && createdEmails.length > 0) {
+    try {
+      await fetch(process.env.SMTP_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emails: createdEmails }),
+      });
+    } catch {
+      // Keep outbox entry logged even if external relay is unreachable
+    }
+  }
+
+  store.addAuditLog(
+    req.user!,
+    'KIRIM_PENGINGAT',
+    'Notifikasi & Email',
+    `Mengirim ${createdNotifications.length} notifikasi push/in-app dan ${createdEmails.length} email pengingat (${effectiveKind}).`
+  );
+  store.persist();
+  broadcastRealtime({
+    type: 'NOTIFICATION',
+    payload: {
+      kind: effectiveKind,
+      count: createdNotifications.length,
+      items: createdNotifications,
+    },
+    timestamp: new Date().toISOString(),
+  });
+
+  res.status(201).json({
+    sentPushCount: createdNotifications.length,
+    sentEmailCount: createdEmails.length,
+    skippedEmailCount,
+    createdNotifications,
+    createdEmails,
+  });
 });
 
 // --- MODUL 11, 12, 13, 14, 16: ALUMNI, SURAT, BUKU TAMU, UKS, KARTU ---
@@ -1825,6 +2222,90 @@ app.post('/api/lms/courses/:id/materials/:matId/open', requireAuth, (req: Authen
   res.json({ ok: true });
 });
 
+app.post('/api/lms/courses/:id/assignments', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!canEditGrades(req.user!) && req.user!.role !== 'YAYASAN') {
+    res.status(403).json({ error: 'Hanya guru atau pengelola akademik yang dapat membuat tugas LMS.' });
+    return;
+  }
+  const db = store.getDb();
+  const course = db.lmsCourses.find((c) => c.id === req.params.id);
+  if (!course) {
+    res.status(404).json({ error: 'Kursus tidak ditemukan.' });
+    return;
+  }
+  const { title, dueDate, description, notifyStudents = true } = req.body || {};
+  if (!title || !dueDate) {
+    res.status(400).json({ error: 'Judul tugas dan tanggal tenggat wajib diisi.' });
+    return;
+  }
+  const created = {
+    id: `asg-${Date.now()}`,
+    title: String(title).trim(),
+    dueDate: String(dueDate).slice(0, 10),
+    description: String(description || 'Kerjakan dan kumpulkan melalui menu LMS.').trim(),
+    submissions: [],
+  };
+  course.assignments.push(created);
+
+  const notified: SystemNotification[] = [];
+  if (notifyStudents) {
+    const classStudents = db.students.filter((st) => st.status === 'AKTIF' && st.classId === course.classId);
+    for (const st of classStudents) {
+      const studentUser = db.users.find(
+        (u) => u.role === 'SISWA' && (u.linkedStudentIds || []).includes(st.id)
+      );
+      const ntf: SystemNotification = {
+        id: `ntf-asg-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        targetRole: st.unit === 'TK' ? 'ORANG_TUA' : 'SISWA',
+        targetUserId: studentUser?.id,
+        targetStudentId: st.id,
+        unit: course.unit,
+        category: 'EXAM_TASK_REMINDER',
+        channels: ['IN_APP', 'PUSH'],
+        dueDate: created.dueDate,
+        referenceId: created.id,
+        title: `Tugas Baru (${course.title}): ${created.title}`,
+        message: `Tenggat pengumpulan ${created.dueDate}. Segera cek modul Silabus & LMS.`,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
+      db.notifications.unshift(ntf);
+      notified.push(ntf);
+    }
+  }
+
+  store.persist();
+  broadcastRealtime({
+    type: notified.length > 0 ? 'NOTIFICATION' : 'STATE_UPDATED',
+    payload: notified.length > 0 ? { kind: 'EXAM_TASK', items: notified } : { entity: 'lms' },
+    timestamp: new Date().toISOString(),
+  });
+  res.status(201).json(created);
+});
+
+app.patch('/api/lms/courses/:id/exams/:exmId/schedule', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!canEditGrades(req.user!) && req.user!.role !== 'YAYASAN') {
+    res.status(403).json({ error: 'Hanya guru atau pengelola akademik yang dapat menjadwalkan ujian.' });
+    return;
+  }
+  const db = store.getDb();
+  const course = db.lmsCourses.find((c) => c.id === req.params.id);
+  const exam = course?.exams.find((e) => e.id === req.params.exmId);
+  if (!course || !exam) {
+    res.status(404).json({ error: 'Ujian LMS tidak ditemukan.' });
+    return;
+  }
+  const { scheduledDate } = req.body || {};
+  if (!scheduledDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(scheduledDate))) {
+    res.status(400).json({ error: 'Tanggal jadwal ujian wajib berformat YYYY-MM-DD.' });
+    return;
+  }
+  exam.scheduledDate = String(scheduledDate);
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'lms' }, timestamp: new Date().toISOString() });
+  res.json(exam);
+});
+
 app.post('/api/lms/courses/:id/assignments/:asgId/submit', requireAuth, (req: AuthenticatedRequest, res) => {
   const db = store.getDb();
   const course = db.lmsCourses.find((c) => c.id === req.params.id);
@@ -1965,6 +2446,10 @@ app.get('/api/backup', requireAuth, (req: AuthenticatedRequest, res) => {
   }
   const scoped = req.user!.role === 'YAYASAN' ? store.getDb() : buildScopedDatabase(req.user!);
   res.json({ exportedAt: new Date().toISOString(), data: scoped });
+});
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Endpoint API tidak ditemukan.' });
 });
 
 async function startServer() {

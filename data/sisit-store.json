@@ -1,7 +1,7 @@
 {
   "db": {
     "identity": {
-      "schoolName": "SIT Al-Hikmah Nusantara",
+      "schoolName": "SISIT International School",
       "yayasanName": "Yayasan Pendidikan Islam Al-Hikmah Nusantara",
       "unitsActive": [
         "TK",
@@ -124,7 +124,8 @@
           "kalender_mapel",
           "manajemen_pengguna",
           "guru_pegawai",
-          "laporan_dokumen"
+          "laporan_dokumen",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -154,7 +155,8 @@
           "kalender_mapel",
           "manajemen_pengguna",
           "guru_pegawai",
-          "laporan_dokumen"
+          "laporan_dokumen",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -182,7 +184,8 @@
           "kalender_akademik",
           "kalender_mapel",
           "guru_pegawai",
-          "laporan_dokumen"
+          "laporan_dokumen",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -204,7 +207,8 @@
           "kesiswaan",
           "silabus_lms",
           "kalender_akademik",
-          "kalender_mapel"
+          "kalender_mapel",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -229,7 +233,8 @@
           "silabus_lms",
           "kalender_akademik",
           "kalender_mapel",
-          "laporan_dokumen"
+          "laporan_dokumen",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -251,7 +256,8 @@
           "nilai_tahfidz",
           "silabus_lms",
           "kalender_akademik",
-          "kalender_mapel"
+          "kalender_mapel",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       },
@@ -275,7 +281,8 @@
           "uks",
           "silabus_lms",
           "kalender_akademik",
-          "kalender_mapel"
+          "kalender_mapel",
+          "notifikasi"
         ],
         "createdAt": "2026-07-01T08:00:00Z"
       }
@@ -606,7 +613,7 @@
         "classHistory": [
           {
             "academicYear": "2025/2026",
-            "className": "6A - SD Al-Hikmah",
+            "className": "6A - SD SISIT International School",
             "unit": "SD"
           }
         ]
@@ -676,6 +683,30 @@
         "date": "2026-12-19",
         "category": "Kegiatan",
         "description": "Pengambilan rapor oleh orang tua dan konsultasi wali kelas."
+      },
+      {
+        "id": "cal-4",
+        "unit": "ALL",
+        "title": "Libur Akhir Semester Ganjil",
+        "date": "2026-12-21",
+        "category": "Libur",
+        "description": "Libur semester ganjil 2026/2027 mulai berlaku hingga awal Januari."
+      },
+      {
+        "id": "cal-5",
+        "unit": "SMP",
+        "title": "Asesmen Sumatif Akhir Semester SMP",
+        "date": "2026-12-08",
+        "category": "Ujian",
+        "description": "Pelaksanaan ASAS tertulis dan praktik lab sains unit SMP."
+      },
+      {
+        "id": "cal-6",
+        "unit": "TK",
+        "title": "Pentas Adab & Kisah Nabi TKIT",
+        "date": "2026-12-17",
+        "category": "Kegiatan",
+        "description": "Penampilan hafalan doa harian dan drama kisah teladan bersama orang tua."
       }
     ],
     "ppdbWaves": [
@@ -1290,6 +1321,114 @@
         "date": "2026-12-04",
         "recordedBy": "TU SMP",
         "note": "Pembayaran tahap pertama"
+      },
+      {
+        "id": "pay-3",
+        "receiptNumber": "KW/SD/202612/003",
+        "invoiceId": "inv-3",
+        "studentId": "stu-sd-2",
+        "unit": "SD",
+        "amount": 600000,
+        "method": "TRANSFER",
+        "date": "2026-12-03",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "note": "SPP Desember 2026 (setelah keringanan bersaudara)"
+      },
+      {
+        "id": "pay-hist-1",
+        "receiptNumber": "KW/TK/202609/011",
+        "invoiceId": "inv-1",
+        "studentId": "stu-tk-1",
+        "unit": "TK",
+        "amount": 550000,
+        "method": "TRANSFER",
+        "date": "2026-09-05",
+        "recordedBy": "TU TK",
+        "note": "SPP September 2026"
+      },
+      {
+        "id": "pay-hist-2",
+        "receiptNumber": "KW/SD/202609/012",
+        "invoiceId": "inv-2",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "amount": 1350000,
+        "method": "TRANSFER",
+        "date": "2026-09-06",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "note": "Rekap SPP September 2026 (2 siswa)"
+      },
+      {
+        "id": "pay-hist-3",
+        "receiptNumber": "KW/SMP/202609/013",
+        "invoiceId": "inv-4",
+        "studentId": "stu-smp-1",
+        "unit": "SMP",
+        "amount": 1900000,
+        "method": "TRANSFER",
+        "date": "2026-09-07",
+        "recordedBy": "TU SMP",
+        "note": "Rekap SPP & Lab September 2026"
+      },
+      {
+        "id": "pay-hist-4",
+        "receiptNumber": "KW/SD/202610/021",
+        "invoiceId": "inv-2",
+        "studentId": "stu-sd-1",
+        "unit": "SD",
+        "amount": 1700000,
+        "method": "TRANSFER",
+        "date": "2026-10-05",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "note": "SPP & Kegiatan Oktober 2026"
+      },
+      {
+        "id": "pay-hist-5",
+        "receiptNumber": "KW/SMP/202610/022",
+        "invoiceId": "inv-4",
+        "studentId": "stu-smp-2",
+        "unit": "SMP",
+        "amount": 1450000,
+        "method": "TUNAI",
+        "date": "2026-10-06",
+        "recordedBy": "TU SMP",
+        "note": "SPP Oktober 2026"
+      },
+      {
+        "id": "pay-hist-6",
+        "receiptNumber": "KW/TK/202611/031",
+        "invoiceId": "inv-1",
+        "studentId": "stu-tk-1",
+        "unit": "TK",
+        "amount": 850000,
+        "method": "TRANSFER",
+        "date": "2026-11-04",
+        "recordedBy": "TU TK",
+        "note": "SPP & Kegiatan November 2026"
+      },
+      {
+        "id": "pay-hist-7",
+        "receiptNumber": "KW/SD/202611/032",
+        "invoiceId": "inv-2",
+        "studentId": "stu-sd-2",
+        "unit": "SD",
+        "amount": 1450000,
+        "method": "TRANSFER",
+        "date": "2026-11-05",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "note": "SPP November 2026"
+      },
+      {
+        "id": "pay-hist-8",
+        "receiptNumber": "KW/SMP/202611/033",
+        "invoiceId": "inv-4",
+        "studentId": "stu-smp-1",
+        "unit": "SMP",
+        "amount": 1650000,
+        "method": "TRANSFER",
+        "date": "2026-11-06",
+        "recordedBy": "TU SMP",
+        "note": "SPP & Praktikum November 2026"
       }
     ],
     "waivers": [
@@ -1308,7 +1447,7 @@
       {
         "id": "ann-1",
         "title": "Pembukaan PPDB Gelombang 1 Tahun Ajaran 2027/2028 (TK, SD, SMP)",
-        "content": "Pendaftaran peserta didik baru SIT Al-Hikmah Nusantara telah resmi dibuka secara daring. Kuota terbatas per unit, tersedia jalur prestasi tahfidz dan keringanan bersaudara.",
+        "content": "Pendaftaran peserta didik baru SISIT International School telah resmi dibuka secara daring. Kuota terbatas per unit, tersedia jalur prestasi tahfidz dan keringanan bersaudara.",
         "unit": "ALL",
         "publishToWeb": true,
         "category": "Artikel",
@@ -1361,13 +1500,715 @@
     ],
     "notifications": [
       {
+        "id": "ntf-exm-1796645550207-dnh3",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-1796620327064",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SD · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-2icc",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SMP · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-06g8",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SMP · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-fd6k",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SD · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-k1o0",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SD · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-tb4n",
+        "targetRole": "ORANG_TUA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-tk-1",
+        "unit": "TK",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit TK · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-frv9",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "asg-1",
+        "title": "Pengingat Tugas (H-5): Laporan Praktikum Pengukuran Benda di Rumah",
+        "message": "IPA Terpadu & Robotika · Tenggat pengumpulan 2026-12-12 (H-5).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-ncyo",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-1796620327064",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "exm-sd-1",
+        "title": "Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "message": "Matematika · Dijadwalkan 2026-12-10 (10 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-cgom",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "exm-sd-1",
+        "title": "Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "message": "Matematika · Dijadwalkan 2026-12-10 (10 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-gkpo",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "exm-sd-1",
+        "title": "Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "message": "Matematika · Dijadwalkan 2026-12-10 (10 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-kvfv",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-1796620327064",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "asg-sd-1",
+        "title": "Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "message": "Matematika · Tenggat pengumpulan 2026-12-10 (H-3).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-e462",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "asg-sd-1",
+        "title": "Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "message": "Matematika · Tenggat pengumpulan 2026-12-10 (H-3).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-9bkz",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "asg-sd-1",
+        "title": "Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "message": "Matematika · Tenggat pengumpulan 2026-12-10 (H-3).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-gfil",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "exm-1",
+        "title": "Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "message": "IPA Terpadu & Robotika · Dijadwalkan 2026-12-09 (15 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550207-0swi",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "exm-1",
+        "title": "Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "message": "IPA Terpadu & Robotika · Dijadwalkan 2026-12-09 (15 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "ntf-exm-1796645550206-9d04",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "asg-smp-2",
+        "title": "Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "message": "IPA Terpadu & Robotika · Tenggat pengumpulan 2026-12-09 (H-2).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "ntf-exm-1796645550206-9qoi",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "asg-smp-2",
+        "title": "Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "message": "IPA Terpadu & Robotika · Tenggat pengumpulan 2026-12-09 (H-2).",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "ntf-exm-1796645550206-zf4r",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-08",
+        "referenceId": "cal-5",
+        "title": "Jadwal Ujian Sekolah (Besok (H-1)): Asesmen Sumatif Akhir Semester SMP",
+        "message": "Unit SMP · Tanggal 2026-12-08 (Besok (H-1)) — Pelaksanaan ASAS tertulis dan praktik lab sains unit SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "ntf-exm-1796645550206-et1e",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-08",
+        "referenceId": "cal-5",
+        "title": "Jadwal Ujian Sekolah (Besok (H-1)): Asesmen Sumatif Akhir Semester SMP",
+        "message": "Unit SMP · Tanggal 2026-12-08 (Besok (H-1)) — Pelaksanaan ASAS tertulis dan praktik lab sains unit SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "ntf-spp-1796645550206-m2v0",
+        "targetRole": "ORANG_TUA",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "SPP_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "inv-4",
+        "title": "Pengingat SPP Bulanan (H-3) — Rafi Pratama Putra",
+        "message": "INV/SMP/202612/004 (Desember 2026) sisa Rp 450.000 jatuh tempo 2026-12-10.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "ntf-spp-1796645550206-iilh",
+        "targetRole": "ORANG_TUA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "SPP_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "inv-2",
+        "title": "Pengingat SPP Bulanan (H-3) — Zaidan Fatih Santoso",
+        "message": "INV/SD/202612/002 (Desember 2026) sisa Rp 750.000 jatuh tempo 2026-12-10.",
+        "read": false,
+        "createdAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-4a7c",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-1796620327064",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SD · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-vkww",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SMP · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-qcmm",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SMP · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-56mq",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SD · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-b2nf",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit SD · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-easg",
+        "targetRole": "ORANG_TUA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-tk-1",
+        "unit": "TK",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "cal-1",
+        "title": "Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "message": "Unit TK · Tanggal 2026-12-12 (H-5) — Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-5cxm",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-12",
+        "referenceId": "asg-1",
+        "title": "Pengingat Tugas (H-5): Laporan Praktikum Pengukuran Benda di Rumah",
+        "message": "IPA Terpadu & Robotika · Tenggat pengumpulan 2026-12-12 (H-5).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-yx50",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-1796620327064",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "exm-sd-1",
+        "title": "Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "message": "Matematika · Dijadwalkan 2026-12-10 (10 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-zoeu",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "exm-sd-1",
+        "title": "Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "message": "Matematika · Dijadwalkan 2026-12-10 (10 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-kn1n",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "exm-sd-1",
+        "title": "Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "message": "Matematika · Dijadwalkan 2026-12-10 (10 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-k0fi",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-1796620327064",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "asg-sd-1",
+        "title": "Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "message": "Matematika · Tenggat pengumpulan 2026-12-10 (H-3).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-vcgr",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-sd-2",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "asg-sd-1",
+        "title": "Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "message": "Matematika · Tenggat pengumpulan 2026-12-10 (H-3).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-50du",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "asg-sd-1",
+        "title": "Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "message": "Matematika · Tenggat pengumpulan 2026-12-10 (H-3).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-0wic",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "exm-1",
+        "title": "Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "message": "IPA Terpadu & Robotika · Dijadwalkan 2026-12-09 (15 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-jw3e",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "exm-1",
+        "title": "Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "message": "IPA Terpadu & Robotika · Dijadwalkan 2026-12-09 (15 menit).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-ix76",
+        "targetRole": "SISWA",
+        "targetStudentId": "stu-smp-2",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "asg-smp-2",
+        "title": "Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "message": "IPA Terpadu & Robotika · Tenggat pengumpulan 2026-12-09 (H-2).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-exm-1796645418075-9du1",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-09",
+        "referenceId": "asg-smp-2",
+        "title": "Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "message": "IPA Terpadu & Robotika · Tenggat pengumpulan 2026-12-09 (H-2).",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-spp-1796645418075-cu3m",
+        "targetRole": "ORANG_TUA",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "SPP_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "inv-4",
+        "title": "Pengingat SPP Bulanan (H-3) — Rafi Pratama Putra",
+        "message": "INV/SMP/202612/004 (Desember 2026) sisa Rp 450.000 jatuh tempo 2026-12-10.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "ntf-spp-1796645418074-66pd",
+        "targetRole": "ORANG_TUA",
+        "targetUserId": "usr-ortu",
+        "targetStudentId": "stu-sd-1",
+        "unit": "SD",
+        "category": "SPP_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "inv-2",
+        "title": "Pengingat SPP Bulanan (H-3) — Zaidan Fatih Santoso",
+        "message": "INV/SD/202612/002 (Desember 2026) sisa Rp 750.000 jatuh tempo 2026-12-10.",
+        "read": false,
+        "createdAt": "2026-12-07T12:10:18.074Z"
+      },
+      {
         "id": "ntf-1796623107215",
         "targetRole": "KEPALA_UNIT",
         "unit": "TK",
         "title": "Pendaftar PPDB Offline (TK)",
         "message": "Fathan Al-Farisi didaftarkan via Loket TU (PPDB-TK-OFF-2027-005).",
         "read": false,
-        "createdAt": "2026-12-07T05:58:27.215Z"
+        "createdAt": "2026-12-07T05:58:27.215Z",
+        "category": "ACADEMIC",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ]
       },
       {
         "id": "ntf-1796620293231",
@@ -1376,7 +2217,12 @@
         "title": "Pendaftar PPDB Baru (SD)",
         "message": "Hasan Al-Banna mendaftar melalui portal publik (PPDB-SD-2027-003).",
         "read": false,
-        "createdAt": "2026-12-07T05:11:33.231Z"
+        "createdAt": "2026-12-07T05:11:33.231Z",
+        "category": "ACADEMIC",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ]
       },
       {
         "id": "ntf-1",
@@ -1386,7 +2232,15 @@
         "title": "Tagihan SPP Desember 2026",
         "message": "Tagihan SPP bulan Desember 2026 untuk Zaidan Fatih Santoso sebesar Rp 750.000 telah terbit.",
         "read": false,
-        "createdAt": "2026-12-01T06:05:00Z"
+        "createdAt": "2026-12-01T06:05:00Z",
+        "category": "SPP_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH",
+          "EMAIL"
+        ],
+        "dueDate": "2026-12-10",
+        "referenceId": "inv-2"
       },
       {
         "id": "ntf-2",
@@ -1396,7 +2250,31 @@
         "title": "Rapor Semester Ganjil Terbit",
         "message": "Nilai dan rapor terverifikasi untuk Zaidan Fatih Santoso sudah dapat dilihat dan dicetak.",
         "read": false,
-        "createdAt": "2026-12-05T16:00:00Z"
+        "createdAt": "2026-12-05T16:00:00Z",
+        "category": "ACADEMIC",
+        "channels": [
+          "IN_APP",
+          "PUSH"
+        ]
+      },
+      {
+        "id": "ntf-3",
+        "targetRole": "SISWA",
+        "targetUserId": "usr-siswa-smp",
+        "targetStudentId": "stu-smp-1",
+        "unit": "SMP",
+        "category": "EXAM_TASK_REMINDER",
+        "channels": [
+          "IN_APP",
+          "PUSH",
+          "EMAIL"
+        ],
+        "dueDate": "2026-12-08",
+        "referenceId": "cal-5",
+        "title": "Pengingat Ujian Besok: Asesmen Sumatif Akhir Semester SMP",
+        "message": "Pelaksanaan ASAS tertulis dan praktik lab sains unit SMP dimulai pada 2026-12-08. Siapkan perlengkapan ujian.",
+        "read": false,
+        "createdAt": "2026-12-07T07:00:00Z"
       }
     ],
     "alumni": [
@@ -1588,6 +2466,14 @@
                 "feedback": "Rapi dan konversi satuan SI sudah tepat."
               }
             ]
+          },
+          {
+            "id": "asg-smp-2",
+            "title": "Latihan Soal Kalor & Perubahan Wujud Zat",
+            "syllabusItemId": "syl-3",
+            "dueDate": "2026-12-09",
+            "description": "Kerjakan 5 soal analisis kalor jenis dan jelaskan penerapan dalam kehidupan sehari-hari.",
+            "submissions": []
           }
         ],
         "exams": [
@@ -1624,7 +2510,8 @@
                 "points": 50
               }
             ],
-            "attempts": []
+            "attempts": [],
+            "scheduledDate": "2026-12-09"
           }
         ],
         "forumPosts": [
@@ -1659,7 +2546,16 @@
             ]
           }
         ],
-        "assignments": [],
+        "assignments": [
+          {
+            "id": "asg-sd-1",
+            "title": "Latihan Soal Cerita Pecahan & Perbandingan",
+            "syllabusItemId": "syl-2",
+            "dueDate": "2026-12-10",
+            "description": "Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.",
+            "submissions": []
+          }
+        ],
         "exams": [
           {
             "id": "exm-sd-1",
@@ -1681,7 +2577,8 @@
                 "points": 100
               }
             ],
-            "attempts": []
+            "attempts": [],
+            "scheduledDate": "2026-12-10"
           }
         ],
         "forumPosts": []
@@ -1749,6 +2646,42 @@
     ],
     "auditLogs": [
       {
+        "id": "aud-1796645550207-u9hd",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "KIRIM_PENGINGAT",
+        "entity": "Notifikasi & Email",
+        "detail": "Mengirim 21 notifikasi push/in-app dan 21 email pengingat (ALL).",
+        "timestamp": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "aud-1796645418078-9yvl",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "KIRIM_PENGINGAT",
+        "entity": "Notifikasi & Email",
+        "detail": "Mengirim 19 notifikasi push/in-app dan 19 email pengingat (ALL).",
+        "timestamp": "2026-12-07T12:10:18.078Z"
+      },
+      {
+        "id": "aud-1796625209118-p0jx",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "HAPUS_PENGELUARAN",
+        "entity": "Keuangan",
+        "detail": "Menghapus catatan pengeluaran Pemeliharaan Proyektor Kelas 5A.",
+        "timestamp": "2026-12-07T06:33:29.118Z"
+      },
+      {
+        "id": "aud-1796625202368-wanu",
+        "actorName": "Dr. H. Ahmad Zaki",
+        "actorRole": "YAYASAN",
+        "action": "CATAT_PENGELUARAN",
+        "entity": "Keuangan",
+        "detail": "Pengeluaran [TK] Sarana & Prasarana: Pemeliharaan Proyektor Kelas 5A sebesar Rp 450.000.",
+        "timestamp": "2026-12-07T06:33:22.368Z"
+      },
+      {
         "id": "aud-1796623107215-cfn1",
         "actorName": "Dr. H. Ahmad Zaki",
         "actorRole": "YAYASAN",
@@ -1772,8 +2705,822 @@
         "actorRole": "YAYASAN",
         "action": "INISIALISASI",
         "entity": "Identitas Sekolah",
-        "detail": "Profil resmi SIT Al-Hikmah Nusantara diaktifkan untuk kop dokumen dan web sekolah.",
+        "detail": "Profil resmi SISIT International School diaktifkan untuk kop dokumen dan web sekolah.",
         "timestamp": "2026-12-01T08:00:00Z"
+      }
+    ],
+    "expenses": [
+      {
+        "id": "exp-1",
+        "unit": "SD",
+        "category": "Gaji & Tunjangan",
+        "description": "Tunjangan pendidik & wali kelas bulan September 2026",
+        "amount": 950000,
+        "date": "2026-09-25",
+        "recordedBy": "Dr. H. Ahmad Zaki",
+        "createdAt": "2026-09-25T10:00:00Z"
+      },
+      {
+        "id": "exp-2",
+        "unit": "TK",
+        "category": "Kegiatan & KBM",
+        "description": "Alat peraga edukatif & bahan sentra TK B1",
+        "amount": 320000,
+        "date": "2026-09-18",
+        "recordedBy": "TU TK",
+        "createdAt": "2026-09-18T09:00:00Z"
+      },
+      {
+        "id": "exp-3",
+        "unit": "SMP",
+        "category": "Sarana & Prasarana",
+        "description": "Pengadaan kit sensor robotika & mikroskop lab SMP",
+        "amount": 850000,
+        "date": "2026-09-22",
+        "recordedBy": "TU SMP",
+        "createdAt": "2026-10-22T11:00:00Z"
+      },
+      {
+        "id": "exp-4",
+        "unit": "SD",
+        "category": "Operasional & Utilitas",
+        "description": "Tagihan listrik, air, dan internet kampus SD Oktober",
+        "amount": 420000,
+        "date": "2026-10-12",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "createdAt": "2026-10-12T08:30:00Z"
+      },
+      {
+        "id": "exp-5",
+        "unit": "SMP",
+        "category": "Gaji & Tunjangan",
+        "description": "Honorarium pembina tahfidz & praktikum Oktober 2026",
+        "amount": 1100000,
+        "date": "2026-10-25",
+        "recordedBy": "Dr. H. Ahmad Zaki",
+        "createdAt": "2026-10-25T10:00:00Z"
+      },
+      {
+        "id": "exp-6",
+        "unit": "TK",
+        "category": "Operasional & Utilitas",
+        "description": "Kebersihan, konsumsi rapat & utilitas gedung TK November",
+        "amount": 280000,
+        "date": "2026-11-10",
+        "recordedBy": "TU TK",
+        "createdAt": "2026-11-10T09:30:00Z"
+      },
+      {
+        "id": "exp-7",
+        "unit": "SD",
+        "category": "Kegiatan & KBM",
+        "description": "Persiapan Munaqosyah Tahfidz & Field Trip Sains",
+        "amount": 550000,
+        "date": "2026-11-20",
+        "recordedBy": "Bapak Hendra Wijaya",
+        "createdAt": "2026-11-20T14:00:00Z"
+      },
+      {
+        "id": "exp-8",
+        "unit": "SMP",
+        "category": "Sarana & Prasarana",
+        "description": "Peremajaan papan tulis & AC ruang kelas 7A",
+        "amount": 720000,
+        "date": "2026-11-24",
+        "recordedBy": "TU SMP",
+        "createdAt": "2026-11-24T13:15:00Z"
+      },
+      {
+        "id": "exp-9",
+        "unit": "SD",
+        "category": "Gaji & Tunjangan",
+        "description": "Tunjangan kinerja guru & staf TU Desember 2026",
+        "amount": 650000,
+        "date": "2026-12-03",
+        "recordedBy": "Dr. H. Ahmad Zaki",
+        "createdAt": "2026-12-03T10:00:00Z"
+      },
+      {
+        "id": "exp-10",
+        "unit": "TK",
+        "category": "Lainnya",
+        "description": "Percetakan rapor narasi & buku penghubung TK",
+        "amount": 180000,
+        "date": "2026-12-05",
+        "recordedBy": "TU TK",
+        "createdAt": "2026-12-05T11:00:00Z"
+      }
+    ],
+    "emailLogs": [
+      {
+        "id": "eml-1796645550207-sv45",
+        "recipientEmail": "rahma@contoh.id",
+        "recipientName": "Hasan Al-Banna",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-1796620327064",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Hasan Al-Banna,\n\nPengingat agenda ujian akademik untuk Hasan Al-Banna (Unit SD, 5A - Abu Bakar):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-t30t",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat agenda ujian akademik untuk Salma Khairunnisa (Unit SMP, 7A - Salahuddin):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-wrm0",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat agenda ujian akademik untuk Rafi Pratama Putra (Unit SMP, 7A - Salahuddin):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-eiir",
+        "recipientEmail": "dewi.lestari@contoh.id",
+        "recipientName": "Aisyah Humaira Putri",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Aisyah Humaira Putri,\n\nPengingat agenda ujian akademik untuk Aisyah Humaira Putri (Unit SD, 5A - Abu Bakar):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-z8r9",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Zaidan Fatih Santoso",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Zaidan Fatih Santoso,\n\nPengingat agenda ujian akademik untuk Zaidan Fatih Santoso (Unit SD, 5A - Abu Bakar):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-at4s",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Bapak Budi Santoso",
+        "recipientRole": "ORANG_TUA",
+        "unit": "TK",
+        "studentId": "stu-tk-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Bapak Budi Santoso,\n\nPengingat agenda ujian akademik untuk Nadia Azzahra Santoso (Unit TK, TK B1 - Al-Fajr):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-5qqs",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-5): Laporan Praktikum Pengukuran Benda di Rumah",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat batas waktu pengumpulan tugas untuk Salma Khairunnisa (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Tugas: Laporan Praktikum Pengukuran Benda di Rumah\n- Tenggat Pengumpulan: 2026-12-12 (H-5)\n- Catatan: Ukur 3 benda di sekitar rumah dan tuliskan hasil konversi ke satuan SI.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-fksr",
+        "recipientEmail": "rahma@contoh.id",
+        "recipientName": "Hasan Al-Banna",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-1796620327064",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-sd-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "body": "Assalamualaikum Hasan Al-Banna,\n\nPengingat jadwal ujian online LMS untuk Hasan Al-Banna (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Ujian: Kuis Pecahan Sederhana\n- Tanggal Pelaksanaan: 2026-12-10 (H-3)\n- Durasi: 10 menit (1 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-hriv",
+        "recipientEmail": "dewi.lestari@contoh.id",
+        "recipientName": "Aisyah Humaira Putri",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-sd-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "body": "Assalamualaikum Aisyah Humaira Putri,\n\nPengingat jadwal ujian online LMS untuk Aisyah Humaira Putri (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Ujian: Kuis Pecahan Sederhana\n- Tanggal Pelaksanaan: 2026-12-10 (H-3)\n- Durasi: 10 menit (1 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-8yyz",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Zaidan Fatih Santoso",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-sd-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "body": "Assalamualaikum Zaidan Fatih Santoso,\n\nPengingat jadwal ujian online LMS untuk Zaidan Fatih Santoso (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Ujian: Kuis Pecahan Sederhana\n- Tanggal Pelaksanaan: 2026-12-10 (H-3)\n- Durasi: 10 menit (1 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-3imn",
+        "recipientEmail": "rahma@contoh.id",
+        "recipientName": "Hasan Al-Banna",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-1796620327064",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-sd-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "body": "Assalamualaikum Hasan Al-Banna,\n\nPengingat batas waktu pengumpulan tugas untuk Hasan Al-Banna (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Tugas: Latihan Soal Cerita Pecahan & Perbandingan\n- Tenggat Pengumpulan: 2026-12-10 (H-3)\n- Catatan: Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-bghi",
+        "recipientEmail": "dewi.lestari@contoh.id",
+        "recipientName": "Aisyah Humaira Putri",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-sd-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "body": "Assalamualaikum Aisyah Humaira Putri,\n\nPengingat batas waktu pengumpulan tugas untuk Aisyah Humaira Putri (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Tugas: Latihan Soal Cerita Pecahan & Perbandingan\n- Tenggat Pengumpulan: 2026-12-10 (H-3)\n- Catatan: Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-aa7e",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Zaidan Fatih Santoso",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-sd-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "body": "Assalamualaikum Zaidan Fatih Santoso,\n\nPengingat batas waktu pengumpulan tugas untuk Zaidan Fatih Santoso (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Tugas: Latihan Soal Cerita Pecahan & Perbandingan\n- Tenggat Pengumpulan: 2026-12-10 (H-3)\n- Catatan: Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-smqt",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat jadwal ujian online LMS untuk Salma Khairunnisa (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Ujian: Kuis Evaluasi KD 3.1 Pengukuran Ilmiah\n- Tanggal Pelaksanaan: 2026-12-09 (H-2)\n- Durasi: 15 menit (2 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-85fm",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat jadwal ujian online LMS untuk Rafi Pratama Putra (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Ujian: Kuis Evaluasi KD 3.1 Pengukuran Ilmiah\n- Tanggal Pelaksanaan: 2026-12-09 (H-2)\n- Durasi: 15 menit (2 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550207-m8yv",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-smp-2",
+        "subject": "[SISIT International School] Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat batas waktu pengumpulan tugas untuk Salma Khairunnisa (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Tugas: Latihan Soal Kalor & Perubahan Wujud Zat\n- Tenggat Pengumpulan: 2026-12-09 (H-2)\n- Catatan: Kerjakan 5 soal analisis kalor jenis dan jelaskan penerapan dalam kehidupan sehari-hari.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.207Z"
+      },
+      {
+        "id": "eml-1796645550206-0s27",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-smp-2",
+        "subject": "[SISIT International School] Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat batas waktu pengumpulan tugas untuk Rafi Pratama Putra (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Tugas: Latihan Soal Kalor & Perubahan Wujud Zat\n- Tenggat Pengumpulan: 2026-12-09 (H-2)\n- Catatan: Kerjakan 5 soal analisis kalor jenis dan jelaskan penerapan dalam kehidupan sehari-hari.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "eml-1796645550206-vdyy",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-5",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (Besok (H-1)): Asesmen Sumatif Akhir Semester SMP",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat agenda ujian akademik untuk Salma Khairunnisa (Unit SMP, 7A - Salahuddin):\n- Agenda Ujian: Asesmen Sumatif Akhir Semester SMP\n- Tanggal: 2026-12-08 (Besok (H-1))\n- Keterangan: Pelaksanaan ASAS tertulis dan praktik lab sains unit SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-08)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "eml-1796645550206-hhag",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-5",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (Besok (H-1)): Asesmen Sumatif Akhir Semester SMP",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat agenda ujian akademik untuk Rafi Pratama Putra (Unit SMP, 7A - Salahuddin):\n- Agenda Ujian: Asesmen Sumatif Akhir Semester SMP\n- Tanggal: 2026-12-08 (Besok (H-1))\n- Keterangan: Pelaksanaan ASAS tertulis dan praktik lab sains unit SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-08)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "eml-1796645550206-sn2p",
+        "recipientEmail": "arif.pratama@contoh.id",
+        "recipientName": "Bapak Arif Pratama",
+        "recipientRole": "ORANG_TUA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "SPP_REMINDER",
+        "referenceId": "inv-4",
+        "subject": "[SISIT International School] Pengingat SPP Bulanan (H-3) — Rafi Pratama Putra",
+        "body": "Assalamualaikum Wr. Wb. Bapak Arif Pratama,\n\nKami mengingatkan tenggat pembayaran SPP Bulanan (Desember 2026) untuk ananda Rafi Pratama Putra (Unit SMP, NIS 2603001):\n- Nomor Tagihan: INV/SMP/202612/004\n- Sisa Tagihan: Rp 450.000\n- Tanggal Jatuh Tempo: 2026-12-10 (H-3)\n\nMohon dapat menyelesaikan pembayaran melalui rekening sekolah atau loket Tata Usaha Unit SMP.\nTerima kasih atas perhatian Bapak/Ibu.\n\nWassalamualaikum Wr. Wb.\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "eml-1796645550206-ujjz",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Bapak Budi Santoso",
+        "recipientRole": "ORANG_TUA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "SPP_REMINDER",
+        "referenceId": "inv-2",
+        "subject": "[SISIT International School] Pengingat SPP Bulanan (H-3) — Zaidan Fatih Santoso",
+        "body": "Assalamualaikum Wr. Wb. Bapak Budi Santoso,\n\nKami mengingatkan tenggat pembayaran SPP Bulanan (Desember 2026) untuk ananda Zaidan Fatih Santoso (Unit SD, NIS 2202014):\n- Nomor Tagihan: INV/SD/202612/002\n- Sisa Tagihan: Rp 750.000\n- Tanggal Jatuh Tempo: 2026-12-10 (H-3)\n\nMohon dapat menyelesaikan pembayaran melalui rekening sekolah atau loket Tata Usaha Unit SD.\nTerima kasih atas perhatian Bapak/Ibu.\n\nWassalamualaikum Wr. Wb.\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:12:30.206Z"
+      },
+      {
+        "id": "eml-1796645418075-plke",
+        "recipientEmail": "rahma@contoh.id",
+        "recipientName": "Hasan Al-Banna",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-1796620327064",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Hasan Al-Banna,\n\nPengingat agenda ujian akademik untuk Hasan Al-Banna (Unit SD, 5A - Abu Bakar):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.076Z"
+      },
+      {
+        "id": "eml-1796645418075-wa4p",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat agenda ujian akademik untuk Salma Khairunnisa (Unit SMP, 7A - Salahuddin):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-8n4n",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat agenda ujian akademik untuk Rafi Pratama Putra (Unit SMP, 7A - Salahuddin):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-77ls",
+        "recipientEmail": "dewi.lestari@contoh.id",
+        "recipientName": "Aisyah Humaira Putri",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Aisyah Humaira Putri,\n\nPengingat agenda ujian akademik untuk Aisyah Humaira Putri (Unit SD, 5A - Abu Bakar):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-mdda",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Zaidan Fatih Santoso",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Zaidan Fatih Santoso,\n\nPengingat agenda ujian akademik untuk Zaidan Fatih Santoso (Unit SD, 5A - Abu Bakar):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-af05",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Bapak Budi Santoso",
+        "recipientRole": "ORANG_TUA",
+        "unit": "TK",
+        "studentId": "stu-tk-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-1",
+        "subject": "[SISIT International School] Jadwal Ujian Sekolah (H-5): Munaqosyah Tahfidz Semester Ganjil",
+        "body": "Assalamualaikum Bapak Budi Santoso,\n\nPengingat agenda ujian akademik untuk Nadia Azzahra Santoso (Unit TK, TK B1 - Al-Fajr):\n- Agenda Ujian: Munaqosyah Tahfidz Semester Ganjil\n- Tanggal: 2026-12-12 (H-5)\n- Keterangan: Ujian setoran hafalan akhir semester untuk unit TK, SD, dan SMP.\n\nSemoga ananda diberikan kelancaran dan keberhasilan.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-lvxh",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-5): Laporan Praktikum Pengukuran Benda di Rumah",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat batas waktu pengumpulan tugas untuk Salma Khairunnisa (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Tugas: Laporan Praktikum Pengukuran Benda di Rumah\n- Tenggat Pengumpulan: 2026-12-12 (H-5)\n- Catatan: Ukur 3 benda di sekitar rumah dan tuliskan hasil konversi ke satuan SI.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-12)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-h5yp",
+        "recipientEmail": "rahma@contoh.id",
+        "recipientName": "Hasan Al-Banna",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-1796620327064",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-sd-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "body": "Assalamualaikum Hasan Al-Banna,\n\nPengingat jadwal ujian online LMS untuk Hasan Al-Banna (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Ujian: Kuis Pecahan Sederhana\n- Tanggal Pelaksanaan: 2026-12-10 (H-3)\n- Durasi: 10 menit (1 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-869p",
+        "recipientEmail": "dewi.lestari@contoh.id",
+        "recipientName": "Aisyah Humaira Putri",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-sd-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "body": "Assalamualaikum Aisyah Humaira Putri,\n\nPengingat jadwal ujian online LMS untuk Aisyah Humaira Putri (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Ujian: Kuis Pecahan Sederhana\n- Tanggal Pelaksanaan: 2026-12-10 (H-3)\n- Durasi: 10 menit (1 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-cy3j",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Zaidan Fatih Santoso",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-sd-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-3): Kuis Pecahan Sederhana",
+        "body": "Assalamualaikum Zaidan Fatih Santoso,\n\nPengingat jadwal ujian online LMS untuk Zaidan Fatih Santoso (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Ujian: Kuis Pecahan Sederhana\n- Tanggal Pelaksanaan: 2026-12-10 (H-3)\n- Durasi: 10 menit (1 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-6hcr",
+        "recipientEmail": "rahma@contoh.id",
+        "recipientName": "Hasan Al-Banna",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-1796620327064",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-sd-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "body": "Assalamualaikum Hasan Al-Banna,\n\nPengingat batas waktu pengumpulan tugas untuk Hasan Al-Banna (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Tugas: Latihan Soal Cerita Pecahan & Perbandingan\n- Tenggat Pengumpulan: 2026-12-10 (H-3)\n- Catatan: Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-sahi",
+        "recipientEmail": "dewi.lestari@contoh.id",
+        "recipientName": "Aisyah Humaira Putri",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-sd-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "body": "Assalamualaikum Aisyah Humaira Putri,\n\nPengingat batas waktu pengumpulan tugas untuk Aisyah Humaira Putri (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Tugas: Latihan Soal Cerita Pecahan & Perbandingan\n- Tenggat Pengumpulan: 2026-12-10 (H-3)\n- Catatan: Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-fcco",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Zaidan Fatih Santoso",
+        "recipientRole": "SISWA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-sd-1",
+        "subject": "[SISIT International School] Pengingat Tugas (H-3): Latihan Soal Cerita Pecahan & Perbandingan",
+        "body": "Assalamualaikum Zaidan Fatih Santoso,\n\nPengingat batas waktu pengumpulan tugas untuk Zaidan Fatih Santoso (5A - Abu Bakar):\n- Mata Pelajaran: Matematika\n- Tugas: Latihan Soal Cerita Pecahan & Perbandingan\n- Tenggat Pengumpulan: 2026-12-10 (H-3)\n- Catatan: Selesaikan 4 soal cerita pembagian zakat dan pecahan pada lembar kerja.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-jqsp",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat jadwal ujian online LMS untuk Salma Khairunnisa (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Ujian: Kuis Evaluasi KD 3.1 Pengukuran Ilmiah\n- Tanggal Pelaksanaan: 2026-12-09 (H-2)\n- Durasi: 15 menit (2 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-u4wh",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "exm-1",
+        "subject": "[SISIT International School] Jadwal Ujian LMS (H-2): Kuis Evaluasi KD 3.1 Pengukuran Ilmiah",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat jadwal ujian online LMS untuk Rafi Pratama Putra (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Ujian: Kuis Evaluasi KD 3.1 Pengukuran Ilmiah\n- Tanggal Pelaksanaan: 2026-12-09 (H-2)\n- Durasi: 15 menit (2 soal)\n\nHarap bersiap dan kerjakan ujian melalui menu Silabus & LMS di portal SISIT.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-4e3k",
+        "recipientEmail": "kartika@contoh.id",
+        "recipientName": "Salma Khairunnisa",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-2",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-smp-2",
+        "subject": "[SISIT International School] Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "body": "Assalamualaikum Salma Khairunnisa,\n\nPengingat batas waktu pengumpulan tugas untuk Salma Khairunnisa (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Tugas: Latihan Soal Kalor & Perubahan Wujud Zat\n- Tenggat Pengumpulan: 2026-12-09 (H-2)\n- Catatan: Kerjakan 5 soal analisis kalor jenis dan jelaskan penerapan dalam kehidupan sehari-hari.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-ve0f",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "asg-smp-2",
+        "subject": "[SISIT International School] Pengingat Tugas (H-2): Latihan Soal Kalor & Perubahan Wujud Zat",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nPengingat batas waktu pengumpulan tugas untuk Rafi Pratama Putra (7A - Salahuddin):\n- Mata Pelajaran: IPA Terpadu & Robotika\n- Tugas: Latihan Soal Kalor & Perubahan Wujud Zat\n- Tenggat Pengumpulan: 2026-12-09 (H-2)\n- Catatan: Kerjakan 5 soal analisis kalor jenis dan jelaskan penerapan dalam kehidupan sehari-hari.\n\nSegera buka menu Silabus & LMS di portal SISIT untuk mengumpulkan jawaban sebelum tenggat berakhir.\n\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-09)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-ay38",
+        "recipientEmail": "arif.pratama@contoh.id",
+        "recipientName": "Bapak Arif Pratama",
+        "recipientRole": "ORANG_TUA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "SPP_REMINDER",
+        "referenceId": "inv-4",
+        "subject": "[SISIT International School] Pengingat SPP Bulanan (H-3) — Rafi Pratama Putra",
+        "body": "Assalamualaikum Wr. Wb. Bapak Arif Pratama,\n\nKami mengingatkan tenggat pembayaran SPP Bulanan (Desember 2026) untuk ananda Rafi Pratama Putra (Unit SMP, NIS 2603001):\n- Nomor Tagihan: INV/SMP/202612/004\n- Sisa Tagihan: Rp 450.000\n- Tanggal Jatuh Tempo: 2026-12-10 (H-3)\n\nMohon dapat menyelesaikan pembayaran melalui rekening sekolah atau loket Tata Usaha Unit SMP.\nTerima kasih atas perhatian Bapak/Ibu.\n\nWassalamualaikum Wr. Wb.\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1796645418075-8tqo",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Bapak Budi Santoso",
+        "recipientRole": "ORANG_TUA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "SPP_REMINDER",
+        "referenceId": "inv-2",
+        "subject": "[SISIT International School] Pengingat SPP Bulanan (H-3) — Zaidan Fatih Santoso",
+        "body": "Assalamualaikum Wr. Wb. Bapak Budi Santoso,\n\nKami mengingatkan tenggat pembayaran SPP Bulanan (Desember 2026) untuk ananda Zaidan Fatih Santoso (Unit SD, NIS 2202014):\n- Nomor Tagihan: INV/SD/202612/002\n- Sisa Tagihan: Rp 750.000\n- Tanggal Jatuh Tempo: 2026-12-10 (H-3)\n\nMohon dapat menyelesaikan pembayaran melalui rekening sekolah atau loket Tata Usaha Unit SD.\nTerima kasih atas perhatian Bapak/Ibu.\n\nWassalamualaikum Wr. Wb.\nSISIT International School",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim melalui SISIT Mailer (2026-12-10)",
+        "sentBy": "Dr. H. Ahmad Zaki",
+        "sentAt": "2026-12-07T12:10:18.075Z"
+      },
+      {
+        "id": "eml-1",
+        "recipientEmail": "ortu@sitalhikmah.sch.id",
+        "recipientName": "Bapak Budi Santoso",
+        "recipientRole": "ORANG_TUA",
+        "unit": "SD",
+        "studentId": "stu-sd-1",
+        "category": "SPP_REMINDER",
+        "referenceId": "inv-2",
+        "subject": "[SISIT International School] Pengingat SPP Bulanan (H-3) — Zaidan Fatih Santoso",
+        "body": "Assalamualaikum Wr. Wb. Bapak Budi Santoso,\n\nKami mengingatkan tenggat pembayaran SPP Bulanan (Desember 2026) untuk ananda Zaidan Fatih Santoso (Unit SD, NIS 2202014) sebesar Rp 750.000 yang jatuh tempo pada 2026-12-10.",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim otomatis ke email orang tua (H-3 jatuh tempo)",
+        "sentBy": "Sistem Otomatis SISIT",
+        "sentAt": "2026-12-07T06:05:00Z"
+      },
+      {
+        "id": "eml-2",
+        "recipientEmail": "rafi.siswa@sitalhikmah.sch.id",
+        "recipientName": "Rafi Pratama Putra",
+        "recipientRole": "SISWA",
+        "unit": "SMP",
+        "studentId": "stu-smp-1",
+        "category": "EXAM_TASK_REMINDER",
+        "referenceId": "cal-5",
+        "subject": "[SISIT International School] Pengingat Asesmen Sumatif Akhir Semester SMP (H-1)",
+        "body": "Assalamualaikum Rafi Pratama Putra,\n\nBesok 2026-12-08 dilaksanakan Asesmen Sumatif Akhir Semester SMP. Mohon memeriksa jadwal kelas dan tugas LMS yang belum dikumpulkan.",
+        "status": "TERKIRIM",
+        "deliveryNote": "Terkirim otomatis ke email siswa (H-1 jadwal ujian)",
+        "sentBy": "Sistem Otomatis SISIT",
+        "sentAt": "2026-12-07T07:00:00Z"
+      }
+    ],
+    "notificationPreferences": [
+      {
+        "userId": "usr-ortu",
+        "pushEnabled": true,
+        "emailEnabled": true,
+        "emailAddress": "ortu@sitalhikmah.sch.id",
+        "sppReminderDaysBefore": 7,
+        "examTaskReminderDaysBefore": 3,
+        "updatedAt": "2026-12-07T12:12:36.016Z"
+      },
+      {
+        "userId": "usr-siswa-smp",
+        "pushEnabled": true,
+        "emailEnabled": true,
+        "emailAddress": "rafi.siswa@sitalhikmah.sch.id",
+        "sppReminderDaysBefore": 3,
+        "examTaskReminderDaysBefore": 3,
+        "updatedAt": "2026-12-01T08:00:00Z"
+      },
+      {
+        "userId": "usr-yayasan",
+        "pushEnabled": true,
+        "emailEnabled": true,
+        "emailAddress": "yayasan@sitalhikmah.sch.id",
+        "sppReminderDaysBefore": 7,
+        "examTaskReminderDaysBefore": 5,
+        "updatedAt": "2026-12-01T08:00:00Z"
+      },
+      {
+        "userId": "usr-tu-sd",
+        "pushEnabled": true,
+        "emailEnabled": true,
+        "emailAddress": "tu.sd@sitalhikmah.sch.id",
+        "sppReminderDaysBefore": 3,
+        "examTaskReminderDaysBefore": 3,
+        "updatedAt": "2026-12-01T08:00:00Z"
       }
     ]
   },

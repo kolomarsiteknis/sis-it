@@ -20,7 +20,7 @@ import { PrintDocumentModal, type PrintableDoc } from './PrintDocumentModal';
 
 interface PublicSchoolWebProps {
   data: PublicWebPayload;
-  onAuthenticated: (user: UserAccount) => void;
+  onAuthenticated: (user: UserAccount) => void | Promise<void>;
   onRefreshPublic: () => void;
 }
 
@@ -90,9 +90,13 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
     setLoggingIn(true);
     try {
       const res = await loginAccount(email, password);
+      if (!res?.token || !res?.user?.role) {
+        throw new Error('Data akun tidak valid. Silakan coba masuk kembali.');
+      }
       setAuthToken(res.token);
-      onAuthenticated(res.user);
+      await onAuthenticated(res.user);
     } catch (err) {
+      setAuthToken(null);
       setLoginError(err instanceof Error ? err.message : 'Gagal masuk ke portal.');
     } finally {
       setLoggingIn(false);

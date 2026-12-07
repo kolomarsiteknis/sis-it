@@ -47,9 +47,20 @@ export async function apiRequest<T>(url: string, options: RequestInit = {}): Pro
     headers.set('Authorization', `Bearer ${memoryAuthToken}`);
   }
   const res = await fetch(url, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  const rawText = await res.text();
+  let data: Record<string, unknown> = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      if (res.ok) {
+        throw new Error('Respons server tidak valid (bukan JSON). Silakan muat ulang halaman.');
+      }
+    }
+  }
   if (!res.ok) {
-    throw new Error(data.error || `Permintaan gagal (${res.status})`);
+    const errMsg = typeof data.error === 'string' && data.error ? data.error : `Permintaan gagal (${res.status})`;
+    throw new Error(errMsg);
   }
   return data as T;
 }
@@ -58,11 +69,15 @@ export function fetchPublicWeb(): Promise<PublicWebPayload> {
   return apiRequest<PublicWebPayload>('/api/public');
 }
 
-export function loginAccount(email: string, password: string): Promise<{ token: string; user: UserAccount }> {
-  return apiRequest<{ token: string; user: UserAccount }>('/api/auth/login', {
+export async function loginAccount(email: string, password: string): Promise<{ token: string; user: UserAccount }> {
+  const res = await apiRequest<{ token?: string; user?: UserAccount }>('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
+  if (!res?.token || !res?.user || !res.user.role) {
+    throw new Error('Respons login tidak lengkap dari server. Silakan coba masuk kembali.');
+  }
+  return { token: res.token, user: res.user };
 }
 
 export function fetchWorkspace(): Promise<{ user: UserAccount; data: SisitDatabase }> {

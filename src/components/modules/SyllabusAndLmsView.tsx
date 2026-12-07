@@ -1,6 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Clock, MessageSquare, PlayCircle, Video } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { BellRing, BookOpen, Clock, MessageSquare, PlayCircle, Send, Video } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import {
+  evaluateStudentExamTaskReminders,
+  formatReminderCountdownLabel,
+} from '../../shared/sisitLogic';
 import type { LmsCourse, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 
 interface SyllabusAndLmsViewProps {
@@ -19,14 +23,24 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
   const activeCourse: LmsCourse | undefined =
     courses.find((c) => c.id === selectedCourseId) || courses[0];
 
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const upcomingReminders = useMemo(
+    () => evaluateStudentExamTaskReminders(db, todayStr, 7, activeUnit),
+    [db, todayStr, activeUnit]
+  );
+
   // Exam runner state
   const [runningExamId, setRunningExamId] = useState<string | null>(null);
   const [examAnswers, setExamAnswers] = useState<Record<string, string | number>>({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [examScoreMsg, setExamScoreMsg] = useState('');
+  const [lmsNotice, setLmsNotice] = useState('');
 
-  // Assignment submission
+  // Assignment submission & creation
   const [asgAnswer, setAsgAnswer] = useState('');
+  const [newAsgTitle, setNewAsgTitle] = useState('');
+  const [newAsgDueDate, setNewAsgDueDate] = useState('2026-12-11');
+  const [newAsgDesc, setNewAsgDesc] = useState('');
   const [forumMsg, setForumMsg] = useState('');
 
   // Teacher add syllabus / material
@@ -122,6 +136,39 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
     onRefresh();
   }
 
+  async function addAssignment(e: FormEvent) {
+    e.preventDefault();
+    if (!activeCourse) return;
+    await apiRequest(`/api/lms/courses/${activeCourse.id}/assignments`, {
+      method: 'POST',
+      body: JSON.stringify({
+        title: newAsgTitle,
+        dueDate: newAsgDueDate,
+        description: newAsgDesc,
+        notifyStudents: true,
+      }),
+    });
+    setNewAsgTitle('');
+    setNewAsgDesc('');
+    setLmsNotice('Tugas baru berhasil dibuat dan notifikasi push pengingat otomatis dikirim ke siswa.');
+    onRefresh();
+  }
+
+  async function dispatchLmsReminders() {
+    const res = await apiRequest<{ sentPushCount: number; sentEmailCount: number }>('/api/reminders/dispatch', {
+      method: 'POST',
+      body: JSON.stringify({
+        kind: 'EXAM_TASK',
+        unit: activeUnit,
+        channels: ['PUSH', 'EMAIL'],
+        windowDays: 7,
+        refDate: todayStr,
+      }),
+    });
+    setLmsNotice(`Pengingat jadwal ujian & tugas terkirim: ${res.sentPushCount} push dan ${res.sentEmailCount} email ke siswa.`);
+    onRefresh();
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -150,6 +197,50 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
           </button>
         </div>
       </div>
+
+      {lmsNotice && (
+        <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900">
+          {lmsNotice}
+        </div>
+      )}
+
+      {upcomingReminders.length > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-amber-950">
+              <BellRing className="h-4 w-4 text-amber-700" />
+              <span>
+                Pengingat Tenggat Tugas & Jadwal Ujian ({upcomingReminders.length})
+              </span>
+            </div>
+            {['GURU', 'WALI_KELAS', 'KEPALA_UNIT', 'YAYASAN'].includes(user.role) && (
+              <button
+                type="button"
+                onClick={dispatchLmsReminders}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white font-semibold rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Kirim Pengingat Ujian/Tugas (Push & Email)
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {upcomingReminders.slice(0, 4).map((rem) => (
+              <div key={rem.id} className="px-3 py-2 bg-white/80 border border-amber-200/80 rounded-lg flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900 truncate">{rem.itemTitle}</p>
+                  <p className="text-[11px] text-slate-600 truncate">
+                    {rem.studentName} · {rem.subjectName} · {rem.dueDate}
+                  </p>
+                </div>
+                <span className="font-mono font-bold text-amber-900 shrink-0">
+                  {formatReminderCountdownLabel(rem.daysRemaining)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {tab === 'lms' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
@@ -262,7 +353,7 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
               </div>
 
               {/* Assignments */}
-              {activeCourse.assignments.length > 0 && (
+              {(activeCourse.assignments.length > 0 || ['GURU', 'WALI_KELAS', 'KEPALA_UNIT', 'YAYASAN'].includes(user.role)) && (
                 <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                   <h3 className="text-sm font-bold text-slate-900">Tugas Online (Nilai Mengalir ke Modul 5)</h3>
                   {activeCourse.assignments.map((asg) => (
@@ -305,6 +396,34 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
                       })}
                     </div>
                   ))}
+
+                  {['GURU', 'WALI_KELAS', 'KEPALA_UNIT', 'YAYASAN'].includes(user.role) && (
+                    <form onSubmit={addAssignment} className="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        required
+                        value={newAsgTitle}
+                        onChange={(e) => setNewAsgTitle(e.target.value)}
+                        placeholder="Judul tugas baru"
+                        className="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-lg"
+                      />
+                      <input
+                        type="date"
+                        required
+                        value={newAsgDueDate}
+                        onChange={(e) => setNewAsgDueDate(e.target.value)}
+                        className="px-3 py-2 border border-slate-300 rounded-lg font-mono"
+                      />
+                      <input
+                        value={newAsgDesc}
+                        onChange={(e) => setNewAsgDesc(e.target.value)}
+                        placeholder="Instruksi singkat tugas (otomatis kirim notifikasi siswa)..."
+                        className="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-lg"
+                      />
+                      <button type="submit" className="px-3 py-2 bg-emerald-800 text-white font-semibold rounded-lg cursor-pointer">
+                        Buat Tugas & Notifikasi
+                      </button>
+                    </form>
+                  )}
                 </div>
               )}
 

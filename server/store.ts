@@ -16,7 +16,13 @@ interface PersistedBundle {
   credentials: Record<string, AuthCredentialRecord>;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+// On Vercel the project filesystem is read-only; /tmp is the only writable
+// (ephemeral) location, so the store seeds fresh there on cold start.
+const DATA_DIR = process.env.SISIT_DATA_DIR
+  ? path.resolve(process.env.SISIT_DATA_DIR)
+  : process.env.VERCEL
+    ? '/tmp/sisit-data'
+    : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.join(DATA_DIR, 'sisit-store.json');
 
 export function hashPassword(password: string, existingSalt?: string): { salt: string; hash: string } {
@@ -234,12 +240,18 @@ export class SisitStore {
   }
 
   private saveBundle(bundle: PersistedBundle = this.bundle): void {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      const tmpPath = `${STORE_PATH}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(bundle, null, 2), 'utf-8');
+      fs.renameSync(tmpPath, STORE_PATH);
+    } catch (err) {
+      // Read-only/full filesystem (e.g. serverless): keep running in memory
+      // instead of crashing; data simply will not persist across restarts.
+      console.warn('SISIT store: gagal menyimpan ke disk, lanjut di memori.', err);
     }
-    const tmpPath = `${STORE_PATH}.tmp`;
-    fs.writeFileSync(tmpPath, JSON.stringify(bundle, null, 2), 'utf-8');
-    fs.renameSync(tmpPath, STORE_PATH);
   }
 
   public getDb(): SisitDatabase {

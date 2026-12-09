@@ -5,7 +5,6 @@ import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
-import { createServer as createViteServer } from 'vite';
 import { SisitStore } from './server/store';
 import {
   canAccessUksRecord,
@@ -41,6 +40,8 @@ import type {
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
+// Vercel runs this file as a serverless function: no listen(), no WebSocket.
+const isVercel = Boolean(process.env.VERCEL);
 
 const store = new SisitStore();
 
@@ -48,9 +49,10 @@ const app = express();
 app.use(express.json({ limit: '4mb' }));
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: '/ws' });
+const wss = isVercel ? null : new WebSocketServer({ server, path: '/ws' });
 
 function broadcastRealtime(msg: RealtimeMessage): void {
+  if (!wss) return;
   const payload = JSON.stringify(msg);
   for (const client of wss.clients) {
     if (client.readyState === WebSocket.OPEN) {
@@ -59,7 +61,7 @@ function broadcastRealtime(msg: RealtimeMessage): void {
   }
 }
 
-wss.on('connection', (ws) => {
+wss?.on('connection', (ws) => {
   ws.send(
     JSON.stringify({
       type: 'STATE_UPDATED',
@@ -2454,6 +2456,7 @@ app.use('/api', (_req, res) => {
 
 async function startServer() {
   if (!isProduction) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false },
       appType: 'spa',
@@ -2477,4 +2480,9 @@ async function startServer() {
   });
 }
 
-startServer();
+export { app };
+export default app;
+
+if (!isVercel) {
+  startServer();
+}

@@ -19,6 +19,7 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
     ? db.students.filter((s) => (user.linkedStudentIds || []).includes(s.id))
     : db.students;
   const [selectedChildId, setSelectedChildId] = useState(children[0]?.id || '');
+  const [childSearch, setChildSearch] = useState('');
 
   useEffect(() => {
     if (navigationFocus?.studentId && children.some((c) => c.id === navigationFocus.studentId)) {
@@ -100,7 +101,33 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
           <p className="text-xs text-slate-500">Modul 8 · Satu Akun Pantau Anak Lintas Unit & Komunikasi Real-Time</p>
           <h1 className="text-2xl font-bold text-slate-900">Portal Orang Tua & Pengumuman</h1>
         </div>
-        {children.length > 0 && (
+        {children.length > 6 ? (
+          <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+            <input
+              type="search"
+              value={childSearch}
+              onChange={(e) => setChildSearch(e.target.value)}
+              placeholder="Cari nama siswa…"
+              aria-label="Cari nama siswa"
+              className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white w-full sm:w-48"
+            />
+            <select
+              value={activeChild?.id || ''}
+              onChange={(e) => setSelectedChildId(e.target.value)}
+              aria-label="Pilih siswa"
+              className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white w-full sm:w-64 cursor-pointer"
+            >
+              {children
+                .filter((ch) => ch.name.toLowerCase().includes(childSearch.trim().toLowerCase()))
+                .slice(0, 100)
+                .map((ch) => (
+                  <option key={ch.id} value={ch.id}>
+                    {ch.name} ({ch.unit}) · {db.classrooms.find((c) => c.id === ch.classId)?.name || '-'}
+                  </option>
+                ))}
+            </select>
+          </div>
+        ) : children.length > 0 && (
           <div className="flex flex-wrap gap-1.5 p-1 bg-slate-200/70 rounded-lg">
             {children.map((ch) => (
               <button

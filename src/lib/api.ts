@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isStaticDemo, staticApiRequest } from './staticDemo';
 import type {
   Announcement,
   FacilityItem,
@@ -39,6 +40,7 @@ export function getAuthToken(): string | null {
 }
 
 export async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T> {
+  if (isStaticDemo) return staticApiRequest<T>(url, options);
   const headers = new Headers(options.headers || {});
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
@@ -90,6 +92,7 @@ export function useRealtimeSync(onEvent: (msg: RealtimeMessage) => void) {
   handlerRef.current = onEvent;
 
   useEffect(() => {
+    if (isStaticDemo) return;
     let ws: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let unmounted = false;

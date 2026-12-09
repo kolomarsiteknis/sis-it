@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages serves the site under /<repo>/; the Pages workflow sets
+    // VITE_BASE_PATH=/sis-it/ and VITE_STATIC_DEMO=true.
+    base: process.env.VITE_BASE_PATH || '/',
     plugins: [
       react(),
       tailwindcss(),

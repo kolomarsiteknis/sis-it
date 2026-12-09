@@ -1,7 +1,8 @@
 import type { SisitDatabase } from '../src/shared/types';
+import { expandSampleData } from './seedExpansion';
 
 export function createSeedDatabase(): SisitDatabase {
-  return {
+  const db: SisitDatabase = {
     identity: {
       schoolName: 'SISIT International School',
       yayasanName: 'Yayasan Pendidikan Islam Al-Hikmah Nusantara',
@@ -1493,4 +1494,6 @@ export function createSeedDatabase(): SisitDatabase {
       },
     ],
   };
+  expandSampleData(db);
+  return db;
 }

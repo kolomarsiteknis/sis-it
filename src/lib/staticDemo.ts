@@ -14,7 +14,7 @@ export const isStaticDemo: boolean =
   import.meta.env.VITE_STATIC_DEMO === 'true' ||
   (typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io'));
 
-const DB_KEY = 'sisit-static-demo-db-v1';
+const DB_KEY = 'sisit-static-demo-db-v2';
 const PASS_KEY = 'sisit-static-demo-passwords-v1';
 const DEMO_PASSWORD = 'amanah123';
 

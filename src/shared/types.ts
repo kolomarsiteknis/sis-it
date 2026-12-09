@@ -113,6 +113,7 @@ export interface Subject {
   name: string;
   category: 'Umum' | 'Keislaman' | 'Muatan Lokal';
   weeklyHours: number;
+  kkm?: number; // Kriteria Ketuntasan Minimal (default 75)
 }
 
 export interface Teacher {
@@ -147,6 +148,7 @@ export interface Student {
   emergencyContact: string;
   qrToken: string;
   qrIssuedAt: string;
+  photoUrl?: string; // foto siswa (data URL pada mode prototipe)
   classHistory: Array<{ academicYear: string; className: string; unit: UnitCode }>;
   graduationYear?: string;
 }
@@ -190,6 +192,7 @@ export interface PpdbApplicant {
   docsStatus: 'LENGKAP' | 'KURANG' | 'DITOLAK';
   docsNote: string;
   uploadedDocs: string[];
+  uploadedDocFiles?: Array<{ name: string; size?: number; dataUrl: string }>;
   selectionDate?: string;
   selectionResult?: 'MENUNGGU' | 'LULUS_SELEKSI' | 'CADANGAN' | 'TIDAK_LULUS';
   decisionStatus: 'PROSES' | 'DITERIMA' | 'DITOLAK';
@@ -380,7 +383,7 @@ export interface PaymentRecord {
   studentId: string;
   unit: UnitCode;
   amount: number;
-  method: 'TUNAI' | 'TRANSFER';
+  method: 'TUNAI' | 'TRANSFER' | 'QRIS';
   date: string;
   recordedBy: string;
   note?: string;
@@ -514,6 +517,7 @@ export interface SchoolLetter {
   dispositionDeadline?: string;
   dispositionStatus?: 'BELUM_DITINDAKLANJUTI' | 'PROSES' | 'SELESAI';
   signerName?: string;
+  attachment?: { name: string; size?: number; dataUrl: string };
 }
 
 export interface GuestbookEntry {

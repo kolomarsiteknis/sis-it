@@ -3,6 +3,7 @@ import { CheckCircle2, Printer } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import type { SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
 
 interface GradesRaporTahfidzViewProps {
   user: UserAccount;
@@ -48,6 +49,57 @@ export function GradesRaporTahfidzView({
   const [tSurah, setTSurah] = useState('An-Naba - Al-Infitar');
   const [tAyat, setTAyat] = useState('120 Ayat');
   const [tFluency, setTFluency] = useState<'Mumtaz' | 'Jayyid Jiddan' | 'Jayyid' | 'Perlu Bimbingan'>('Mumtaz');
+
+  const [gradeSearch, setGradeSearch] = useState('');
+  const [tahfidzSearch, setTahfidzSearch] = useState('');
+  const visibleGrades = db.grades.filter((g) => {
+    if (activeUnit !== 'ALL' && g.unit !== activeUnit) return false;
+    if (!gradeSearch.trim()) return true;
+    const st = db.students.find((s) => s.id === g.studentId);
+    const subj = db.subjects.find((sb) => sb.id === g.subjectId);
+    return `${st?.name || ''} ${st?.nis || ''} ${subj?.name || ''}`.toLowerCase().includes(gradeSearch.trim().toLowerCase());
+  });
+  const gradePg = usePagination(visibleGrades, `${gradeSearch}|${activeUnit}`);
+  const visibleTahfidz = db.tahfidz.filter((t) => {
+    if (activeUnit !== 'ALL' && t.unit !== activeUnit) return false;
+    if (!tahfidzSearch.trim()) return true;
+    const st = db.students.find((s) => s.id === t.studentId);
+    return `${st?.name || ''} ${t.targetSurah} ${t.achievedSurah} ${t.fluency}`.toLowerCase().includes(tahfidzSearch.trim().toLowerCase());
+  });
+  const tahfidzPg = usePagination(visibleTahfidz, `${tahfidzSearch}|${activeUnit}`);
+
+  // KKM per mata pelajaran (default 75) + rata-rata & peringkat kelas
+  const kkmOf = (subjectId: string) => db.subjects.find((s) => s.id === subjectId)?.kkm ?? 75;
+  const [kkmDraft, setKkmDraft] = useState<Record<string, string>>({});
+  const [kkmMsg, setKkmMsg] = useState('');
+  async function saveKkm(subjectId: string) {
+    const value = Number(kkmDraft[subjectId] ?? kkmOf(subjectId));
+    if (!Number.isFinite(value) || value < 0 || value > 100) {
+      setKkmMsg('KKM harus antara 0 dan 100.');
+      return;
+    }
+    await apiRequest(`/api/master/subjects/${subjectId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ kkm: value }),
+    });
+    setKkmMsg('KKM tersimpan dan langsung dipakai pada daftar nilai & rapor.');
+    onRefresh();
+  }
+  function studentAverage(studentId: string): number | undefined {
+    const rows = db.grades.filter((g) => g.studentId === studentId);
+    if (rows.length === 0) return undefined;
+    return rows.reduce((sum, g) => sum + g.finalScore, 0) / rows.length;
+  }
+  function classRank(studentId: string, classId: string): { rank: number; total: number } | undefined {
+    const classmates = db.students.filter((s) => s.classId === classId && s.status === 'AKTIF');
+    const averages = classmates
+      .map((s) => ({ id: s.id, avg: studentAverage(s.id) }))
+      .filter((x): x is { id: string; avg: number } => x.avg !== undefined)
+      .sort((a, b) => b.avg - a.avg);
+    const idx = averages.findIndex((x) => x.id === studentId);
+    if (idx < 0) return undefined;
+    return { rank: idx + 1, total: averages.length };
+  }
 
   const canEdit = ['GURU', 'WALI_KELAS', 'KEPALA_UNIT', 'YAYASAN'].includes(user.role);
   const canVerify = ['WALI_KELAS', 'KEPALA_UNIT', 'YAYASAN'].includes(user.role);
@@ -193,8 +245,9 @@ export function GradesRaporTahfidzView({
           )}
 
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">Daftar Nilai & Verifikasi Wali Kelas</h2>
+            <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="text-sm font-bold text-slate-900">Daftar Nilai & Verifikasi Wali Kelas ({visibleGrades.length})</h2>
+              <SearchInput value={gradeSearch} onChange={setGradeSearch} placeholder="Cari siswa atau mata pelajaran..." ariaLabel="Cari nilai siswa" />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -203,12 +256,13 @@ export function GradesRaporTahfidzView({
                     <th className="px-5 py-3 text-left font-semibold">Siswa</th>
                     <th className="px-4 py-3 text-left font-semibold">Mapel</th>
                     <th className="px-4 py-3 text-right font-semibold">Tugas / UH / UTS / UAS</th>
-                    <th className="px-4 py-3 text-right font-semibold">Nilai Akhir</th>
+                    <th className="px-4 py-3 text-right font-semibold">Nilai Akhir (KKM)</th>
+                    <th className="px-4 py-3 text-right font-semibold">Rata-rata & Peringkat Kelas</th>
                     <th className="px-5 py-3 text-right font-semibold">Verifikasi & Cetak</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {db.grades.map((g) => {
+                  {gradePg.pageItems.map((g) => {
                     const st = db.students.find((s) => s.id === g.studentId);
                     const subj = db.subjects.find((sb) => sb.id === g.subjectId);
                     const cls = db.classrooms.find((c) => c.id === g.classId);
@@ -219,7 +273,27 @@ export function GradesRaporTahfidzView({
                         <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
                           {g.tugas} / {g.ulangan} / {g.uts} / {g.uas}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono font-bold tabular-nums text-slate-900">{g.finalScore}</td>
+                        <td className="px-4 py-3 text-right">
+                          <span className="font-mono font-bold tabular-nums text-slate-900">{g.finalScore}</span>
+                          <span className="block text-[11px] text-slate-500">KKM {kkmOf(g.subjectId)}</span>
+                          {g.finalScore < kkmOf(g.subjectId) && (
+                            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[10px] font-semibold">
+                              Di bawah KKM
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right text-slate-700">
+                          {(() => {
+                            const avg = studentAverage(g.studentId);
+                            const rk = classRank(g.studentId, g.classId);
+                            return (
+                              <>
+                                <span className="font-mono tabular-nums">{avg !== undefined ? avg.toFixed(1) : '-'}</span>
+                                {rk && <span className="block text-[11px] text-slate-500">Peringkat {rk.rank} dari {rk.total}</span>}
+                              </>
+                            );
+                          })()}
+                        </td>
                         <td className="px-5 py-3 text-right">
                           <div className="inline-flex items-center gap-2">
                             {g.verifiedByHomeroom ? (
@@ -248,6 +322,9 @@ export function GradesRaporTahfidzView({
                                     classroom: cls,
                                     grades: db.grades.filter((gr) => gr.studentId === st.id),
                                     subjects: db.subjects,
+                                    average: studentAverage(st.id),
+                                    rank: classRank(st.id, st.classId)?.rank,
+                                    rankTotal: classRank(st.id, st.classId)?.total,
                                   })
                                 }
                                 className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"
@@ -264,6 +341,7 @@ export function GradesRaporTahfidzView({
                 </tbody>
               </table>
             </div>
+            <PaginationBar pg={gradePg} label="nilai" />
           </div>
         </div>
       )}
@@ -374,6 +452,10 @@ export function GradesRaporTahfidzView({
             </form>
           )}
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-slate-900">Capaian Tahfidz ({visibleTahfidz.length})</h2>
+              <SearchInput value={tahfidzSearch} onChange={setTahfidzSearch} placeholder="Cari siswa, surah, kelancaran..." ariaLabel="Cari capaian tahfidz" />
+            </div>
             <table className="w-full text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
@@ -384,7 +466,7 @@ export function GradesRaporTahfidzView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {db.tahfidz.map((t) => {
+                {tahfidzPg.pageItems.map((t) => {
                   const st = db.students.find((s) => s.id === t.studentId);
                   return (
                     <tr key={t.id}>
@@ -397,11 +479,13 @@ export function GradesRaporTahfidzView({
                 })}
               </tbody>
             </table>
+            <PaginationBar pg={tahfidzPg} label="capaian tahfidz" />
           </div>
         </div>
       )}
 
       {tab === 'bobot' && (
+        <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           {db.gradeWeights
             .filter((w) => w.unit !== 'TK')
@@ -413,6 +497,44 @@ export function GradesRaporTahfidzView({
                 </p>
               </div>
             ))}
+        </div>
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-xs">
+          <div className="px-6 py-4 border-b border-slate-200">
+            <h2 className="text-sm font-bold text-slate-900">KKM per Mata Pelajaran & Unit</h2>
+            <p className="text-slate-500 mt-0.5">
+              Nilai akhir di bawah KKM ditandai merah pada daftar nilai dan rapor. KKM bawaan 75 bila belum diatur.
+            </p>
+            {kkmMsg && <p className="mt-2 text-emerald-800 font-medium">{kkmMsg}</p>}
+          </div>
+          <div className="divide-y divide-slate-100">
+            {db.subjects
+              .filter((s) => s.unit !== 'TK' && (activeUnit === 'ALL' || s.unit === activeUnit))
+              .map((s) => (
+                <div key={s.id} className="px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-medium text-slate-900">[{s.unit}] {s.name}</span>
+                  <span className="flex items-center gap-2">
+                    <label className="text-slate-500" htmlFor={`kkm-${s.id}`}>KKM</label>
+                    <input
+                      id={`kkm-${s.id}`}
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={kkmDraft[s.id] ?? String(s.kkm ?? 75)}
+                      onChange={(e) => setKkmDraft({ ...kkmDraft, [s.id]: e.target.value })}
+                      className="w-20 px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono tabular-nums"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => saveKkm(s.id)}
+                      className="px-3 py-1.5 bg-emerald-800 text-white font-semibold rounded-lg cursor-pointer"
+                    >
+                      Simpan KKM
+                    </button>
+                  </span>
+                </div>
+              ))}
+          </div>
+        </div>
         </div>
       )}
     </div>

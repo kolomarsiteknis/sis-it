@@ -4,6 +4,8 @@ import { apiRequest } from '../../lib/api';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
 import { QrCodeCanvas } from '../QrCodeCanvas';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
+import { UploadField, type UploadedFile } from '../UploadField';
 
 interface AdminOpsViewProps {
   section: Extract<ModuleKey, 'alumni' | 'surat' | 'buku_tamu' | 'uks' | 'kartu_siswa'>;
@@ -16,6 +18,23 @@ interface AdminOpsViewProps {
 
 export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint }: AdminOpsViewProps) {
   const unitMatch = (u: UnitCode) => activeUnit === 'ALL' || u === activeUnit;
+  const [listSearch, setListSearch] = useState('');
+  const q = listSearch.trim().toLowerCase();
+  const matchQ = (text: string) => !q || text.toLowerCase().includes(q);
+  const alumniList = db.alumni.filter((a) => unitMatch(a.unit) && matchQ(`${a.name} ${a.institutionName} ${a.graduationYear} ${a.pathway}`));
+  const alumniPg = usePagination(alumniList, `${listSearch}|${activeUnit}|alumni`);
+  const lettersList = db.letters.filter((l) => unitMatch(l.unit) && matchQ(`${l.subject} ${l.counterparty} ${l.letterNumber}`));
+  const lettersPg = usePagination(lettersList, `${listSearch}|${activeUnit}|surat`);
+  const guestList = db.guestbook.filter((g) => unitMatch(g.unit) && matchQ(`${g.visitorName} ${g.organization} ${g.purpose}`));
+  const guestPg = usePagination(guestList, `${listSearch}|${activeUnit}|tamu`);
+  const uksList = db.uksVisits.filter((v) => {
+    const st = db.students.find((s) => s.id === v.studentId);
+    return matchQ(`${st?.name || ''} ${v.complaint} ${v.treatment}`);
+  });
+  const uksPg = usePagination(uksList, `${listSearch}|uks`);
+  const cardList = db.students.filter((s) => s.status === 'AKTIF' && unitMatch(s.unit) && matchQ(`${s.name} ${s.nis}`));
+  const cardPg = usePagination(cardList, `${listSearch}|${activeUnit}|kartu`, 12);
+  const [letterAttachment, setLetterAttachment] = useState<UploadedFile | null>(null);
 
   // Surat form
   const [direction, setDirection] = useState<'MASUK' | 'KELUAR'>('KELUAR');
@@ -53,11 +72,13 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
         fileSummary,
         dispositionTo: direction === 'MASUK' ? dispTo : undefined,
         dispositionDeadline: direction === 'MASUK' ? dispDeadline : undefined,
+        attachment: letterAttachment ? { name: letterAttachment.name, size: letterAttachment.size, dataUrl: letterAttachment.dataUrl } : undefined,
       }),
     });
     setCounterparty('');
     setSubject('');
     setFileSummary('');
+    setLetterAttachment(null);
     onRefresh();
   }
 
@@ -102,7 +123,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
   }
 
   if (section === 'alumni') {
-    const alumni = db.alumni.filter((a) => unitMatch(a.unit));
+    const alumni = alumniList;
     return (
       <div className="space-y-6 text-xs">
         <div>
@@ -117,6 +138,9 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
             </div>
           ))}
         </div>
+        <div className="flex justify-end">
+          <SearchInput value={listSearch} onChange={setListSearch} placeholder="Cari nama alumni atau institusi..." ariaLabel="Cari alumni" />
+        </div>
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <table className="w-full">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
@@ -128,7 +152,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {alumni.map((a) => (
+              {alumniPg.pageItems.map((a) => (
                 <tr key={a.id}>
                   <td className="px-5 py-3 font-semibold text-slate-900">{a.name}</td>
                   <td className="px-4 py-3 font-mono">{a.unit} · {a.graduationYear}</td>
@@ -156,6 +180,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
               ))}
             </tbody>
           </table>
+          <PaginationBar pg={alumniPg} label="alumni" />
         </div>
       </div>
     );
@@ -212,18 +237,35 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
                 </div>
               </div>
             )}
+            <UploadField
+              label="Lampiran Pindaian Surat (opsional)"
+              accept=".pdf,image/*"
+              hint="PDF/gambar maks. 1,5 MB; tersimpan di browser pada mode prototipe."
+              previewUrl={letterAttachment?.dataUrl}
+              fileName={letterAttachment?.name}
+              onSelect={setLetterAttachment}
+              onClear={() => setLetterAttachment(null)}
+            />
             <button type="submit" className="w-full py-2 bg-emerald-800 text-white font-semibold rounded-lg cursor-pointer">
               Simpan & Arsipkan
             </button>
           </form>
 
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
-            {db.letters.filter((l) => unitMatch(l.unit)).map((l) => (
+            <div className="p-3 flex justify-end">
+              <SearchInput value={listSearch} onChange={setListSearch} placeholder="Cari perihal, pengirim/tujuan, nomor..." ariaLabel="Cari surat" />
+            </div>
+            {lettersPg.pageItems.map((l) => (
               <div key={l.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <p className="font-mono text-slate-500">{l.direction} · {l.letterNumber} · {l.date}</p>
                   <p className="text-sm font-bold text-slate-900 mt-0.5">{l.subject}</p>
                   <p className="text-slate-600">{l.counterparty}</p>
+                  {l.attachment && (
+                    <a href={l.attachment.dataUrl} download={l.attachment.name} className="text-emerald-800 font-medium underline">
+                      Unduh lampiran: {l.attachment.name}
+                    </a>
+                  )}
                   {l.dispositionTo && (
                     <p className="text-amber-800 mt-1">
                       Disposisi ke {l.dispositionTo} (Tenggat {l.dispositionDeadline}) · {l.dispositionStatus}
@@ -257,6 +299,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
                 </div>
               </div>
             ))}
+            <PaginationBar pg={lettersPg} label="surat" />
           </div>
         </div>
       </div>
@@ -295,7 +338,10 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
           </form>
 
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
-            {db.guestbook.filter((g) => unitMatch(g.unit)).map((g) => (
+            <div className="p-3 flex justify-end">
+              <SearchInput value={listSearch} onChange={setListSearch} placeholder="Cari nama tamu atau keperluan..." ariaLabel="Cari buku tamu" />
+            </div>
+            {guestPg.pageItems.map((g) => (
               <div key={g.id} className="p-4 flex items-center justify-between gap-4">
                 <div>
                   <p className="font-mono text-slate-500">Unit {g.unit} · Datang {g.checkInTime.replace('T', ' ').slice(0, 16)}</p>
@@ -318,6 +364,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
                 )}
               </div>
             ))}
+            <PaginationBar pg={guestPg} label="tamu" />
           </div>
         </div>
       </div>
@@ -379,7 +426,10 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
             </form>
           )}
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
-            {db.uksVisits.map((v) => {
+            <div className="p-3 flex justify-end">
+              <SearchInput value={listSearch} onChange={setListSearch} placeholder="Cari siswa atau keluhan..." ariaLabel="Cari kunjungan UKS" />
+            </div>
+            {uksPg.pageItems.map((v) => {
               const st = db.students.find((s) => s.id === v.studentId);
               return (
                 <div key={v.id} className="p-5 space-y-1">
@@ -390,6 +440,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
                 </div>
               );
             })}
+            <PaginationBar pg={uksPg} label="kunjungan UKS" />
           </div>
         </div>
       </div>
@@ -397,7 +448,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
   }
 
   // Kartu Siswa (Modul 16)
-  const cardStudents = db.students.filter((s) => s.status === 'AKTIF' && unitMatch(s.unit));
+  const cardStudents = db.students.filter((s) => s.status === 'AKTIF' && unitMatch(s.unit)); // untuk cetak massal semua kartu
   return (
     <div className="space-y-6 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -415,11 +466,17 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
         </button>
       </div>
 
+      <div className="flex justify-end">
+        <SearchInput value={listSearch} onChange={setListSearch} placeholder="Cari nama atau NIS siswa..." ariaLabel="Cari kartu siswa" />
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {cardStudents.map((st) => {
+        {cardPg.pageItems.map((st) => {
           const cls = db.classrooms.find((c) => c.id === st.classId);
           return (
             <div key={st.id} className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
+              {st.photoUrl && (
+                <img src={st.photoUrl} alt={`Foto ${st.name}`} className="h-14 w-11 rounded object-cover border border-slate-200 shrink-0" />
+              )}
               <div className="space-y-1 min-w-0 flex-1">
                 <p className="text-slate-500 font-mono">Unit {st.unit} · {cls?.name || '-'} · NIS {st.nis}</p>
                 <p className="text-base font-bold text-slate-900 truncate">{st.name}</p>
@@ -450,6 +507,9 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
             </div>
           );
         })}
+      </div>
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <PaginationBar pg={cardPg} label="kartu siswa" />
       </div>
     </div>
   );

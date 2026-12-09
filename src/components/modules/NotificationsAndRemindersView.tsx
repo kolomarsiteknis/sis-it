@@ -31,6 +31,7 @@ import type {
   UnitCode,
   UserAccount,
 } from '../../shared/types';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
 
 interface NotificationsAndRemindersViewProps {
   user: UserAccount;
@@ -104,6 +105,15 @@ export function NotificationsAndRemindersView({
   );
 
   const emailLogs = db.emailLogs || [];
+  const [notifSearch, setNotifSearch] = useState('');
+  const visibleNotifications = db.notifications.filter(
+    (n) => !notifSearch.trim() || `${n.title} ${n.message} ${n.category || ''}`.toLowerCase().includes(notifSearch.trim().toLowerCase())
+  );
+  const notifPg = usePagination(visibleNotifications, notifSearch);
+  const visibleEmailLogs = emailLogs.filter(
+    (e) => !notifSearch.trim() || `${e.subject} ${e.recipientName} ${e.recipientEmail}`.toLowerCase().includes(notifSearch.trim().toLowerCase())
+  );
+  const emailPg = usePagination(visibleEmailLogs, notifSearch);
 
   async function handleEnableBrowserPush() {
     const res = await requestBrowserPushPermission();
@@ -558,7 +568,8 @@ export function NotificationsAndRemindersView({
                 Riwayat Notifikasi Push & In-App ({db.notifications.length})
               </h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <SearchInput value={notifSearch} onChange={setNotifSearch} placeholder="Cari notifikasi..." ariaLabel="Cari notifikasi" />
               {unreadNotifications.length > 0 && (
                 <button
                   type="button"
@@ -575,7 +586,7 @@ export function NotificationsAndRemindersView({
             {db.notifications.length === 0 ? (
               <p className="p-6 text-slate-500">Belum ada notifikasi untuk akun Anda.</p>
             ) : (
-              db.notifications.map((ntf) => (
+              notifPg.pageItems.map((ntf) => (
                 <div
                   key={ntf.id}
                   className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
@@ -631,6 +642,7 @@ export function NotificationsAndRemindersView({
               ))
             )}
           </div>
+          <PaginationBar pg={notifPg} label="notifikasi" />
         </div>
       )}
 
@@ -646,12 +658,13 @@ export function NotificationsAndRemindersView({
                 </p>
               </div>
             </div>
+            <SearchInput value={notifSearch} onChange={setNotifSearch} placeholder="Cari subjek atau penerima email..." ariaLabel="Cari log email" />
           </div>
           <div className="divide-y divide-slate-100">
-            {emailLogs.length === 0 ? (
+            {visibleEmailLogs.length === 0 ? (
               <p className="p-6 text-slate-500">Belum ada email pengingat yang dikirim.</p>
             ) : (
-              emailLogs.map((eml) => {
+              emailPg.pageItems.map((eml) => {
                 const expanded = expandedEmailId === eml.id;
                 return (
                   <div key={eml.id} className="p-5 space-y-2">
@@ -691,6 +704,7 @@ export function NotificationsAndRemindersView({
               })
             )}
           </div>
+          <PaginationBar pg={emailPg} label="log email" />
         </div>
       )}
 

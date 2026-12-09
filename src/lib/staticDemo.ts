@@ -7,7 +7,7 @@
 // scoping is not enforced server-side, and the demo password is the one
 // prefilled on the login form.
 import { createSeedDatabase } from '../../server/seedData';
-import { formatPpdbRegistrationNumber } from '../shared/sisitLogic';
+import { formatPpdbRegistrationNumber, verifyStudentQrToken } from '../shared/sisitLogic';
 import type { SisitDatabase, UnitCode, UserAccount } from '../shared/types';
 
 export const isStaticDemo: boolean =
@@ -15,6 +15,21 @@ export const isStaticDemo: boolean =
   (typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io'));
 
 const DB_KEY = 'sisit-static-demo-db-v2';
+
+export const PROTOTYPE_BUILD_LABEL = 'Prototipe · 9 Des 2026';
+
+/** Hapus data demo di browser ini dan muat ulang ke data contoh awal (seed). */
+export function resetStaticDemo(): void {
+  try {
+    localStorage.removeItem(DB_KEY);
+    localStorage.removeItem(PASS_KEY);
+  } catch {
+    // abaikan: tetap muat ulang
+  }
+  cachedDb = null;
+  currentUserId = null;
+  window.location.reload();
+}
 const PASS_KEY = 'sisit-static-demo-passwords-v1';
 const DEMO_PASSWORD = 'amanah123';
 
@@ -43,7 +58,10 @@ function saveDb(): void {
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(cachedDb));
   } catch {
-    // storage full/unavailable: prototype keeps running in memory
+    // Penyimpanan penuh (mis. unggahan berkas besar): tetap jalan di memori,
+    // tapi beri tahu UI agar pengguna tidak mengira perubahan tersimpan.
+    console.warn('[static-demo] localStorage penuh; perubahan hanya tersimpan di memori.');
+    window.dispatchEvent(new Event('sisit-storage-full'));
   }
 }
 
@@ -221,7 +239,64 @@ export async function staticApiRequest<T>(url: string, options: RequestInit = {}
     return { valid: [], errors: [], note: 'Mode prototipe statis: impor tidak diproses.' } as T;
   }
   if (method === 'POST' && path === 'attendance/qr-confirm') {
-    return createIn(db, 'attendance', { date: new Date().toISOString().slice(0, 10), status: 'HADIR', ...body }) as T;
+    const verification = verifyStudentQrToken(String(body.qrToken || ''), db.students);
+    if (!verification.valid || !verification.student) {
+      throw new Error(verification.reason || 'Kode QR tidak valid.');
+    }
+    const student = verification.student;
+    const classroom = db.classrooms.find((c) => c.id === student.classId);
+    if (!body.confirm) {
+      return { verified: true, student, classroomName: classroom?.name || '-' } as T;
+    }
+    const targetDate = String(body.date || new Date().toISOString().slice(0, 10));
+    const existing = db.attendance.find(
+      (a) => a.studentId === student.id && a.date === targetDate && (a.scheduleId || '') === (body.scheduleId || '')
+    );
+    if (existing) {
+      existing.status = 'HADIR';
+      existing.method = 'QR_SCAN';
+      existing.recordedBy = currentUser(db).name;
+      existing.recordedAt = new Date().toISOString();
+    } else {
+      db.attendance.unshift({
+        id: genId('att-qr'),
+        date: targetDate,
+        unit: student.unit,
+        classId: student.classId,
+        studentId: student.id,
+        scheduleId: body.scheduleId || undefined,
+        status: 'HADIR',
+        method: 'QR_SCAN',
+        recordedBy: currentUser(db).name,
+        recordedAt: new Date().toISOString(),
+      });
+    }
+    saveDb();
+    return { verified: true, confirmed: true, student, classroomName: classroom?.name || '-' } as T;
+  }
+  if (method === 'POST' && path === 'finance/payments') {
+    const inv = db.invoices.find((i) => i.id === body.invoiceId);
+    if (!inv) throw new Error('Tagihan tidak ditemukan.');
+    const payAmt = Number(body.amount);
+    if (!payAmt || payAmt <= 0) throw new Error('Nominal pembayaran harus lebih dari 0.');
+    inv.paidAmount += payAmt;
+    const netDue = Math.max(0, inv.amount - inv.discountAmount);
+    inv.status = inv.paidAmount >= netDue ? 'LUNAS' : 'CICIL';
+    const receipt = {
+      id: genId('pay'),
+      receiptNumber: `KW/${inv.unit}/${Date.now().toString().slice(-6)}`,
+      invoiceId: inv.id,
+      studentId: inv.studentId,
+      unit: inv.unit,
+      amount: payAmt,
+      method: ['TRANSFER', 'QRIS'].includes(body.method) ? body.method : 'TUNAI',
+      date: new Date().toISOString().slice(0, 10),
+      recordedBy: currentUser(db).name,
+      note: body.note || undefined,
+    };
+    db.payments.unshift(receipt as never);
+    saveDb();
+    return receipt as T;
   }
 
   // --- notifications ---

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckCircle2, ClipboardList, Globe, Plus, Store, UserCheck } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import type { PpdbApplicant, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
 
 interface PpdbViewProps {
   user?: UserAccount;
@@ -24,6 +25,7 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
   const waves = db.ppdbWaves.filter((w) => unitFilter(w.unit));
 
   const [channelFilter, setChannelFilter] = useState<'ALL' | 'ONLINE' | 'OFFLINE'>('ALL');
+  const [applicantSearch, setApplicantSearch] = useState('');
   const [showOfflineForm, setShowOfflineForm] = useState(false);
 
   const defaultUnit: UnitCode = activeUnit === 'ALL' ? (user?.units[0] || 'SD') : activeUnit;
@@ -48,8 +50,13 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
 
   const applicants = allUnitApplicants.filter((a) => {
     const ch = a.registrationChannel || 'ONLINE';
-    return channelFilter === 'ALL' || ch === channelFilter;
+    if (channelFilter !== 'ALL' && ch !== channelFilter) return false;
+    if (!applicantSearch.trim()) return true;
+    return `${a.studentName} ${a.registrationNumber} ${a.parentName} ${a.originSchool} ${a.decisionStatus}`
+      .toLowerCase()
+      .includes(applicantSearch.trim().toLowerCase());
   });
+  const applicantPg = usePagination(applicants, `${applicantSearch}|${channelFilter}|${activeUnit}`);
 
   const onlineCount = allUnitApplicants.filter((a) => (a.registrationChannel || 'ONLINE') === 'ONLINE').length;
   const offlineCount = allUnitApplicants.filter((a) => a.registrationChannel === 'OFFLINE').length;
@@ -368,6 +375,7 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
             <ClipboardList className="h-4 w-4 text-emerald-800" />
             <h2 className="text-sm font-bold text-slate-900">Verifikasi Berkas, Seleksi & Penetapan Siswa</h2>
           </div>
+          <SearchInput value={applicantSearch} onChange={setApplicantSearch} placeholder="Cari nama, no. pendaftaran, orang tua..." ariaLabel="Cari pendaftar PPDB" />
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
             {([
               ['ALL', `Semua (${allUnitApplicants.length})`],
@@ -391,7 +399,7 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
           {applicants.length === 0 ? (
             <p className="p-6 text-xs text-slate-500">Belum ada pendaftar PPDB untuk filter ini.</p>
           ) : (
-            applicants.map((app) => {
+            applicantPg.pageItems.map((app) => {
               const isOffline = app.registrationChannel === 'OFFLINE';
               return (
                 <div key={app.id} className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
@@ -415,8 +423,17 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
                     </div>
                     <p className="text-sm font-bold text-slate-900">{app.studentName}</p>
                     <p className="text-slate-600">
-                      Orang Tua: {app.parentName} ({app.parentPhone}) · Berkas: {app.uploadedDocs.join(', ')}
+                      Orang Tua: {app.parentName} ({app.parentPhone}) · Berkas: {app.uploadedDocs.join(', ') || '-'}
                     </p>
+                    {app.uploadedDocFiles && app.uploadedDocFiles.length > 0 && (
+                      <p className="flex flex-wrap gap-2">
+                        {app.uploadedDocFiles.map((doc, i) => (
+                          <a key={i} href={doc.dataUrl} download={doc.name} className="text-emerald-800 font-medium underline">
+                            Unduh {doc.name}
+                          </a>
+                        ))}
+                      </p>
+                    )}
                     <p className="text-slate-500">Catatan TU: {app.docsNote}</p>
                   </div>
 
@@ -473,6 +490,7 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
             })
           )}
         </div>
+        <PaginationBar pg={applicantPg} label="pendaftar" />
       </div>
     </div>
   );

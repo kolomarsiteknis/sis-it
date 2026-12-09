@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { QrCode, ShieldAlert } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { QrCameraScanner } from '../QrCameraScanner';
 import type { AttendanceStatus, SisitDatabase, Student, UnitCode, UserAccount } from '../../shared/types';
 
 interface ScheduleAttendanceViewProps {
@@ -58,7 +59,7 @@ export function ScheduleAttendanceView({ user, db, activeUnit, onRefresh }: Sche
     onRefresh();
   }
 
-  async function verifyQr(confirm: boolean) {
+  async function verifyQr(confirm: boolean, tokenOverride?: string) {
     setQrError('');
     setQrMessage('');
     try {
@@ -67,7 +68,7 @@ export function ScheduleAttendanceView({ user, db, activeUnit, onRefresh }: Sche
         {
           method: 'POST',
           body: JSON.stringify({
-            qrToken: qrInput,
+            qrToken: tokenOverride ?? qrInput,
             scheduleId: selectedScheduleId || undefined,
             date: attDate,
             confirm,
@@ -244,6 +245,13 @@ export function ScheduleAttendanceView({ user, db, activeUnit, onRefresh }: Sche
           <p className="text-slate-600">
             Saat guru memindai kode QR pada kartu siswa menggunakan kamera HP, token unik siswa diverifikasi untuk sesi aktif sebelum dicatat.
           </p>
+          <QrCameraScanner
+            onDetected={(token) => {
+              setQrInput(token);
+              verifyQr(false, token);
+            }}
+          />
+          <p className="text-slate-500">Atau masukkan token secara manual:</p>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               aria-label="Token QR Kartu Siswa"

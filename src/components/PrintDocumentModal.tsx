@@ -14,7 +14,16 @@ import { formatRupiah } from '../lib/api';
 import { QrCodeCanvas } from './QrCodeCanvas';
 
 export type PrintableDoc =
-  | { type: 'RAPOR_SD_SMP'; student: Student; classroom?: Classroom; grades: GradeRecord[]; subjects: Subject[] }
+  | {
+      type: 'RAPOR_SD_SMP';
+      student: Student;
+      classroom?: Classroom;
+      grades: GradeRecord[];
+      subjects: Subject[];
+      average?: number;
+      rank?: number;
+      rankTotal?: number;
+    }
   | { type: 'RAPOR_TK'; student: Student; classroom?: Classroom; report?: TkDevelopmentalReport }
   | { type: 'KUITANSI'; payment: PaymentRecord; student?: Student }
   | { type: 'KARTU_SISWA'; students: Student[]; classrooms: Classroom[] }
@@ -100,6 +109,7 @@ export function PrintDocumentModal({ identity, doc, onClose }: PrintDocumentModa
                 <thead>
                   <tr className="bg-slate-100 border border-slate-300">
                     <th className="p-2 text-left border border-slate-300">Mata Pelajaran</th>
+                    <th className="p-2 text-right border border-slate-300">KKM</th>
                     <th className="p-2 text-right border border-slate-300">Nilai Akhir</th>
                     <th className="p-2 text-left border border-slate-300">Sikap</th>
                     <th className="p-2 text-left border border-slate-300">Deskripsi Capaian</th>
@@ -111,7 +121,13 @@ export function PrintDocumentModal({ identity, doc, onClose }: PrintDocumentModa
                     return (
                       <tr key={g.id} className="border border-slate-300">
                         <td className="p-2 border border-slate-300 font-medium">{subj?.name || g.subjectId}</td>
-                        <td className="p-2 border border-slate-300 text-right font-mono font-bold tabular-nums">{g.finalScore}</td>
+                        <td className="p-2 border border-slate-300 text-right font-mono tabular-nums">{subj?.kkm ?? 75}</td>
+                        <td className="p-2 border border-slate-300 text-right font-mono font-bold tabular-nums">
+                          {g.finalScore}
+                          {g.finalScore < (subj?.kkm ?? 75) && (
+                            <span className="block text-[10px] font-sans font-semibold text-red-700">Di bawah KKM</span>
+                          )}
+                        </td>
                         <td className="p-2 border border-slate-300">{g.attitude}</td>
                         <td className="p-2 border border-slate-300">{g.description}</td>
                       </tr>
@@ -119,6 +135,19 @@ export function PrintDocumentModal({ identity, doc, onClose }: PrintDocumentModa
                   })}
                 </tbody>
               </table>
+              {(doc.average !== undefined || doc.rank !== undefined) && (
+                <div className="flex flex-wrap gap-6 border border-slate-300 p-3 rounded text-xs bg-slate-50/50">
+                  {doc.average !== undefined && (
+                    <span>Rata-rata Nilai: <strong className="font-mono tabular-nums">{doc.average.toFixed(1)}</strong></span>
+                  )}
+                  {doc.rank !== undefined && (
+                    <span>
+                      Peringkat Kelas: <strong>{doc.rank}</strong>
+                      {doc.rankTotal ? ` dari ${doc.rankTotal} siswa` : ''}
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="border border-slate-300 p-3 rounded text-xs">
                 <p className="font-semibold mb-1">Catatan Wali Kelas:</p>
                 <p className="text-slate-700">{doc.grades[0]?.homeroomNote || 'Terus tingkatkan ketekunan belajar dan hafalan.'}</p>
@@ -219,7 +248,10 @@ export function PrintDocumentModal({ identity, doc, onClose }: PrintDocumentModa
                         </div>
                       </div>
                       <div className="p-4 flex items-center justify-between gap-4">
-                        <div className="space-y-1 text-xs min-w-0">
+                        {st.photoUrl && (
+                          <img src={st.photoUrl} alt={`Foto ${st.name}`} className="h-20 w-16 rounded object-cover border border-slate-200 shrink-0" />
+                        )}
+                        <div className="space-y-1 text-xs min-w-0 flex-1">
                           <p className="text-sm font-bold text-slate-900 truncate">{st.name}</p>
                           <p className="font-mono text-slate-600 tabular-nums">NIS: {st.nis}</p>
                           <p className="text-slate-700">Kelas: {cls?.name || '-'}</p>

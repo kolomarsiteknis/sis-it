@@ -245,7 +245,7 @@ app.get('/api/ppdb/status/:regNumber', (req, res) => {
 });
 
 app.post('/api/public/ppdb', (req, res) => {
-  const { unit, waveId, studentName, gender, birthDate, originSchool, parentName, parentPhone, parentEmail, address, uploadedDocs } = req.body || {};
+  const { unit, waveId, studentName, gender, birthDate, originSchool, parentName, parentPhone, parentEmail, address, uploadedDocs, uploadedDocFiles } = req.body || {};
   if (!unit || !waveId || !studentName || !parentName || !parentPhone || !parentEmail) {
     res.status(400).json({ error: 'Mohon lengkapi seluruh data wajib pendaftar dan orang tua.' });
     return;
@@ -269,6 +269,7 @@ app.post('/api/public/ppdb', (req, res) => {
     docsStatus: 'KURANG' as const,
     docsNote: 'Menunggu verifikasi berkas oleh TU unit.',
     uploadedDocs: Array.isArray(uploadedDocs) && uploadedDocs.length > 0 ? uploadedDocs : ['Formulir Online'],
+    uploadedDocFiles: Array.isArray(uploadedDocFiles) ? uploadedDocFiles : [],
     selectionResult: 'MENUNGGU' as const,
     decisionStatus: 'PROSES' as const,
     createdAt: new Date().toISOString(),
@@ -518,7 +519,7 @@ app.post('/api/master/students', requireAuth, (req: AuthenticatedRequest, res) =
     res.status(403).json({ error: 'Akses ditolak.' });
     return;
   }
-  const { nis, nisn, name, gender, unit, classId, parentName, parentPhone, parentEmail, birthDate, address, bloodType, emergencyContact } = req.body || {};
+  const { nis, nisn, name, gender, unit, classId, parentName, parentPhone, parentEmail, birthDate, address, bloodType, emergencyContact, photoUrl } = req.body || {};
   if (!nis || !name || !unit || !classId) {
     res.status(400).json({ error: 'NIS, Nama, Unit, dan Kelas wajib diisi.' });
     return;
@@ -540,6 +541,7 @@ app.post('/api/master/students', requireAuth, (req: AuthenticatedRequest, res) =
     address: address || '-',
     bloodType: bloodType || '-',
     emergencyContact: emergencyContact || parentPhone || '-',
+    photoUrl: typeof photoUrl === 'string' && photoUrl ? photoUrl : undefined,
     qrToken: `SISIT-QR-${unit}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
     qrIssuedAt: new Date().toISOString(),
     classHistory: [],
@@ -679,6 +681,41 @@ app.post('/api/master/subjects', requireAuth, (req: AuthenticatedRequest, res) =
   store.persist();
   broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'subjects' }, timestamp: new Date().toISOString() });
   res.status(201).json(created);
+});
+
+app.patch('/api/master/students/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  if (!req.user!.permissions.includes('master') && req.user!.role !== 'YAYASAN') {
+    res.status(403).json({ error: 'Akses ditolak.' });
+    return;
+  }
+  const db = store.getDb();
+  const student = db.students.find((s) => s.id === req.params.id);
+  if (!student) {
+    res.status(404).json({ error: 'Siswa tidak ditemukan.' });
+    return;
+  }
+  if (typeof req.body?.photoUrl === 'string') student.photoUrl = req.body.photoUrl;
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'students' }, timestamp: new Date().toISOString() });
+  res.json(student);
+});
+
+app.patch('/api/master/subjects/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = store.getDb();
+  const subject = db.subjects.find((s) => s.id === req.params.id);
+  if (!subject) {
+    res.status(404).json({ error: 'Mata pelajaran tidak ditemukan.' });
+    return;
+  }
+  const kkm = Number(req.body?.kkm);
+  if (!Number.isFinite(kkm) || kkm < 0 || kkm > 100) {
+    res.status(400).json({ error: 'KKM harus antara 0 dan 100.' });
+    return;
+  }
+  subject.kkm = kkm;
+  store.persist();
+  broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'subjects' }, timestamp: new Date().toISOString() });
+  res.json(subject);
 });
 
 // --- GURU & PEGAWAI CRUD ---
@@ -1534,7 +1571,7 @@ app.post('/api/finance/payments', requireAuth, (req: AuthenticatedRequest, res) 
     studentId: inv.studentId,
     unit: inv.unit,
     amount: payAmt,
-    method: method === 'TRANSFER' ? ('TRANSFER' as const) : ('TUNAI' as const),
+    method: method === 'QRIS' ? ('QRIS' as const) : method === 'TRANSFER' ? ('TRANSFER' as const) : ('TUNAI' as const),
     date: new Date().toISOString().slice(0, 10),
     recordedBy: req.user!.name,
     note,
@@ -2034,7 +2071,7 @@ app.patch('/api/alumni/:id', requireAuth, (req: AuthenticatedRequest, res) => {
 });
 
 app.post('/api/letters', requireAuth, (req: AuthenticatedRequest, res) => {
-  const { direction, unit, counterparty, subject, category, fileSummary, dispositionTo, dispositionInstruction, dispositionDeadline } = req.body || {};
+  const { direction, unit, counterparty, subject, category, fileSummary, dispositionTo, dispositionInstruction, dispositionDeadline, attachment } = req.body || {};
   const db = store.getDb();
   const count = db.letters.filter((l) => l.direction === direction && l.unit === unit).length + 1;
   const letterNumber =
@@ -2056,6 +2093,7 @@ app.post('/api/letters', requireAuth, (req: AuthenticatedRequest, res) => {
     dispositionDeadline,
     dispositionStatus: direction === 'MASUK' ? ('BELUM_DITINDAKLANJUTI' as const) : undefined,
     signerName: direction === 'KELUAR' ? db.identity.headmasterName : undefined,
+    attachment: attachment && typeof attachment.dataUrl === 'string' ? attachment : undefined,
   };
   db.letters.unshift(created);
   store.persist();

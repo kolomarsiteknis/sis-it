@@ -17,6 +17,8 @@ import {
 import { apiRequest, loginAccount, setAuthToken, type PublicWebPayload } from '../lib/api';
 import type { UnitCode, UserAccount } from '../shared/types';
 import { PrintDocumentModal, type PrintableDoc } from './PrintDocumentModal';
+import { PrototypeBanner } from './PrototypeBanner';
+import { UploadField, type UploadedFile } from './UploadField';
 
 interface PublicSchoolWebProps {
   data: PublicWebPayload;
@@ -61,6 +63,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
   const [ppdbSubmitting, setPpdbSubmitting] = useState(false);
   const [ppdbCreatedReg, setPpdbCreatedReg] = useState<string | null>(null);
   const [ppdbError, setPpdbError] = useState('');
+  const [ppdbDoc, setPpdbDoc] = useState<UploadedFile | null>(null);
 
   // Status check state
   const [trackReg, setTrackReg] = useState('PPDB-SD-2027-001');
@@ -123,7 +126,10 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
           parentPhone,
           parentEmail,
           address,
-          uploadedDocs: ['Akta Kelahiran.pdf', 'Kartu Keluarga.pdf'],
+          uploadedDocs: ppdbDoc ? [ppdbDoc.name] : [],
+          uploadedDocFiles: ppdbDoc
+            ? [{ name: ppdbDoc.name, size: ppdbDoc.size, dataUrl: ppdbDoc.dataUrl }]
+            : [],
         }),
       });
       setPpdbCreatedReg(res.registrationNumber);
@@ -134,6 +140,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
       setParentPhone('');
       setParentEmail('');
       setAddress('');
+      setPpdbDoc(null);
       onRefreshPublic();
     } catch (err) {
       setPpdbError(err instanceof Error ? err.message : 'Gagal mengirim pendaftaran.');
@@ -174,6 +181,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      <PrototypeBanner />
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
@@ -518,6 +526,17 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
                           onChange={(e) => setAddress(e.target.value)}
                           placeholder="Alamat lengkap sesuai KK"
                           className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <UploadField
+                          label="Unggah Berkas (Akta/KK, opsional)"
+                          accept=".pdf,image/*"
+                          hint="PDF/gambar maks. 1,5 MB. Pada mode prototipe berkas tersimpan di browser ini dan terlihat di modul PPDB."
+                          previewUrl={ppdbDoc?.dataUrl}
+                          fileName={ppdbDoc?.name}
+                          onSelect={setPpdbDoc}
+                          onClear={() => setPpdbDoc(null)}
                         />
                       </div>
                       <div className="sm:col-span-2 pt-1">

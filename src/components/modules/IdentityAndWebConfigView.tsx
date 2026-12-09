@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, Download, Globe, Save } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import type { SchoolIdentity, SisitDatabase, WebSectionConfig } from '../../shared/types';
+import { UploadField } from '../UploadField';
 
 interface IdentityAndWebConfigViewProps {
   db: SisitDatabase;
@@ -111,6 +112,26 @@ export function IdentityAndWebConfigView({ db, onRefresh }: IdentityAndWebConfig
             <div>
               <label className="block font-medium text-slate-700 mb-1">Nama Ketua Yayasan</label>
               <input value={identity.yayasanChairName} onChange={(e) => setIdentity({ ...identity, yayasanChairName: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <UploadField
+                label="Logo Sekolah"
+                accept="image/*"
+                hint="PNG/JPG maks. 1,5 MB. Tampil di kop dokumen, kartu siswa, sidebar, dan web publik setelah disimpan. Mode prototipe: tersimpan di browser ini."
+                previewUrl={identity.logoUrl}
+                fileName={identity.logoUrl.startsWith('data:') ? 'Logo unggahan (data browser)' : undefined}
+                onSelect={(file) => setIdentity({ ...identity, logoUrl: file.dataUrl })}
+              />
+            </div>
+            <div>
+              <UploadField
+                label="Foto Utama Web Sekolah (Hero)"
+                accept="image/*"
+                hint="JPG/PNG maks. 1,5 MB, tampil di halaman depan web publik setelah disimpan."
+                previewUrl={identity.heroPhotoUrl}
+                fileName={identity.heroPhotoUrl.startsWith('data:') ? 'Foto unggahan (data browser)' : undefined}
+                onSelect={(file) => setIdentity({ ...identity, heroPhotoUrl: file.dataUrl })}
+              />
             </div>
             <div className="sm:col-span-2">
               <label className="block font-medium text-slate-700 mb-1">Alamat Lengkap</label>

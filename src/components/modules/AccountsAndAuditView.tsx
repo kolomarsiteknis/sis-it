@@ -3,6 +3,7 @@ import { ShieldCheck, UserPlus } from 'lucide-react';
 import { apiRequest, ROLE_LABELS } from '../../lib/api';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount, UserRole } from '../../shared/types';
 import { ALL_MENU_PERMISSIONS } from './UserManagementView';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
 
 interface AccountsAndAuditViewProps {
   user: UserAccount;
@@ -21,6 +22,11 @@ export function AccountsAndAuditView({ user, db, onRefresh }: AccountsAndAuditVi
   const [isUksOfficer, setIsUksOfficer] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
+  const [auditSearch, setAuditSearch] = useState('');
+  const visibleAuditLogs = db.auditLogs.filter(
+    (l) => !auditSearch.trim() || `${l.actorName} ${l.action} ${l.entity} ${l.detail}`.toLowerCase().includes(auditSearch.trim().toLowerCase())
+  );
+  const auditPg = usePagination(visibleAuditLogs, auditSearch);
 
   async function handleCreateUser(e: FormEvent) {
     e.preventDefault();
@@ -216,9 +222,12 @@ export function AccountsAndAuditView({ user, db, onRefresh }: AccountsAndAuditVi
 
       {tab === 'audit' && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-800" />
-            <h2 className="text-sm font-bold text-slate-900">Catatan Aktivitas Perubahan Data Penting</h2>
+          <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-emerald-800" />
+              <h2 className="text-sm font-bold text-slate-900">Catatan Aktivitas Perubahan Data Penting ({visibleAuditLogs.length})</h2>
+            </div>
+            <SearchInput value={auditSearch} onChange={setAuditSearch} placeholder="Cari pengguna, aksi, rincian..." ariaLabel="Cari catatan aktivitas" />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -232,7 +241,7 @@ export function AccountsAndAuditView({ user, db, onRefresh }: AccountsAndAuditVi
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {db.auditLogs.map((log) => (
+                {auditPg.pageItems.map((log) => (
                   <tr key={log.id}>
                     <td className="px-5 py-3 font-mono tabular-nums text-slate-500">{log.timestamp.replace('T', ' ').slice(0, 19)}</td>
                     <td className="px-4 py-3 font-medium text-slate-900">{log.actorName} ({ROLE_LABELS[log.actorRole]})</td>
@@ -244,6 +253,7 @@ export function AccountsAndAuditView({ user, db, onRefresh }: AccountsAndAuditVi
               </tbody>
             </table>
           </div>
+          <PaginationBar pg={auditPg} label="catatan aktivitas" />
         </div>
       )}
 

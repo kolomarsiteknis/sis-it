@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isStaticDemo, staticApiRequest } from './staticDemo';
+
+export { isStaticDemo, resetStaticDemo, PROTOTYPE_BUILD_LABEL } from './staticDemo';
 import type {
   Announcement,
   FacilityItem,

@@ -40,6 +40,7 @@ import { showBrowserPushNotification } from './lib/pushNotifications';
 import { canAccessModule, type GlobalSearchResult } from './shared/sisitLogic';
 import type { ModuleKey, SisitDatabase, SystemNotification, UnitCode, UserAccount } from './shared/types';
 import { GlobalSearchBar } from './components/GlobalSearchBar';
+import { PrototypeBanner } from './components/PrototypeBanner';
 import { PublicSchoolWeb } from './components/PublicSchoolWeb';
 import { PrintDocumentModal, type PrintableDoc } from './components/PrintDocumentModal';
 import { DashboardView } from './components/modules/DashboardView';
@@ -392,6 +393,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        <PrototypeBanner compact />
         <header className="sticky top-0 z-10 min-h-16 py-2.5 md:py-0 md:h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button

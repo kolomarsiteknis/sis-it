@@ -20,6 +20,7 @@ import {
   BellRing,
   CheckCircle2,
   Printer,
+  QrCode,
   Radio,
   Receipt,
   Send,
@@ -34,8 +35,10 @@ import {
   buildSppTargetVsRealization,
   evaluateSppDueReminders,
 } from '../../shared/sisitLogic';
-import type { ExpenseCategory, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
+import type { ExpenseCategory, Invoice, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
+import { QrCodeCanvas } from '../QrCodeCanvas';
 
 interface FinanceViewProps {
   user: UserAccount;
@@ -132,7 +135,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
   const [monthLabel, setMonthLabel] = useState('Januari 2027');
   const [payInvoiceId, setPayInvoiceId] = useState(arrearsInvoices[0]?.id || '');
   const [payAmount, setPayAmount] = useState('750000');
-  const [payMethod, setPayMethod] = useState<'TUNAI' | 'TRANSFER'>('TRANSFER');
+  const [payMethod, setPayMethod] = useState<'TUNAI' | 'TRANSFER' | 'QRIS'>('TRANSFER');
   const [payNote, setPayNote] = useState('');
 
   useEffect(() => {
@@ -213,6 +216,19 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  const visiblePayments = db.payments.filter((p) => {
+    if (!unitMatch(p.unit)) return false;
+    if (!financeSearch.trim()) return true;
+    const st = db.students.find((s) => s.id === p.studentId);
+    return `${p.receiptNumber} ${p.method} ${p.date} ${st?.name || ''} ${st?.nis || ''}`
+      .toLowerCase()
+      .includes(financeSearch.trim().toLowerCase());
+  });
+  const invoicePg = usePagination(visibleInvoices, `${financeSearch}|${activeUnit}|tagihan`);
+  const paymentPg = usePagination(visiblePayments, `${financeSearch}|${activeUnit}|bayar`);
+  const expensePg = usePagination(visibleExpenses, `${financeSearch}|${activeUnit}|keluar`);
+  const arrearsPg = usePagination(arrearsInvoices, `${activeUnit}|tunggakan`);
+
   async function handleGenerateMonthly() {
     setErrorMsg('');
     try {
@@ -243,6 +259,50 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
       onRefresh();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal mencatat pembayaran.');
+    }
+  }
+
+  // --- Simulasi pembayaran QRIS (prototipe, bukan pembayaran sungguhan) ---
+  const [qrisInvoice, setQrisInvoice] = useState<Invoice | null>(null);
+  const [qrisCountdown, setQrisCountdown] = useState(120);
+  const [qrisPaying, setQrisPaying] = useState(false);
+  const [qrisNotice, setQrisNotice] = useState('');
+
+  useEffect(() => {
+    if (!qrisInvoice) return;
+    setQrisCountdown(120);
+    const timer = setInterval(() => setQrisCountdown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [qrisInvoice]);
+
+  const qrisRemaining = qrisInvoice
+    ? Math.max(0, qrisInvoice.amount - qrisInvoice.discountAmount - qrisInvoice.paidAmount)
+    : 0;
+  const qrisStudent = qrisInvoice ? db.students.find((s) => s.id === qrisInvoice.studentId) : undefined;
+
+  async function handleQrisSimulatedPaid() {
+    if (!qrisInvoice || qrisRemaining <= 0) return;
+    setQrisPaying(true);
+    setErrorMsg('');
+    try {
+      await apiRequest('/api/finance/payments', {
+        method: 'POST',
+        body: JSON.stringify({
+          invoiceId: qrisInvoice.id,
+          amount: qrisRemaining,
+          method: 'QRIS',
+          note: 'Pembayaran QRIS (SIMULASI prototipe — bukan pembayaran sungguhan)',
+        }),
+      });
+      setQrisNotice(
+        `Simulasi QRIS berhasil: tagihan ${qrisInvoice.invoiceNumber} sebesar ${formatRupiah(qrisRemaining)} tercatat LUNAS. Ini simulasi prototipe, tidak ada uang sungguhan yang berpindah.`
+      );
+      setQrisInvoice(null);
+      onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal mencatat pembayaran simulasi QRIS.');
+    } finally {
+      setQrisPaying(false);
     }
   }
 
@@ -350,6 +410,12 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
       {errorMsg && (
         <div className="bg-red-50 border border-red-200 text-red-800 text-xs px-4 py-3 rounded-xl font-medium">
           {errorMsg}
+        </div>
+      )}
+
+      {qrisNotice && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs px-4 py-3 rounded-xl font-medium">
+          {qrisNotice}
         </div>
       )}
 
@@ -625,13 +691,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-900">Daftar Tagihan ({visibleInvoices.length})</h2>
-              <input
-                aria-label="Filter tagihan atau siswa"
-                value={financeSearch}
-                onChange={(e) => setFinanceSearch(e.target.value)}
-                placeholder="Cari no. tagihan atau nama siswa..."
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
-              />
+<SearchInput value={financeSearch} onChange={setFinanceSearch} placeholder="Cari no. tagihan atau nama siswa..." ariaLabel="Filter tagihan atau siswa" />
             </div>
             <table className="w-full text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
@@ -645,7 +705,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {visibleInvoices.map((inv) => {
+                {invoicePg.pageItems.map((inv) => {
                   const st = db.students.find((s) => s.id === inv.studentId);
                   const net = Math.max(0, inv.amount - inv.discountAmount);
                   return (
@@ -658,12 +718,25 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
                         {inv.discountAmount > 0 && <span className="block text-[10px] text-emerald-700">Potongan {formatRupiah(inv.discountAmount)}</span>}
                       </td>
                       <td className="px-4 py-3 text-right font-mono tabular-nums">{formatRupiah(inv.paidAmount)}</td>
-                      <td className="px-5 py-3 font-mono font-semibold">{inv.status}</td>
+                      <td className="px-5 py-3">
+                        <span className="font-mono font-semibold">{inv.status}</span>
+                        {inv.status !== 'LUNAS' && (
+                          <button
+                            type="button"
+                            onClick={() => setQrisInvoice(inv)}
+                            className="mt-1 flex items-center gap-1 px-2.5 py-1 bg-emerald-800 text-white text-[11px] font-semibold rounded-md cursor-pointer whitespace-nowrap"
+                          >
+                            <QrCode className="h-3 w-3" />
+                            Bayar via QRIS (Simulasi)
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+            <PaginationBar pg={invoicePg} label="tagihan" />
           </div>
         </div>
       )}
@@ -678,7 +751,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
             <div>
               <label className="block font-medium text-slate-700 mb-1">Pilih Tagihan Belum Lunas</label>
               <select value={payInvoiceId} onChange={(e) => setPayInvoiceId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
-                {arrearsInvoices.map((inv) => {
+                {arrearsPg.pageItems.map((inv) => {
                   const st = db.students.find((s) => s.id === inv.studentId);
                   const rem = Math.max(0, inv.amount - inv.discountAmount - inv.paidAmount);
                   return (
@@ -695,9 +768,10 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
             </div>
             <div>
               <label className="block font-medium text-slate-700 mb-1">Metode</label>
-              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value as 'TUNAI' | 'TRANSFER')} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value as 'TUNAI' | 'TRANSFER' | 'QRIS')} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
                 <option value="TRANSFER">Transfer Bank / VA</option>
                 <option value="TUNAI">Tunai di Loket TU</option>
+                <option value="QRIS">QRIS (Simulasi)</option>
               </select>
             </div>
             <div>
@@ -712,24 +786,9 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
             <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-900">Riwayat Pembayaran</h2>
-              <input
-                aria-label="Filter pembayaran atau kuitansi"
-                value={financeSearch}
-                onChange={(e) => setFinanceSearch(e.target.value)}
-                placeholder="Cari no. kuitansi atau nama siswa..."
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
-              />
+<SearchInput value={financeSearch} onChange={setFinanceSearch} placeholder="Cari no. kuitansi atau nama siswa..." ariaLabel="Filter pembayaran atau kuitansi" />
             </div>
-            {db.payments
-              .filter((p) => {
-                if (!unitMatch(p.unit)) return false;
-                if (!financeSearch.trim()) return true;
-                const st = db.students.find((s) => s.id === p.studentId);
-                return `${p.receiptNumber} ${p.method} ${p.date} ${st?.name || ''} ${st?.nis || ''}`
-                  .toLowerCase()
-                  .includes(financeSearch.trim().toLowerCase());
-              })
-              .map((pay) => {
+            {paymentPg.pageItems.map((pay) => {
                 const st = db.students.find((s) => s.id === pay.studentId);
                 return (
                   <div key={pay.id} className="p-4 flex items-center justify-between gap-4">
@@ -749,6 +808,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
                   </div>
                 );
               })}
+            <PaginationBar pg={paymentPg} label="pembayaran" />
           </div>
         </div>
       )}
@@ -833,19 +893,13 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-900">Buku Kas Pengeluaran ({visibleExpenses.length})</h2>
-              <input
-                aria-label="Filter pengeluaran sekolah"
-                value={financeSearch}
-                onChange={(e) => setFinanceSearch(e.target.value)}
-                placeholder="Cari kategori atau uraian..."
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
-              />
+<SearchInput value={financeSearch} onChange={setFinanceSearch} placeholder="Cari kategori atau uraian..." ariaLabel="Filter pengeluaran sekolah" />
             </div>
             <div className="divide-y divide-slate-100">
               {visibleExpenses.length === 0 ? (
                 <p className="p-6 text-center text-slate-500">Belum ada data pengeluaran yang cocok.</p>
               ) : (
-                visibleExpenses.map((exp) => (
+                expensePg.pageItems.map((exp) => (
                   <div key={exp.id} className="p-4 flex items-center justify-between gap-4">
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -880,6 +934,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
                 ))
               )}
             </div>
+            <PaginationBar pg={expensePg} label="pengeluaran" />
           </div>
         </div>
       )}
@@ -949,6 +1004,65 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
         </div>
       )}
 
+      {qrisInvoice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label="Simulasi pembayaran QRIS">
+          <div className="bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl overflow-hidden text-xs">
+            <div className="bg-amber-400 text-amber-950 text-center font-bold py-2 tracking-wide">
+              SIMULASI — BUKAN PEMBAYARAN SUNGGUHAN
+            </div>
+            <div className="p-6 space-y-4 text-center">
+              <div>
+                <p className="text-sm font-bold text-slate-900">Bayar via QRIS (Simulasi)</p>
+                <p className="text-slate-500 mt-0.5">
+                  {db.identity.schoolName} · {qrisInvoice.invoiceNumber}
+                </p>
+                <p className="text-slate-600">
+                  {qrisStudent?.name || qrisInvoice.studentId} · {qrisInvoice.category} {qrisInvoice.monthLabel}
+                </p>
+              </div>
+              <div className="flex justify-center">
+                <QrCodeCanvas
+                  value={`00020101021226670018ID.CO.QRIS.SIMULASI0118SISIT-PROTOTIPE520454145303360540${String(qrisRemaining).length}${qrisRemaining}5802ID5914${db.identity.schoolName.slice(0, 14).toUpperCase()}6007SIMULASI62070703SIM6304DEMO`}
+                  size={196}
+                  label="Kode QRIS simulasi"
+                />
+              </div>
+              <div>
+                <p className="text-slate-500">Nominal yang harus dibayar</p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-slate-900">{formatRupiah(qrisRemaining)}</p>
+                <p className="font-mono tabular-nums text-amber-800 font-semibold mt-1">
+                  Kode berlaku {String(Math.floor(qrisCountdown / 60)).padStart(2, '0')}:
+                  {String(qrisCountdown % 60).padStart(2, '0')}
+                  {qrisCountdown === 0 ? ' — kode kedaluwarsa, tutup dan buka lagi' : ''}
+                </p>
+              </div>
+              <ol className="text-left text-slate-600 space-y-1 list-decimal list-inside bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <li>Buka aplikasi bank/e-wallet (simulasi: lewati langkah ini).</li>
+                <li>Pindai kode QR di atas dan periksa nominalnya.</li>
+                <li>Konfirmasi dengan tombol di bawah untuk mencatat pembayaran simulasi.</li>
+              </ol>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setQrisInvoice(null)}
+                  className="flex-1 py-2.5 border border-slate-300 rounded-lg font-semibold cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={qrisPaying || qrisCountdown === 0}
+                  onClick={handleQrisSimulatedPaid}
+                  className="flex-1 py-2.5 bg-emerald-800 text-white font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {qrisPaying ? 'Mencatat...' : 'Saya sudah bayar (simulasi)'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {tab === 'tunggakan' && (
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4 text-xs">
           <div className="flex items-center justify-between">
@@ -967,11 +1081,22 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
                     <p className="font-semibold text-slate-900">[{inv.unit}] {st?.name}</p>
                     <p className="text-slate-500">{inv.category} · {inv.monthLabel} · Jatuh tempo {inv.dueDate}</p>
                   </div>
-                  <span className="font-mono font-bold tabular-nums text-amber-800">{formatRupiah(rem)}</span>
+                  <span className="flex items-center gap-3 shrink-0">
+                    <span className="font-mono font-bold tabular-nums text-amber-800">{formatRupiah(rem)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQrisInvoice(inv)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-800 text-white text-[11px] font-semibold rounded-md cursor-pointer whitespace-nowrap"
+                    >
+                      <QrCode className="h-3 w-3" />
+                      Bayar via QRIS (Simulasi)
+                    </button>
+                  </span>
                 </div>
               );
             })}
           </div>
+          <PaginationBar pg={arrearsPg} label="tunggakan" />
         </div>
       )}
     </div>

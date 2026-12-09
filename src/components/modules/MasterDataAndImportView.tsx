@@ -3,6 +3,8 @@ import { Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import type { MigrationValidationResult } from '../../shared/sisitLogic';
 import type { SisitDatabase, UnitCode } from '../../shared/types';
+import { PaginationBar, SearchInput, usePagination } from '../ListControls';
+import { UploadField, type UploadedFile } from '../UploadField';
 
 interface MasterDataAndImportViewProps {
   db: SisitDatabase;
@@ -40,6 +42,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
   const [stParentName, setStParentName] = useState('');
   const [stParentPhone, setStParentPhone] = useState('');
   const [stParentEmail, setStParentEmail] = useState('');
+  const [stPhoto, setStPhoto] = useState<UploadedFile | null>(null);
 
   // Migration CSV state
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
@@ -61,6 +64,13 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
       unitMatch(s.unit) &&
       (s.name.toLowerCase().includes(search.toLowerCase()) || s.nis.includes(search) || s.nisn.includes(search))
   );
+  const studentPg = usePagination(filteredStudents, `${search}|${activeUnit}`);
+  const filteredTeachers = db.teachers.filter(
+    (t) =>
+      (activeUnit === 'ALL' || t.units.includes(activeUnit)) &&
+      `${t.name} ${t.nip} ${t.email}`.toLowerCase().includes(teacherSearch.toLowerCase())
+  );
+  const teacherPg = usePagination(filteredTeachers, `${teacherSearch}|${activeUnit}`);
 
   async function handleAddStudent(e: FormEvent) {
     e.preventDefault();
@@ -75,12 +85,14 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
         parentName: stParentName,
         parentPhone: stParentPhone,
         parentEmail: stParentEmail,
+        photoUrl: stPhoto?.dataUrl || undefined,
       }),
     });
     setStNis('');
     setStNisn('');
     setStName('');
     setStParentName('');
+    setStPhoto(null);
     onRefresh();
   }
 
@@ -212,6 +224,15 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
                 <input type="email" value={stParentEmail} onChange={(e) => setStParentEmail(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg" />
               </div>
             </div>
+            <UploadField
+              label="Foto Siswa (opsional)"
+              accept="image/*"
+              hint="JPG/PNG maks. 1,5 MB. Pada mode prototipe foto tersimpan di browser ini."
+              previewUrl={stPhoto?.dataUrl}
+              fileName={stPhoto?.name}
+              onSelect={setStPhoto}
+              onClear={() => setStPhoto(null)}
+            />
             <button type="submit" className="px-4 py-2 bg-emerald-800 text-white font-semibold rounded-lg cursor-pointer">
               Simpan Data Siswa
             </button>
@@ -220,13 +241,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="text-sm font-bold text-slate-900">Daftar Siswa ({filteredStudents.length})</h2>
-              <input
-                aria-label="Cari nama atau NIS siswa"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari nama, NIS, atau NISN..."
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
-              />
+              <SearchInput value={search} onChange={setSearch} placeholder="Cari nama, NIS, atau NISN..." ariaLabel="Cari nama atau NIS siswa" />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -240,14 +255,52 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredStudents.map((st) => {
+                  {studentPg.pageItems.map((st) => {
                     const cls = db.classrooms.find((c) => c.id === st.classId);
                     return (
                       <tr key={st.id}>
                         <td className="px-5 py-3 font-mono tabular-nums text-slate-600">{st.nis}<br />{st.nisn}</td>
                         <td className="px-4 py-3">
-                          <p className="font-semibold text-slate-900">{st.name}</p>
-                          <p className="text-[11px] text-slate-500">Gol. Darah: {st.bloodType}</p>
+                          <div className="flex items-center gap-2.5">
+                            {st.photoUrl ? (
+                              <img src={st.photoUrl} alt={`Foto ${st.name}`} className="h-9 w-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                            ) : (
+                              <span className="h-9 w-9 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-800 font-bold flex items-center justify-center shrink-0">
+                                {st.name.charAt(0)}
+                              </span>
+                            )}
+                            <div>
+                              <p className="font-semibold text-slate-900">{st.name}</p>
+                              <p className="text-[11px] text-slate-500">Gol. Darah: {st.bloodType}</p>
+                              <label className="text-[11px] text-emerald-800 font-medium underline cursor-pointer">
+                                {st.photoUrl ? 'Ganti foto' : 'Unggah foto'}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="sr-only"
+                                  aria-label={`Unggah foto ${st.name}`}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    e.target.value = '';
+                                    if (!file) return;
+                                    if (file.size > 1.5 * 1024 * 1024) {
+                                      window.alert('Foto melebihi batas 1,5 MB. Perkecil foto lalu coba lagi.');
+                                      return;
+                                    }
+                                    const reader = new FileReader();
+                                    reader.onload = async () => {
+                                      await apiRequest(`/api/master/students/${st.id}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({ photoUrl: String(reader.result || '') }),
+                                      });
+                                      onRefresh();
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-slate-700">{st.unit} · {cls?.name || '-'}</td>
                         <td className="px-4 py-3 text-slate-600">{st.parentName}<br />{st.emergencyContact}</td>
@@ -269,6 +322,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
                 </tbody>
               </table>
             </div>
+            <PaginationBar pg={studentPg} label="siswa" />
           </div>
         </div>
       )}
@@ -277,13 +331,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-sm font-bold text-slate-900">Data Guru & Tenaga Kependidikan</h2>
-            <input
-              aria-label="Cari nama atau NIP guru"
-              value={teacherSearch}
-              onChange={(e) => setTeacherSearch(e.target.value)}
-              placeholder="Cari nama, NIP, atau email..."
-              className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-full sm:w-64"
-            />
+            <SearchInput value={teacherSearch} onChange={setTeacherSearch} placeholder="Cari nama, NIP, atau email..." ariaLabel="Cari nama atau NIP guru" />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -297,13 +345,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {db.teachers
-                  .filter(
-                    (t) =>
-                      (activeUnit === 'ALL' || t.units.includes(activeUnit)) &&
-                      `${t.name} ${t.nip} ${t.email}`.toLowerCase().includes(teacherSearch.toLowerCase())
-                  )
-                  .map((t) => (
+                {teacherPg.pageItems.map((t) => (
                     <tr key={t.id}>
                       <td className="px-5 py-3 font-mono text-slate-500">{t.nip}</td>
                       <td className="px-4 py-3 font-semibold text-slate-900">{t.name}</td>
@@ -315,6 +357,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
               </tbody>
             </table>
           </div>
+          <PaginationBar pg={teacherPg} label="guru & PTK" />
         </div>
       )}
 

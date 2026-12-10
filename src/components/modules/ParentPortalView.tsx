@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Bell, MessageSquare, Printer, Send } from 'lucide-react';
+import { Bell, MessageSquare, MoonStar, Printer, Send } from 'lucide-react';
 import { apiRequest, formatRupiah } from '../../lib/api';
-import { diffDaysFromRef, formatReminderCountdownLabel } from '../../shared/sisitLogic';
+import { computeMutabaahStats, diffDaysFromRef, formatReminderCountdownLabel, keislamanSummaryText, mutabaahLast7Days, tahfidzProgressPct } from '../../shared/sisitLogic';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
 
@@ -43,6 +43,13 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
   const [annContent, setAnnContent] = useState('');
   const [annUnit, setAnnUnit] = useState<UnitCode | 'ALL'>('ALL');
   const [annWeb, setAnnWeb] = useState(true);
+
+  // Mutaba'ah di rumah (diisi orang tua)
+  const [mtbDate, setMtbDate] = useState(new Date().toISOString().slice(0, 10));
+  const [mtbPrayers, setMtbPrayers] = useState({ subuh: false, dzuhur: false, ashar: false, maghrib: false, isya: false, dhuha: false });
+  const [mtbTilawah, setMtbTilawah] = useState(10);
+  const [mtbAdab, setMtbAdab] = useState<'BAIK' | 'CUKUP' | 'PERLU_BIMBINGAN'>('BAIK');
+  const [mtbMsg, setMtbMsg] = useState('');
 
   async function handleSendLeave(e: FormEvent) {
     e.preventDefault();
@@ -93,6 +100,31 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
   const childInvoices = db.invoices.filter((i) => i.studentId === activeChild?.id);
   const childAttendance = db.attendance.filter((a) => a.studentId === activeChild?.id);
   const childMessages = db.messages.filter((m) => m.studentId === activeChild?.id);
+  const childTarget = (db.tahfidzTargets || []).find((t) => t.studentId === activeChild?.id);
+  const childSetoran = [...(db.tahfidzSetoran || [])]
+    .filter((s) => s.studentId === activeChild?.id)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const childTahsin = [...(db.tahsinRecords || [])]
+    .filter((t) => t.studentId === activeChild?.id)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const childMutabaahStats = computeMutabaahStats(
+    mutabaahLast7Days((db.mutabaah || []).filter((m) => m.studentId === activeChild?.id))
+  );
+
+  async function handleSubmitMutabaahRumah(e: FormEvent) {
+    e.preventDefault();
+    if (!activeChild) return;
+    await apiRequest('/api/keislaman/mutabaah', {
+      method: 'POST',
+      body: JSON.stringify({
+        studentId: activeChild.id, unit: activeChild.unit, classId: activeChild.classId,
+        date: mtbDate, location: 'RUMAH', ...mtbPrayers, tilawahMenit: Number(mtbTilawah),
+        adab: mtbAdab, notes: '', recordedBy: user.name, recordedByRole: user.role,
+      }),
+    });
+    setMtbMsg(`Mutaba'ah di rumah untuk ${activeChild.name} tercatat. Jazakumullah khairan.`);
+    onRefresh();
+  }
 
   return (
     <div className="space-y-6">
@@ -192,7 +224,7 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onPrint({ type: 'RAPOR_SD_SMP', student: activeChild, classroom: childClass, grades: childGrades, subjects: db.subjects })}
+                    onClick={() => onPrint({ type: 'RAPOR_SD_SMP', student: activeChild, classroom: childClass, grades: childGrades, subjects: db.subjects, keislamanSummary: keislamanSummaryText(db, activeChild.id) })}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg font-semibold cursor-pointer"
                   >
                     <Printer className="h-3.5 w-3.5" />
@@ -212,6 +244,54 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
                   <p className="text-base font-bold font-mono tabular-nums mt-0.5">
                     {childInvoices.some((i) => i.status !== 'LUNAS') ? 'Ada Tagihan Aktif' : 'Semua Lunas'}
                   </p>
+                </div>
+              </div>
+
+
+              {/* Keislaman: tahfidz, tahsin, mutaba'ah */}
+              <div className="border border-emerald-200 bg-emerald-50/50 rounded-xl p-4 space-y-3">
+                <p className="font-semibold text-slate-900 flex items-center gap-2">
+                  <MoonStar className="h-4 w-4 text-emerald-800" /> Perkembangan Keislaman
+                </p>
+                {childTarget ? (
+                  <div>
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <span>Target hafalan semester ini</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {childTarget.achievedJuz} / {childTarget.targetJuz} juz · {tahfidzProgressPct(childTarget.targetJuz, childTarget.achievedJuz)}%
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 rounded-full bg-emerald-100 overflow-hidden">
+                      <div className="h-full bg-emerald-700 rounded-full" style={{ width: `${tahfidzProgressPct(childTarget.targetJuz, childTarget.achievedJuz)}%` }} />
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-slate-600">Target juz belum ditetapkan guru tahfidz.</p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="bg-white border border-emerald-100 rounded-lg p-3">
+                    <p className="text-slate-500">Setoran terakhir</p>
+                    <p className="font-semibold text-slate-900 mt-0.5">
+                      {childSetoran
+                        ? `${childSetoran.type === 'ZIYADAH' ? 'Ziyadah' : 'Murajaah'} ${childSetoran.surah} ${childSetoran.ayatFrom}–${childSetoran.ayatTo}`
+                        : 'Belum ada setoran'}
+                    </p>
+                    {childSetoran && <p className="text-slate-500">{childSetoran.date} · Juz {childSetoran.juz} · {childSetoran.fluency}</p>}
+                  </div>
+                  <div className="bg-white border border-emerald-100 rounded-lg p-3">
+                    <p className="text-slate-500">Tahsin</p>
+                    <p className="font-semibold text-slate-900 mt-0.5">
+                      {childTahsin ? `${childTahsin.level} · halaman ${childTahsin.page}` : 'Belum ada catatan'}
+                    </p>
+                    {childTahsin && <p className="text-slate-500">{childTahsin.status === 'LULUS' ? 'Lulus level ini' : 'Sedang belajar'}</p>}
+                  </div>
+                  <div className="bg-white border border-emerald-100 rounded-lg p-3">
+                    <p className="text-slate-500">Mutaba&apos;ah 7 hari terakhir</p>
+                    <p className="font-semibold text-slate-900 mt-0.5">
+                      Sholat wajib {childMutabaahStats.sholatPct}% · tilawah {childMutabaahStats.tilawahMenit} menit
+                    </p>
+                    <p className="text-slate-500">{childMutabaahStats.records} catatan · dhuha {childMutabaahStats.dhuhaPct}%</p>
+                  </div>
                 </div>
               </div>
 
@@ -249,6 +329,53 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
                 })}
               </div>
             </div>
+
+
+            {/* Mutaba'ah di rumah oleh orang tua */}
+            {user.role === 'ORANG_TUA' && (
+              <form onSubmit={handleSubmitMutabaahRumah} className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <MoonStar className="h-4 w-4 text-emerald-800" /> Isi Mutaba&apos;ah di Rumah — {activeChild.name}
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-medium text-slate-700 mb-1">Tanggal</label>
+                    <input type="date" value={mtbDate} onChange={(e) => setMtbDate(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label className="block font-medium text-slate-700 mb-1">Tilawah (menit)</label>
+                    <input type="number" min={0} value={mtbTilawah} onChange={(e) => setMtbTilawah(Number(e.target.value))} className="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div>
+                  <p className="font-medium text-slate-700 mb-1">Sholat yang terlaksana di rumah</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([['subuh', 'Subuh'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya'], ['dhuha', 'Dhuha']] as const).map(([key, label]) => (
+                      <label key={key} className="inline-flex items-center gap-1.5 px-2 py-1.5 border border-slate-200 rounded-lg cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={mtbPrayers[key]}
+                          onChange={(e) => setMtbPrayers({ ...mtbPrayers, [key]: e.target.checked })}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Adab di rumah</label>
+                  <select value={mtbAdab} onChange={(e) => setMtbAdab(e.target.value as typeof mtbAdab)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white cursor-pointer" aria-label="Adab di rumah">
+                    <option value="BAIK">Baik</option>
+                    <option value="CUKUP">Cukup</option>
+                    <option value="PERLU_BIMBINGAN">Perlu bimbingan</option>
+                  </select>
+                </div>
+                {mtbMsg && <p className="text-emerald-800 font-medium">{mtbMsg}</p>}
+                <button type="submit" className="px-4 py-2 bg-emerald-800 text-white font-semibold rounded-lg cursor-pointer">
+                  Simpan Mutaba&apos;ah Rumah
+                </button>
+              </form>
+            )}
 
             {/* Leave Form */}
             {user.role === 'ORANG_TUA' && (

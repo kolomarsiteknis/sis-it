@@ -4,6 +4,7 @@ import { apiRequest } from '../../lib/api';
 import type { SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
 import { PaginationBar, SearchInput, usePagination } from '../ListControls';
+import { keislamanSummaryText } from '../../shared/sisitLogic';
 
 interface GradesRaporTahfidzViewProps {
   user: UserAccount;
@@ -325,6 +326,7 @@ export function GradesRaporTahfidzView({
                                     average: studentAverage(st.id),
                                     rank: classRank(st.id, st.classId)?.rank,
                                     rankTotal: classRank(st.id, st.classId)?.total,
+                                    keislamanSummary: keislamanSummaryText(db, st.id),
                                   })
                                 }
                                 className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"

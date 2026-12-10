@@ -168,6 +168,10 @@ function buildScopedDatabase(user: UserAccount): SisitDatabase {
     grades: db.grades.filter((g) => isYayasan || visibleStudentIds.has(g.studentId)),
     tkReports: db.tkReports.filter((r) => isYayasan || visibleStudentIds.has(r.studentId)),
     tahfidz: db.tahfidz.filter((t) => isYayasan || visibleStudentIds.has(t.studentId)),
+    tahfidzSetoran: (db.tahfidzSetoran || []).filter((t) => isYayasan || visibleStudentIds.has(t.studentId)),
+    tahfidzTargets: (db.tahfidzTargets || []).filter((t) => isYayasan || visibleStudentIds.has(t.studentId)),
+    tahsinRecords: (db.tahsinRecords || []).filter((t) => isYayasan || visibleStudentIds.has(t.studentId)),
+    mutabaah: (db.mutabaah || []).filter((t) => isYayasan || visibleStudentIds.has(t.studentId)),
     extracurriculars: db.extracurriculars.filter((e) => isYayasan || allowedUnits.has(e.unit)),
     achievements: db.achievements.filter((a) => isYayasan || visibleStudentIds.has(a.studentId)),
     behaviors: visibleBehaviors,
@@ -1430,6 +1434,73 @@ app.post('/api/tahfidz', requireAuth, (req: AuthenticatedRequest, res) => {
   broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: 'tahfidz' }, timestamp: new Date().toISOString() });
   res.status(201).json(created);
 });
+
+
+// --- MODUL KEISLAMAN: TAHFIDZ SETORAN, TARGET JUZ, TAHSIN, MUTABA'AH ---
+type KeislamanKey = 'tahfidzSetoran' | 'tahfidzTargets' | 'tahsinRecords' | 'mutabaah';
+function keislamanCreate(key: KeislamanKey, prefix: string) {
+  return (req: AuthenticatedRequest, res: Response) => {
+    const db = store.getDb();
+    const student = db.students.find((s) => s.id === req.body?.studentId);
+    if (!student) {
+      res.status(404).json({ error: 'Siswa tidak ditemukan.' });
+      return;
+    }
+    if (req.user?.role === 'ORANG_TUA' && !(req.user.linkedStudentIds || []).includes(student.id)) {
+      res.status(403).json({ error: 'Orang tua hanya dapat mencatat untuk anaknya sendiri.' });
+      return;
+    }
+    const created = {
+      id: `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      ...req.body,
+      studentId: student.id,
+      unit: student.unit,
+      classId: student.classId,
+    };
+    (db[key] as unknown[]).unshift(created);
+    store.persist();
+    broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: key }, timestamp: new Date().toISOString() });
+    res.status(201).json(created);
+  };
+}
+function keislamanPatch(key: KeislamanKey) {
+  return (req: AuthenticatedRequest, res: Response) => {
+    const db = store.getDb();
+    const item = (db[key] as unknown as Array<Record<string, unknown>>).find((x) => x.id === req.params.id);
+    if (!item) {
+      res.status(404).json({ error: 'Data tidak ditemukan.' });
+      return;
+    }
+    Object.assign(item, req.body, { id: item.id });
+    store.persist();
+    broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: key }, timestamp: new Date().toISOString() });
+    res.json(item);
+  };
+}
+function keislamanDelete(key: KeislamanKey) {
+  return (req: AuthenticatedRequest, res: Response) => {
+    const db = store.getDb();
+    const list = db[key] as Array<{ id: string }>;
+    const idx = list.findIndex((x) => x.id === req.params.id);
+    if (idx < 0) {
+      res.status(404).json({ error: 'Data tidak ditemukan.' });
+      return;
+    }
+    list.splice(idx, 1);
+    store.persist();
+    broadcastRealtime({ type: 'STATE_UPDATED', payload: { entity: key }, timestamp: new Date().toISOString() });
+    res.json({ ok: true });
+  };
+}
+app.post('/api/keislaman/setoran', requireAuth, keislamanCreate('tahfidzSetoran', 'stx'));
+app.delete('/api/keislaman/setoran/:id', requireAuth, keislamanDelete('tahfidzSetoran'));
+app.post('/api/keislaman/targets', requireAuth, keislamanCreate('tahfidzTargets', 'tgt'));
+app.patch('/api/keislaman/targets/:id', requireAuth, keislamanPatch('tahfidzTargets'));
+app.post('/api/keislaman/tahsin', requireAuth, keislamanCreate('tahsinRecords', 'ths'));
+app.patch('/api/keislaman/tahsin/:id', requireAuth, keislamanPatch('tahsinRecords'));
+app.delete('/api/keislaman/tahsin/:id', requireAuth, keislamanDelete('tahsinRecords'));
+app.post('/api/keislaman/mutabaah', requireAuth, keislamanCreate('mutabaah', 'mtb'));
+app.delete('/api/keislaman/mutabaah/:id', requireAuth, keislamanDelete('mutabaah'));
 
 // --- MODUL 6: KESISWAAN ---
 app.post('/api/kesiswaan/ekskul', requireAuth, (req: AuthenticatedRequest, res) => {

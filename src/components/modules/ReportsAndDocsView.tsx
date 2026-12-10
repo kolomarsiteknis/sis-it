@@ -3,6 +3,7 @@ import { Download, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import { apiRequest, formatRupiah } from '../../lib/api';
 import type { SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
+import { keislamanSummaryText } from '../../shared/sisitLogic';
 
 interface ReportsAndDocsViewProps {
   user: UserAccount;
@@ -293,6 +294,7 @@ export function ReportsAndDocsView({ user, db, activeUnit, onPrint }: ReportsAnd
                         classroom: cls,
                         grades: db.grades.filter((g) => g.studentId === chosenStudent.id),
                         subjects: db.subjects,
+                        keislamanSummary: keislamanSummaryText(db, chosenStudent.id),
                       });
                     }
                   }}

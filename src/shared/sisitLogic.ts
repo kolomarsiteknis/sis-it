@@ -462,12 +462,12 @@ export function searchWorkspaceRecords(
 }
 
 const NEW_MODULE_ROLE_DEFAULTS: Record<string, ModuleKey[]> = {
-  YAYASAN: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen', 'notifikasi'],
-  KEPALA_UNIT: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen', 'notifikasi'],
+  YAYASAN: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen', 'notifikasi', 'keislaman'],
+  KEPALA_UNIT: ['kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen', 'notifikasi', 'keislaman'],
   TU: ['kalender_akademik', 'kalender_mapel', 'guru_pegawai', 'laporan_dokumen', 'notifikasi'],
-  GURU: ['kalender_akademik', 'kalender_mapel', 'notifikasi'],
-  WALI_KELAS: ['kalender_akademik', 'kalender_mapel', 'laporan_dokumen', 'notifikasi'],
-  SISWA: ['kalender_akademik', 'kalender_mapel', 'notifikasi'],
+  GURU: ['kalender_akademik', 'kalender_mapel', 'notifikasi', 'keislaman'],
+  WALI_KELAS: ['kalender_akademik', 'kalender_mapel', 'laporan_dokumen', 'notifikasi', 'keislaman'],
+  SISWA: ['kalender_akademik', 'kalender_mapel', 'notifikasi', 'keislaman'],
   ORANG_TUA: ['kalender_akademik', 'kalender_mapel', 'notifikasi'],
 };
 
@@ -1011,3 +1011,74 @@ export function evaluateStudentExamTaskReminders(
 
 
 
+
+// ---------- Keislaman: Tahfidz, Tahsin, Mutaba'ah ----------
+export interface MutabaahStats {
+  records: number;
+  sholatPct: number; // % sholat wajib (5 waktu) terlaksana
+  dhuhaPct: number;
+  tilawahMenit: number;
+}
+
+export function computeMutabaahStats(
+  records: Array<Pick<import('./types').MutabaahRecord, 'subuh' | 'dzuhur' | 'ashar' | 'maghrib' | 'isya' | 'dhuha' | 'tilawahMenit'>>
+): MutabaahStats {
+  if (records.length === 0) return { records: 0, sholatPct: 0, dhuhaPct: 0, tilawahMenit: 0 };
+  const wajib = records.reduce(
+    (sum, r) => sum + [r.subuh, r.dzuhur, r.ashar, r.maghrib, r.isya].filter(Boolean).length,
+    0
+  );
+  return {
+    records: records.length,
+    sholatPct: Math.round((wajib / (records.length * 5)) * 100),
+    dhuhaPct: Math.round((records.filter((r) => r.dhuha).length / records.length) * 100),
+    tilawahMenit: records.reduce((sum, r) => sum + (r.tilawahMenit || 0), 0),
+  };
+}
+
+/** Catatan mutaba'ah dalam 7 hari terakhir, dihitung dari tanggal catatan terbaru. */
+export function mutabaahLast7Days<T extends { date: string }>(records: T[]): T[] {
+  if (records.length === 0) return [];
+  const latest = records.map((r) => r.date).sort().at(-1) || '';
+  const start = new Date(`${latest}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 6);
+  const startStr = start.toISOString().slice(0, 10);
+  return records.filter((r) => r.date >= startStr && r.date <= latest);
+}
+
+export function tahfidzProgressPct(targetJuz: number, achievedJuz: number): number {
+  if (!targetJuz || targetJuz <= 0) return 0;
+  return Math.min(100, Math.round((achievedJuz / targetJuz) * 100));
+}
+
+/** Ringkasan keislaman satu siswa untuk portal orang tua & cetak rapor. */
+export function keislamanSummaryText(db: SisitDatabase, studentId: string): string {
+  const target = (db.tahfidzTargets || []).find((t) => t.studentId === studentId);
+  const setoran = [...(db.tahfidzSetoran || [])]
+    .filter((s) => s.studentId === studentId)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const tahsin = [...(db.tahsinRecords || [])]
+    .filter((t) => t.studentId === studentId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const stats = computeMutabaahStats(
+    mutabaahLast7Days((db.mutabaah || []).filter((m) => m.studentId === studentId))
+  );
+  const parts: string[] = [];
+  if (target) {
+    parts.push(
+      `Target hafalan ${target.targetJuz} juz, tercapai ${target.achievedJuz} juz (${tahfidzProgressPct(target.targetJuz, target.achievedJuz)}%).`
+    );
+  }
+  if (setoran) {
+    parts.push(
+      `Setoran terakhir ${setoran.date}: ${setoran.type === 'ZIYADAH' ? 'ziyadah' : 'murajaah'} ${setoran.surah} ayat ${setoran.ayatFrom}–${setoran.ayatTo} (Juz ${setoran.juz}, ${setoran.fluency}).`
+    );
+  }
+  if (tahsin) parts.push(`Tahsin ${tahsin.level} halaman ${tahsin.page} (${tahsin.status === 'LULUS' ? 'lulus' : 'sedang belajar'}).`);
+  if (stats.records > 0) {
+    parts.push(
+      `Mutaba'ah 7 hari terakhir: sholat wajib ${stats.sholatPct}%, dhuha ${stats.dhuhaPct}%, tilawah ${stats.tilawahMenit} menit.`
+    );
+  }
+  return parts.join(' ') || 'Belum ada catatan keislaman.';
+}

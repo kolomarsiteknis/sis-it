@@ -634,4 +634,91 @@ export function expandSampleData(db: SisitDatabase): void {
       sentBy: 'Dr. H. Ahmad Zaki', sentAt: '2026-12-07T08:00:00Z',
     });
   }
+
+  // ---------- keislaman: setoran tahfidz, target juz, tahsin, mutaba'ah ----------
+  const sdSmp = allStudents.filter((s) => s.unit !== 'TK');
+  const juz30Surahs: Array<[string, number]> = [
+    ['An-Naba', 40], ['An-Naziat', 46], ['Abasa', 42], ['At-Takwir', 29], ['Al-Infithar', 19],
+    ['Al-Muthaffifin', 36], ['Al-Insyiqaq', 25], ['Al-Buruj', 22], ['Ath-Thariq', 17], ['Al-Ala', 19],
+    ['Al-Ghasyiyah', 26], ['Al-Fajr', 30], ['Al-Balad', 20], ['Asy-Syams', 15], ['Al-Lail', 21],
+    ['Ad-Dhuha', 11], ['Asy-Syarh', 8], ['At-Tin', 8], ['Al-Alaq', 19], ['Al-Qadr', 5],
+  ];
+  const juz29Surahs: Array<[string, number]> = [
+    ['Al-Mulk', 30], ['Al-Qalam', 52], ['Al-Haqqah', 52], ['Al-Maarij', 44], ['Nuh', 28],
+    ['Al-Jinn', 28], ['Al-Muzzammil', 20], ['Al-Muddatsir', 56], ['Al-Qiyamah', 40], ['Al-Insan', 31],
+  ];
+  const juz28Surahs: Array<[string, number]> = [
+    ['Al-Mujadilah', 22], ['Al-Hasyr', 24], ['Al-Mumtahanah', 13], ['As-Saff', 14], ['Al-Jumuah', 11],
+    ['Al-Munafiqun', 11], ['At-Taghabun', 18], ['Ath-Thalaq', 12], ['At-Tahrim', 12],
+  ];
+  const juz1Surahs: Array<[string, number]> = [['Al-Baqarah', 141]];
+  const juz2Surahs: Array<[string, number]> = [['Al-Baqarah', 252]];
+  const surahPool: Array<[number, Array<[string, number]>]> = [
+    [30, juz30Surahs], [30, juz30Surahs], [29, juz29Surahs], [28, juz28Surahs], [1, juz1Surahs], [2, juz2Surahs],
+  ];
+  const fluencies = ['Mumtaz', 'Jayyid Jiddan', 'Jayyid Jiddan', 'Jayyid', 'Perlu Bimbingan'] as const;
+  const setoranNotes = [
+    'Tajwid konsisten, makhraj jelas.', 'Perlu murajaah rutin di rumah.', 'Hafalan lancar, lanjut ayat berikutnya.',
+    'Panjang pendek mad perlu diperhatikan.', 'Waqaf dan ibtida semakin baik.', 'Setoran tuntas tanpa melihat mushaf.',
+  ];
+  for (let i = 0; i < 400; i++) {
+    const st = pick(sdSmp);
+    const [juz, surahs] = pick(surahPool);
+    const [surah, maxAyat] = pick(surahs);
+    const ayatFrom = int(1, Math.max(1, maxAyat - 9));
+    const ayatTo = Math.min(maxAyat, ayatFrom + int(4, 14));
+    const day = int(24, 30) + int(0, 9); // 24 Nov - 9 Des 2026 tersebar
+    const date = day <= 30 ? `2026-11-${String(day).padStart(2, '0')}` : `2026-12-${String(day - 30).padStart(2, '0')}`;
+    db.tahfidzSetoran.push({
+      id: `stx-${i + 1}`, studentId: st.id, unit: st.unit, classId: st.classId, date,
+      type: rnd() < 0.55 ? 'ZIYADAH' : 'MURAJAAH', surah, ayatFrom, ayatTo, juz,
+      fluency: pick(fluencies), notes: pick(setoranNotes),
+      recordedBy: pick(['Ustadzah Laila Nurhasanah, S.Pd.', 'Ustadz Syamsul Arifin, Lc.', 'Ustadz Muhammad Ridwan, Lc.']),
+    });
+  }
+  db.tahfidzSetoran.sort((a, b) => b.date.localeCompare(a.date));
+
+  const targetStudents = [...sdSmp].sort(() => rnd() - 0.5).slice(0, 120);
+  for (const st of targetStudents) {
+    const targetJuz = st.unit === 'SD' ? pick([1, 1.5, 2, 2, 3]) : pick([2, 3, 3, 4, 5]);
+    const achievedJuz = Math.round(targetJuz * (0.3 + rnd() * 0.65) * 10) / 10;
+    db.tahfidzTargets.push({
+      id: `tgt-${st.id}`, studentId: st.id, unit: st.unit, classId: st.classId,
+      semester: 'Ganjil 2026/2027', targetJuz, achievedJuz, updatedAt: '2026-12-08',
+    });
+  }
+
+  const tahsinLevels = ['Jilid 1', 'Jilid 2', 'Jilid 3', 'Jilid 4', 'Jilid 5', 'Jilid 6', "Al-Qur'an", 'Tajwid Lanjutan'];
+  const tahsinStudents = [...allStudents.filter((s) => s.unit !== 'SMP')].sort(() => rnd() - 0.5).slice(0, 150);
+  for (const st of tahsinStudents) {
+    const levelIdx = st.unit === 'TK' ? int(0, 2) : int(1, tahsinLevels.length - 1);
+    db.tahsinRecords.push({
+      id: `ths-${st.id}`, studentId: st.id, unit: st.unit, classId: st.classId,
+      level: tahsinLevels[levelIdx], page: int(1, 44),
+      status: rnd() < 0.18 ? 'LULUS' : 'BELAJAR',
+      notes: pick(['Makhraj huruf hijaiyah semakin tepat.', 'Perlu latihan huruf berharakat tanwin.', 'Bacaan tartil, lanjut halaman berikutnya.', 'Fokus pada hukum nun sukun dan mad.']),
+      updatedAt: `2026-12-0${int(1, 9)}`,
+    });
+  }
+
+  const mutabaahDates: string[] = [];
+  for (let d = 26; d <= 30; d++) mutabaahDates.push(`2026-11-${d}`);
+  for (let d = 1; d <= 9; d++) mutabaahDates.push(`2026-12-0${d}`);
+  for (let i = 0; i < 600; i++) {
+    const st = pick(allStudents);
+    const location = rnd() < 0.5 ? 'SEKOLAH' : 'RUMAH';
+    const p = 0.72 + rnd() * 0.26;
+    db.mutabaah.push({
+      id: `mtb-${i + 1}`, studentId: st.id, unit: st.unit, classId: st.classId,
+      date: pick(mutabaahDates), location,
+      subuh: rnd() < p - 0.12, dzuhur: rnd() < p + 0.05, ashar: rnd() < p,
+      maghrib: rnd() < p + 0.03, isya: rnd() < p - 0.05, dhuha: rnd() < p - 0.08,
+      tilawahMenit: pick([0, 5, 10, 10, 15, 15, 20, 30]),
+      adab: pick(['BAIK', 'BAIK', 'BAIK', 'CUKUP', 'CUKUP', 'PERLU_BIMBINGAN'] as const),
+      notes: pick(['', '', 'Sholat berjamaah di masjid.', 'Tilawah ba-da Maghrib bersama orang tua.', 'Perlu diingatkan sholat Subuh tepat waktu.', 'Adab makan dan doa harian sudah mandiri.']),
+      recordedBy: location === 'SEKOLAH' ? 'Wali Kelas' : st.parentName,
+      recordedByRole: location === 'SEKOLAH' ? 'WALI_KELAS' : 'ORANG_TUA',
+    });
+  }
+  db.mutabaah.sort((a, b) => b.date.localeCompare(a.date));
 }

@@ -23,6 +23,7 @@ export type PrintableDoc =
       average?: number;
       rank?: number;
       rankTotal?: number;
+      keislamanSummary?: string;
     }
   | { type: 'RAPOR_TK'; student: Student; classroom?: Classroom; report?: TkDevelopmentalReport }
   | { type: 'KUITANSI'; payment: PaymentRecord; student?: Student }
@@ -146,6 +147,12 @@ export function PrintDocumentModal({ identity, doc, onClose }: PrintDocumentModa
                       {doc.rankTotal ? ` dari ${doc.rankTotal} siswa` : ''}
                     </span>
                   )}
+                </div>
+              )}
+              {doc.keislamanSummary && (
+                <div className="border border-slate-300 p-3 rounded text-xs">
+                  <p className="font-semibold mb-1">Perkembangan Keislaman (Tahfidz, Tahsin &amp; Mutaba&apos;ah):</p>
+                  <p className="text-slate-700">{doc.keislamanSummary}</p>
                 </div>
               )}
               <div className="border border-slate-300 p-3 rounded text-xs">

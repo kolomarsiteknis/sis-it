@@ -21,6 +21,7 @@ export type ModuleKey =
   | 'ppdb'
   | 'jadwal_absensi'
   | 'nilai_tahfidz'
+  | 'keislaman'
   | 'kesiswaan'
   | 'keuangan'
   | 'portal_ortu'
@@ -319,6 +320,67 @@ export interface TahfidzRecord {
   fluency: 'Mumtaz' | 'Jayyid Jiddan' | 'Jayyid' | 'Perlu Bimbingan';
   notes: string;
   updatedAt: string;
+}
+
+export type TahfidzFluency = TahfidzRecord['fluency'];
+
+export interface TahfidzSetoran {
+  id: string;
+  studentId: string;
+  unit: UnitCode;
+  classId: string;
+  date: string;
+  type: 'ZIYADAH' | 'MURAJAAH';
+  surah: string;
+  ayatFrom: number;
+  ayatTo: number;
+  juz: number;
+  fluency: TahfidzFluency;
+  notes: string;
+  recordedBy: string;
+}
+
+export interface TahfidzTarget {
+  id: string;
+  studentId: string;
+  unit: UnitCode;
+  classId: string;
+  semester: string;
+  targetJuz: number;
+  achievedJuz: number;
+  updatedAt: string;
+}
+
+export interface TahsinRecord {
+  id: string;
+  studentId: string;
+  unit: UnitCode;
+  classId: string;
+  level: string; // Jilid 1..6, Al-Qur'an, Tajwid Lanjutan
+  page: number;
+  status: 'BELAJAR' | 'LULUS';
+  notes: string;
+  updatedAt: string;
+}
+
+export interface MutabaahRecord {
+  id: string;
+  studentId: string;
+  unit: UnitCode;
+  classId: string;
+  date: string;
+  location: 'SEKOLAH' | 'RUMAH';
+  subuh: boolean;
+  dzuhur: boolean;
+  ashar: boolean;
+  maghrib: boolean;
+  isya: boolean;
+  dhuha: boolean;
+  tilawahMenit: number;
+  adab: 'BAIK' | 'CUKUP' | 'PERLU_BIMBINGAN';
+  notes: string;
+  recordedBy: string;
+  recordedByRole: UserRole;
 }
 
 export interface Extracurricular {
@@ -673,6 +735,10 @@ export interface SisitDatabase {
   grades: GradeRecord[];
   tkReports: TkDevelopmentalReport[];
   tahfidz: TahfidzRecord[];
+  tahfidzSetoran: TahfidzSetoran[];
+  tahfidzTargets: TahfidzTarget[];
+  tahsinRecords: TahsinRecord[];
+  mutabaah: MutabaahRecord[];
   extracurriculars: Extracurricular[];
   achievements: StudentAchievement[];
   behaviors: StudentBehavior[];

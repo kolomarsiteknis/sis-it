@@ -23,6 +23,7 @@ export const ALL_MENU_PERMISSIONS: Array<{ key: ModuleKey; label: string }> = [
   { key: 'master', label: 'Data Master & Impor' },
   { key: 'jadwal_absensi', label: 'Jadwal, QR & KBM' },
   { key: 'nilai_tahfidz', label: 'Nilai, Rapor & Tahfidz' },
+  { key: 'keislaman', label: "Keislaman: Tahfidz & Mutaba'ah" },
   { key: 'silabus_lms', label: 'Silabus & LMS' },
   { key: 'kesiswaan', label: 'Kesiswaan & BK' },
   { key: 'keuangan', label: 'Keuangan & SPP' },

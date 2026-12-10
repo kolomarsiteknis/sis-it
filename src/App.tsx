@@ -18,6 +18,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  MoonStar,
   MessageSquare,
   QrCode,
   ShieldCheck,
@@ -49,6 +50,7 @@ import { MasterDataAndImportView } from './components/modules/MasterDataAndImpor
 import { PpdbView } from './components/modules/PpdbView';
 import { ScheduleAttendanceView } from './components/modules/ScheduleAttendanceView';
 import { GradesRaporTahfidzView } from './components/modules/GradesRaporTahfidzView';
+import { KeislamanView } from './components/modules/KeislamanView';
 import { StudentAffairsView } from './components/modules/StudentAffairsView';
 import { FinanceView } from './components/modules/FinanceView';
 import { ParentPortalView } from './components/modules/ParentPortalView';
@@ -87,6 +89,7 @@ const NAV_ITEMS: NavItemConfig[] = [
   { key: 'guru_pegawai', label: 'Guru & Pegawai', icon: Briefcase, section: 'operasional' },
   { key: 'jadwal_absensi', label: 'Jadwal, QR & KBM', icon: CalendarCheck, section: 'operasional' },
   { key: 'nilai_tahfidz', label: 'Nilai, Rapor & Tahfidz', icon: Award, section: 'operasional' },
+  { key: 'keislaman', label: "Keislaman: Tahfidz & Mutaba'ah", icon: MoonStar, section: 'operasional' },
   { key: 'silabus_lms', label: 'Silabus & LMS', icon: BookOpen, section: 'operasional' },
   { key: 'kesiswaan', label: 'Kesiswaan & BK', icon: Users, section: 'operasional' },
 
@@ -601,6 +604,9 @@ export default function App() {
               onRefresh={loadWorkspace}
               onPrint={setPrintDoc}
             />
+          )}
+          {activeModule === 'keislaman' && (
+            <KeislamanView user={user} db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />
           )}
           {activeModule === 'kesiswaan' && (
             <StudentAffairsView user={user} db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />

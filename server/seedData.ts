@@ -55,7 +55,7 @@ export function createSeedDatabase(): SisitDatabase {
         active: true,
         permissions: [
           'dashboard', 'kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen',
-          'akun', 'master', 'ppdb', 'jadwal_absensi', 'nilai_tahfidz',
+          'akun', 'master', 'ppdb', 'jadwal_absensi', 'nilai_tahfidz', 'keislaman',
           'kesiswaan', 'keuangan', 'portal_ortu', 'identitas_web', 'alumni',
           'surat', 'buku_tamu', 'uks', 'kartu_siswa', 'silabus_lms', 'notifikasi',
         ],
@@ -70,7 +70,7 @@ export function createSeedDatabase(): SisitDatabase {
         active: true,
         permissions: [
           'dashboard', 'kalender_akademik', 'kalender_mapel', 'manajemen_pengguna', 'guru_pegawai', 'laporan_dokumen',
-          'master', 'ppdb', 'jadwal_absensi', 'nilai_tahfidz',
+          'master', 'ppdb', 'jadwal_absensi', 'nilai_tahfidz', 'keislaman',
           'kesiswaan', 'keuangan', 'alumni', 'surat', 'buku_tamu', 'kartu_siswa', 'silabus_lms', 'notifikasi',
         ],
         createdAt: '2026-07-01T08:00:00Z',
@@ -100,7 +100,7 @@ export function createSeedDatabase(): SisitDatabase {
         active: true,
         permissions: [
           'dashboard', 'kalender_akademik', 'kalender_mapel',
-          'jadwal_absensi', 'nilai_tahfidz', 'kesiswaan', 'silabus_lms', 'notifikasi',
+          'jadwal_absensi', 'nilai_tahfidz', 'keislaman', 'kesiswaan', 'silabus_lms', 'notifikasi',
         ],
         createdAt: '2026-07-01T08:00:00Z',
       },
@@ -115,7 +115,7 @@ export function createSeedDatabase(): SisitDatabase {
         active: true,
         permissions: [
           'dashboard', 'kalender_akademik', 'kalender_mapel', 'laporan_dokumen',
-          'jadwal_absensi', 'nilai_tahfidz', 'kesiswaan',
+          'jadwal_absensi', 'nilai_tahfidz', 'keislaman', 'kesiswaan',
           'portal_ortu', 'uks', 'silabus_lms', 'notifikasi',
         ],
         createdAt: '2026-07-01T08:00:00Z',
@@ -128,7 +128,7 @@ export function createSeedDatabase(): SisitDatabase {
         units: ['SMP'],
         linkedStudentIds: ['stu-smp-1'],
         active: true,
-        permissions: ['dashboard', 'kalender_akademik', 'kalender_mapel', 'jadwal_absensi', 'nilai_tahfidz', 'silabus_lms', 'notifikasi'],
+        permissions: ['dashboard', 'kalender_akademik', 'kalender_mapel', 'jadwal_absensi', 'nilai_tahfidz', 'keislaman', 'silabus_lms', 'notifikasi'],
         createdAt: '2026-07-01T08:00:00Z',
       },
       {
@@ -629,6 +629,10 @@ export function createSeedDatabase(): SisitDatabase {
         updatedAt: '2026-12-05',
       },
     ],
+    tahfidzSetoran: [],
+    tahfidzTargets: [],
+    tahsinRecords: [],
+    mutabaah: [],
     extracurriculars: [
       { id: 'eks-1', unit: 'SD', name: 'Panahan Sunnah (Archery)', coachName: 'Coach Dimas', schedule: 'Sabtu 08:00 - 09:30', memberIds: ['stu-sd-1', 'stu-sd-2'] },
       { id: 'eks-2', unit: 'SMP', name: 'Klub Robotika & Sains', coachName: 'Ustadz Fajar Nugroho', schedule: 'Jumat 15:30 - 17:00', memberIds: ['stu-smp-1', 'stu-smp-2'] },

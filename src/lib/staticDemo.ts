@@ -44,6 +44,23 @@ function loadDb(): SisitDatabase {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) {
       cachedDb = JSON.parse(raw) as SisitDatabase;
+      // DB lama (sebelum modul Keislaman) belum punya koleksi ini:
+      // isi dari seed agar modul langsung hidup, tanpa mengganti kunci storage.
+      if (!Array.isArray(cachedDb.tahfidzSetoran) || !Array.isArray(cachedDb.tahfidzTargets) ||
+          !Array.isArray(cachedDb.tahsinRecords) || !Array.isArray(cachedDb.mutabaah)) {
+        const seed = createSeedDatabase();
+        cachedDb.tahfidzSetoran = cachedDb.tahfidzSetoran || seed.tahfidzSetoran;
+        cachedDb.tahfidzTargets = cachedDb.tahfidzTargets || seed.tahfidzTargets;
+        cachedDb.tahsinRecords = cachedDb.tahsinRecords || seed.tahsinRecords;
+        cachedDb.mutabaah = cachedDb.mutabaah || seed.mutabaah;
+        saveDb();
+      }
+      // Izin modul baru untuk pengguna lama yang sudah punya akses nilai/tahfidz.
+      for (const u of cachedDb.users) {
+        if (u.permissions.includes('nilai_tahfidz') && !u.permissions.includes('keislaman')) {
+          u.permissions.push('keislaman');
+        }
+      }
       return cachedDb;
     }
   } catch {
@@ -127,6 +144,10 @@ const COLLECTIONS: Record<string, keyof SisitDatabase> = {
   grades: 'grades',
   'tk-reports': 'tkReports',
   tahfidz: 'tahfidz',
+  'keislaman/setoran': 'tahfidzSetoran',
+  'keislaman/targets': 'tahfidzTargets',
+  'keislaman/tahsin': 'tahsinRecords',
+  'keislaman/mutabaah': 'mutabaah',
   'finance/payments': 'payments',
   'finance/expenses': 'expenses',
   'finance/waivers': 'waivers',

@@ -204,6 +204,22 @@ export class SisitStore {
       }
     }
 
+    // 7. Backfill modul Keislaman (setoran/target/tahsin/mutaba'ah) + izinnya
+    if (!Array.isArray(db.tahfidzSetoran) || !Array.isArray(db.tahfidzTargets) ||
+        !Array.isArray(db.tahsinRecords) || !Array.isArray(db.mutabaah)) {
+      db.tahfidzSetoran = db.tahfidzSetoran || seed.tahfidzSetoran;
+      db.tahfidzTargets = db.tahfidzTargets || seed.tahfidzTargets;
+      db.tahsinRecords = db.tahsinRecords || seed.tahsinRecords;
+      db.mutabaah = db.mutabaah || seed.mutabaah;
+      changed = true;
+    }
+    for (const u of db.users || []) {
+      if (u.permissions.includes('nilai_tahfidz') && !u.permissions.includes('keislaman')) {
+        u.permissions.push('keislaman');
+        changed = true;
+      }
+    }
+
     return changed;
   }
 

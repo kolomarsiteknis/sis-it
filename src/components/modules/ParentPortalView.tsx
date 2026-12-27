@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Bell, MessageSquare, MoonStar, Printer, Send } from 'lucide-react';
 import { apiRequest, formatRupiah } from '../../lib/api';
-import { computeMutabaahStats, diffDaysFromRef, formatReminderCountdownLabel, keislamanSummaryText, mutabaahLast7Days, tahfidzProgressPct } from '../../shared/sisitLogic';
+import { computeMutabaahStats, notificationsForUser, diffDaysFromRef, formatReminderCountdownLabel, keislamanSummaryText, mutabaahLast7Days, tahfidzProgressPct } from '../../shared/sisitLogic';
 import type { ModuleKey, SisitDatabase, UnitCode, UserAccount } from '../../shared/types';
 import type { PrintableDoc } from '../PrintDocumentModal';
 
@@ -130,7 +130,7 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 8 · Satu Akun Pantau Anak Lintas Unit & Komunikasi Real-Time</p>
+          <p className="text-xs text-slate-500">Satu Akun Pantau Anak Lintas Unit & Komunikasi Real-Time</p>
           <h1 className="text-2xl font-bold text-slate-900">Portal Orang Tua & Pengumuman</h1>
         </div>
         {children.length > 6 ? (
@@ -160,13 +160,13 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
             </select>
           </div>
         ) : children.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 p-1 bg-slate-200/70 rounded-lg">
+          <div className="flex gap-1.5 p-1 bg-slate-200/70 rounded-lg max-w-full overflow-x-auto snap-x" aria-label="Pilih anak">
             {children.map((ch) => (
               <button
                 key={ch.id}
                 type="button"
                 onClick={() => setSelectedChildId(ch.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-11 inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 snap-start cursor-pointer ${
                   activeChild?.id === ch.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -178,13 +178,13 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
       </div>
 
       {/* Notifications Banner */}
-      {db.notifications.filter((n) => !n.read).length > 0 && (
+      {notificationsForUser(db.notifications, user).filter((n) => !n.read).length > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2 text-xs">
           <div className="flex items-center gap-2 font-bold text-amber-900">
             <Bell className="h-4 w-4" />
             Notifikasi Penting Terbaru
           </div>
-          {db.notifications.filter((n) => !n.read).slice(0, 3).map((ntf) => (
+          {notificationsForUser(db.notifications, user).filter((n) => !n.read).slice(0, 3).map((ntf) => (
             <div key={ntf.id} className="flex items-center justify-between gap-3 text-amber-950">
               <span><strong>{ntf.title}:</strong> {ntf.message}</span>
               <button
@@ -461,7 +461,7 @@ export function ParentPortalView({ user, db, onRefresh, onPrint, navigationFocus
                 </div>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={annWeb} onChange={(e) => setAnnWeb(e.target.checked)} />
-                  Tampilkan juga sebagai Artikel di Web Sekolah Publik (Modul 15)
+                  Tampilkan juga sebagai Artikel di Web Sekolah Publik
                 </label>
                 <button type="submit" className="w-full py-2 bg-slate-900 text-white font-semibold rounded-lg cursor-pointer">
                   Terbitkan Pengumuman

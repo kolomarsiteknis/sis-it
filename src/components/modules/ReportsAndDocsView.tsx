@@ -116,7 +116,7 @@ export function ReportsAndDocsView({ user, db, activeUnit, onPrint }: ReportsAnd
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Rekapitulasi Lintas Unit, Ekspor Dapodik/Keuangan & Cetak Dokumen Berkop Modul 10</p>
+          <p className="text-xs text-slate-500">Rekapitulasi Lintas Unit, Ekspor Dapodik/Keuangan & Cetak Dokumen Berkop Sekolah</p>
           <h1 className="text-2xl font-bold text-slate-900">Laporan & Dokumen</h1>
         </div>
         <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg w-fit">

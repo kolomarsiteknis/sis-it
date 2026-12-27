@@ -140,7 +140,7 @@ export function ScheduleAttendanceView({ user, db, activeUnit, onRefresh }: Sche
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 4 & 17 · Jadwal, Presensi KBM & Pindai QR</p>
+          <p className="text-xs text-slate-500">Jadwal, Presensi KBM & Pindai QR</p>
           <h1 className="text-2xl font-bold text-slate-900">Jadwal, Absensi & Jurnal Kelas</h1>
         </div>
         <div className="flex flex-wrap gap-1 p-1 bg-slate-200/70 rounded-lg">
@@ -409,7 +409,7 @@ export function ScheduleAttendanceView({ user, db, activeUnit, onRefresh }: Sche
       {tab === 'jurnal' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
           <form onSubmit={handleSaveJournal} className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-3 h-fit">
-            <h2 className="text-sm font-bold text-slate-900">Isi Jurnal Kelas KBM (Modul 17)</h2>
+            <h2 className="text-sm font-bold text-slate-900">Isi Jurnal Kelas KBM</h2>
             <div>
               <label className="block font-medium text-slate-700 mb-1">Sesi Jadwal</label>
               <select value={jrnScheduleId} onChange={(e) => setJrnScheduleId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">

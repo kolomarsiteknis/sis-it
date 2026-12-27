@@ -127,7 +127,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
     return (
       <div className="space-y-6 text-xs">
         <div>
-          <p className="text-slate-500">Modul 11 · Terbentuk Otomatis Saat Siswa Lulus</p>
+          <p className="text-slate-500">Terbentuk Otomatis Saat Siswa Lulus</p>
           <h1 className="text-2xl font-bold text-slate-900">Database Alumni & Tracer Study</h1>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -190,7 +190,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
     return (
       <div className="space-y-6 text-xs">
         <div>
-          <p className="text-slate-500">Modul 12 · Surat Masuk, Disposisi & Surat Keluar Bernomor Otomatis</p>
+          <p className="text-slate-500">Surat Masuk, Disposisi & Surat Keluar Bernomor Otomatis</p>
           <h1 className="text-2xl font-bold text-slate-900">Surat Menyurat & Pengarsipan</h1>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -310,7 +310,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
     return (
       <div className="space-y-6 text-xs">
         <div>
-          <p className="text-slate-500">Modul 13 · Pencatatan Kunjungan per Unit & Rekap Yayasan</p>
+          <p className="text-slate-500">Pencatatan Kunjungan per Unit & Rekap Yayasan</p>
           <h1 className="text-2xl font-bold text-slate-900">Buku Tamu Digital</h1>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -376,7 +376,7 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
     return (
       <div className="space-y-6 text-xs">
         <div>
-          <p className="text-slate-500">Modul 14 · Privasi Ketat: Hanya Petugas UKS, Wali Kelas & Orang Tua Siswa Terkait</p>
+          <p className="text-slate-500">Privasi Ketat: Hanya Petugas UKS, Wali Kelas & Orang Tua Siswa Terkait</p>
           <h1 className="text-2xl font-bold text-slate-900">Kesehatan Siswa (UKS)</h1>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -447,13 +447,13 @@ export function AdminOpsView({ section, user, db, activeUnit, onRefresh, onPrint
     );
   }
 
-  // Kartu Siswa (Modul 16)
+  // Kartu Siswa
   const cardStudents = db.students.filter((s) => s.status === 'AKTIF' && unitMatch(s.unit)); // untuk cetak massal semua kartu
   return (
     <div className="space-y-6 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-slate-500">Modul 16 · Token QR Unik Tanpa Data Pribadi & Cetak Massal PDF</p>
+          <p className="text-slate-500">Token QR Unik Tanpa Data Pribadi & Cetak Massal PDF</p>
           <h1 className="text-2xl font-bold text-slate-900">Kartu Siswa Digital & Kode QR</h1>
         </div>
         <button

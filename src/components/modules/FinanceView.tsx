@@ -377,7 +377,7 @@ export function FinanceView({ user, db, activeUnit, onRefresh, onPrint, navigati
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>Modul 7 · Pencatatan TU & Persetujuan Yayasan</span>
+            <span>Pencatatan TU & Persetujuan Yayasan</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold text-[11px] whitespace-nowrap">
               <Radio className="h-3 w-3 animate-pulse" />
               Visualisasi Real-Time ({activeUnit === 'ALL' ? 'Gabungan 3 Unit' : `Unit ${activeUnit}`})

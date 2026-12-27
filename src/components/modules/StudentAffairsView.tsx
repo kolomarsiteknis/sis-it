@@ -61,7 +61,7 @@ export function StudentAffairsView({ user, db, activeUnit, onRefresh }: StudentA
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 6 · Pengembangan Bakat, Prestasi & Catatan Pembinaan Terbatas</p>
+          <p className="text-xs text-slate-500">Pengembangan Bakat, Prestasi & Catatan Pembinaan Terbatas</p>
           <h1 className="text-2xl font-bold text-slate-900">Kesiswaan & Pembinaan</h1>
         </div>
         <div className="flex gap-1 p-1 bg-slate-200/70 rounded-lg w-fit">

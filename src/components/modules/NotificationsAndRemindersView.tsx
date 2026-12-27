@@ -23,6 +23,7 @@ import {
   evaluateSppDueReminders,
   evaluateStudentExamTaskReminders,
   formatReminderCountdownLabel,
+  notificationsForUser,
 } from '../../shared/sisitLogic';
 import type {
   ModuleKey,
@@ -99,14 +100,18 @@ export function NotificationsAndRemindersView({
     [db, refDate, windowDays, effectiveUnit]
   );
 
+  const scopedNotifications =
+    user.role === 'ORANG_TUA' || user.role === 'SISWA'
+      ? notificationsForUser(db.notifications, user)
+      : db.notifications;
   const unreadNotifications = useMemo(
-    () => db.notifications.filter((n) => !n.read),
-    [db.notifications]
+    () => scopedNotifications.filter((n) => !n.read),
+    [scopedNotifications]
   );
 
   const emailLogs = db.emailLogs || [];
   const [notifSearch, setNotifSearch] = useState('');
-  const visibleNotifications = db.notifications.filter(
+  const visibleNotifications = scopedNotifications.filter(
     (n) => !notifSearch.trim() || `${n.title} ${n.message} ${n.category || ''}`.toLowerCase().includes(notifSearch.trim().toLowerCase())
   );
   const notifPg = usePagination(visibleNotifications, notifSearch);
@@ -295,7 +300,7 @@ export function NotificationsAndRemindersView({
           <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
             {unreadNotifications.length}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Total riwayat: {db.notifications.length} notifikasi</p>
+          <p className="text-[11px] text-slate-500 mt-1">Total riwayat: {scopedNotifications.length} notifikasi</p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
@@ -565,7 +570,7 @@ export function NotificationsAndRemindersView({
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-emerald-800" />
               <h2 className="text-sm font-bold text-slate-900">
-                Riwayat Notifikasi Push & In-App ({db.notifications.length})
+                Riwayat Notifikasi Push & In-App ({scopedNotifications.length})
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -583,7 +588,7 @@ export function NotificationsAndRemindersView({
             </div>
           </div>
           <div className="divide-y divide-slate-100">
-            {db.notifications.length === 0 ? (
+            {scopedNotifications.length === 0 ? (
               <p className="p-6 text-slate-500">Belum ada notifikasi untuk akun Anda.</p>
             ) : (
               notifPg.pageItems.map((ntf) => (

@@ -297,7 +297,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
         </div>
       </section>
 
-      {/* Dynamic Configured Sections (Modul 15) */}
+      {/* Dynamic Configured Sections */}
       <div className="max-w-7xl mx-auto px-6 pt-8">
         <div className="flex gap-2 overflow-x-auto pb-1" data-lenis-prevent role="group" aria-label="Filter jenjang">
           {([['ALL', 'Semua Jenjang'], ['TK', 'TKIT'], ['SD', 'SDIT'], ['SMP', 'SMPIT']] as Array<[UnitCode | 'ALL', string]>).map(([u, label]) => (
@@ -863,7 +863,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
         </div>
       )}
 
-      {/* Self Check-In Guestbook Kiosk Modal (Modul 13) */}
+      {/* Self Check-In Guestbook Kiosk Modal */}
       {guestbookOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
           <div className="bg-white w-full max-w-md rounded-2xl border border-slate-200 p-6 space-y-4">

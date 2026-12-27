@@ -75,7 +75,7 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
       }
     );
     setRunningExamId(null);
-    setExamScoreMsg(`Ujian selesai! Nilai otomatis: ${res.totalScore} (otomatis mengalir ke Modul 5 Nilai & Rapor).`);
+    setExamScoreMsg(`Ujian selesai! Nilai otomatis: ${res.totalScore} (otomatis mengalir ke Nilai & Rapor).`);
     onRefresh();
   }
 
@@ -173,7 +173,7 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 18 & 19 · Silabus Terhubung ke Jurnal Kelas, LMS & Modul Nilai</p>
+          <p className="text-xs text-slate-500">Silabus Terhubung ke Jurnal Kelas, LMS & Nilai</p>
           <h1 className="text-2xl font-bold text-slate-900">Silabus, Evaluasi & Learning Management System (LMS)</h1>
         </div>
         <div className="flex gap-1 p-1 bg-slate-200/70 rounded-lg w-fit">
@@ -355,7 +355,7 @@ export function SyllabusAndLmsView({ user, db, activeUnit, onRefresh }: Syllabus
               {/* Assignments */}
               {(activeCourse.assignments.length > 0 || ['GURU', 'WALI_KELAS', 'KEPALA_UNIT', 'YAYASAN'].includes(user.role)) && (
                 <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900">Tugas Online (Nilai Mengalir ke Modul 5)</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Tugas Online (Nilai Mengalir ke Nilai)</h3>
                   {activeCourse.assignments.map((asg) => (
                     <div key={asg.id} className="p-4 border border-slate-200 rounded-lg space-y-3">
                       <div className="flex justify-between">

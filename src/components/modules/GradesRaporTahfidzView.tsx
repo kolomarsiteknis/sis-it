@@ -172,7 +172,7 @@ export function GradesRaporTahfidzView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 5 · Penilaian Terintegrasi LMS & Rapor PDF</p>
+          <p className="text-xs text-slate-500">Penilaian Terintegrasi LMS & Rapor PDF</p>
           <h1 className="text-2xl font-bold text-slate-900">Nilai, Rapor SD/SMP, Perkembangan TK & Tahfidz</h1>
         </div>
         <div className="flex flex-wrap gap-1 p-1 bg-slate-200/70 rounded-lg">

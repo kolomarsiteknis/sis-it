@@ -38,7 +38,7 @@ import {
   type PublicWebPayload,
 } from './lib/api';
 import { showBrowserPushNotification } from './lib/pushNotifications';
-import { canAccessModule, type GlobalSearchResult } from './shared/sisitLogic';
+import { canAccessModule, notificationsForUser, type GlobalSearchResult } from './shared/sisitLogic';
 import type { ModuleKey, SisitDatabase, SystemNotification, UnitCode, UserAccount } from './shared/types';
 import { GlobalSearchBar } from './components/GlobalSearchBar';
 import { PrototypeBanner } from './components/PrototypeBanner';
@@ -54,6 +54,8 @@ import { KeislamanView } from './components/modules/KeislamanView';
 import { StudentAffairsView } from './components/modules/StudentAffairsView';
 import { FinanceView } from './components/modules/FinanceView';
 import { ParentPortalView } from './components/modules/ParentPortalView';
+import { ParentSectionView, type ParentSection } from './components/modules/ParentSectionView';
+import { StudentSectionView, type StudentSection } from './components/modules/StudentSectionView';
 import { IdentityAndWebConfigView } from './components/modules/IdentityAndWebConfigView';
 import { AdminOpsView } from './components/modules/AdminOpsView';
 import { SyllabusAndLmsView } from './components/modules/SyllabusAndLmsView';
@@ -120,6 +122,8 @@ export default function App() {
   const [workspaceDb, setWorkspaceDb] = useState<SisitDatabase | null>(null);
   const [viewMode, setViewMode] = useState<'PUBLIC' | 'WORKSPACE'>('PUBLIC');
   const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
+  const [parentSection, setParentSection] = useState<ParentSection>('beranda');
+  const [studentSection, setStudentSection] = useState<StudentSection>('beranda');
   const [activeUnit, setActiveUnit] = useState<UnitCode | 'ALL'>('ALL');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
@@ -207,6 +211,8 @@ export default function App() {
     setUser(loggedInUser);
     setActiveUnit(defaultUnit);
     setActiveModule(loggedInUser.role === 'ORANG_TUA' ? 'portal_ortu' : 'dashboard');
+    setParentSection('beranda');
+    setStudentSection('beranda');
     setNavigationFocus(null);
     const res = await fetchWorkspace();
     if (!res?.user?.role || !res?.data) {
@@ -267,7 +273,8 @@ export default function App() {
   }
 
   const allowedNav = NAV_ITEMS.filter((item) => canAccessModule(user, item.key));
-  const unreadNotifs = workspaceDb.notifications.filter((n) => !n.read);
+  const myNotifications = notificationsForUser(workspaceDb.notifications, user);
+  const unreadNotifs = myNotifications.filter((n) => !n.read);
   const groupedNav = NAV_SECTIONS.map((sec) => ({
     ...sec,
     items: allowedNav.filter((item) => item.section === sec.key),
@@ -277,15 +284,25 @@ export default function App() {
 
 
   // Bottom navigation mobile per peran — hanya modul yang boleh diakses peran ini.
-  const bottomNavCandidates: Array<{ key: ModuleKey; label: string; icon: typeof LayoutDashboard }> =
-    user.role === 'ORANG_TUA' || user.role === 'SISWA'
+  // Orang Tua & Siswa: 5 item ke bagian portal masing-masing (data sendiri, baca saja),
+  // bukan membuka modul staf nilai_tahfidz/keuangan/keislaman.
+  const bottomNavCandidates: Array<{ key: ModuleKey; label: string; icon: typeof LayoutDashboard; section?: ParentSection; studentSection?: StudentSection }> =
+    user.role === 'ORANG_TUA'
       ? [
-          { key: 'portal_ortu', label: 'Beranda', icon: Home },
-          { key: 'nilai_tahfidz', label: 'Nilai', icon: Award },
-          { key: 'keuangan', label: 'Tagihan', icon: Receipt },
-          { key: 'keislaman', label: 'Keislaman', icon: MoonStarIcon },
-          { key: 'notifikasi', label: 'Pesan', icon: MessageSquare },
+          { key: 'portal_ortu', label: 'Beranda', icon: Home, section: 'beranda' },
+          { key: 'portal_ortu', label: 'Nilai', icon: Award, section: 'nilai' },
+          { key: 'portal_ortu', label: 'Tagihan', icon: Receipt, section: 'tagihan' },
+          { key: 'portal_ortu', label: 'Keislaman', icon: MoonStarIcon, section: 'keislaman' },
+          { key: 'portal_ortu', label: 'Pesan', icon: MessageSquare, section: 'pesan' },
         ]
+      : user.role === 'SISWA'
+        ? [
+            { key: 'dashboard', label: 'Beranda', icon: Home, studentSection: 'beranda' },
+            { key: 'dashboard', label: 'Tugas', icon: BookOpenCheck, studentSection: 'tugas' },
+            { key: 'dashboard', label: 'Nilai', icon: Award, studentSection: 'nilai' },
+            { key: 'dashboard', label: 'Keislaman', icon: MoonStarIcon, studentSection: 'keislaman' },
+            { key: 'dashboard', label: 'Pesan', icon: MessageSquare, studentSection: 'pesan' },
+          ]
       : user.role === 'GURU'
         ? [
             { key: 'dashboard', label: 'Dasbor', icon: LayoutDashboard },
@@ -322,9 +339,17 @@ export default function App() {
           : user.role === 'ORANG_TUA'
             ? { key: 'portal_ortu', label: 'Pesan Guru', icon: MessageSquare }
             : user.role === 'SISWA'
-              ? { key: 'silabus_lms', label: 'Tugas', icon: BookOpenCheck }
+              ? { key: 'dashboard', label: 'Tugas', icon: BookOpenCheck }
               : { key: 'notifikasi', label: 'Notifikasi', icon: BellRing };
-  const fab = canAccessModule(user, fabCandidate.key) && activeModule !== fabCandidate.key ? fabCandidate : null;
+  const fab =
+    canAccessModule(user, fabCandidate.key) &&
+    (user.role === 'ORANG_TUA'
+      ? !(activeModule === 'portal_ortu' && parentSection === 'pesan')
+      : user.role === 'SISWA'
+        ? !(activeModule === 'dashboard' && studentSection === 'tugas')
+        : activeModule !== fabCandidate.key)
+      ? fabCandidate
+      : null;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
@@ -357,7 +382,11 @@ export default function App() {
                     <button
                       key={item.key}
                       type="button"
-                      onClick={() => setActiveModule(item.key)}
+                      onClick={() => {
+                        setActiveModule(item.key);
+                        if (item.key === 'portal_ortu') setParentSection('beranda');
+                        if (item.key === 'dashboard') setStudentSection('beranda');
+                      }}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                         active
                           ? 'bg-emerald-950 text-white'
@@ -525,13 +554,21 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-40 lg:pb-8 max-w-7xl w-full mx-auto">
           <PullToRefresh onRefresh={async () => { await loadWorkspace(); await loadPublic(); }}>
           <AnimatePresence mode="wait">
-          <motion.div key={activeModule} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: "easeOut" }}>
+          <motion.div key={`${activeModule}-${user.role === 'ORANG_TUA' ? parentSection : user.role === 'SISWA' ? studentSection : ''}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: "easeOut" }}>
 
 
-          {activeModule === 'dashboard' && (
+          {activeModule === 'dashboard' && user.role === 'SISWA' && studentSection !== 'beranda' && (
+            <StudentSectionView
+              section={studentSection}
+              user={user}
+              db={workspaceDb}
+              onPrint={setPrintDoc}
+            />
+          )}
+          {activeModule === 'dashboard' && !(user.role === 'SISWA' && studentSection !== 'beranda') && (
             <DashboardView
               user={user}
               db={workspaceDb}
@@ -623,7 +660,16 @@ export default function App() {
               navigationFocus={navigationFocus}
             />
           )}
-          {activeModule === 'portal_ortu' && (
+          {activeModule === 'portal_ortu' && user.role === 'ORANG_TUA' && parentSection !== 'beranda' && (
+            <ParentSectionView
+              section={parentSection}
+              user={user}
+              db={workspaceDb}
+              onRefresh={loadWorkspace}
+              onPrint={setPrintDoc}
+            />
+          )}
+          {activeModule === 'portal_ortu' && !(user.role === 'ORANG_TUA' && parentSection !== 'beranda') && (
             <ParentPortalView
               user={user}
               db={workspaceDb}
@@ -673,7 +719,11 @@ export default function App() {
       {fab && (
         <motion.button
           type="button"
-          onClick={() => setActiveModule(fab.key)}
+          onClick={() => {
+            setActiveModule(fab.key);
+            if (user.role === 'ORANG_TUA') setParentSection('pesan');
+            if (user.role === 'SISWA') setStudentSection('tugas');
+          }}
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           whileTap={{ scale: 0.94 }}
@@ -693,12 +743,20 @@ export default function App() {
         <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.max(bottomNavItems.length, 1)}, minmax(0,1fr))` }}>
           {bottomNavItems.map((item) => {
             const Icon = item.icon;
-            const active = activeModule === item.key;
+            const active = item.section
+              ? activeModule === item.key && parentSection === item.section
+              : item.studentSection
+                ? activeModule === item.key && studentSection === item.studentSection
+                : activeModule === item.key;
             return (
               <button
-                key={item.key}
+                key={item.section ? `${item.key}-${item.section}` : item.studentSection ? `${item.key}-${item.studentSection}` : item.key}
                 type="button"
-                onClick={() => setActiveModule(item.key)}
+                onClick={() => {
+                  setActiveModule(item.key);
+                  if (item.section) setParentSection(item.section);
+                  if (item.studentSection) setStudentSection(item.studentSection);
+                }}
                 aria-current={active ? 'page' : undefined}
                 className="min-h-14 flex flex-col items-center justify-center gap-0.5 py-1.5 cursor-pointer"
               >
@@ -722,10 +780,10 @@ export default function App() {
         onClose={() => setNotifPopoverOpen(false)}
       >
         <div className="divide-y divide-slate-100 -mx-1">
-          {workspaceDb.notifications.length === 0 ? (
+          {myNotifications.length === 0 ? (
             <p className="py-3 text-slate-500">Belum ada notifikasi baru.</p>
           ) : (
-            workspaceDb.notifications.slice(0, 8).map((ntf) => (
+            myNotifications.slice(0, 8).map((ntf) => (
               <div key={ntf.id} className={`py-3 px-1 space-y-1 ${ntf.read ? '' : 'bg-amber-50/60 rounded-lg'}`}>
                 <p className="font-semibold text-slate-900 text-[13px]">{ntf.title}</p>
                 <p className="text-slate-600 text-xs leading-relaxed">{ntf.message}</p>

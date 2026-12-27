@@ -120,11 +120,11 @@ export function DashboardView({ user, db, activeUnit, onNavigate, onPrint }: Das
         </FxCard>
       </div>
 
-      {/* Yayasan 3-Unit Comparison Table (Modul 9) */}
+      {/* Yayasan 3-Unit Comparison Table */}
       {(user.role === 'YAYASAN' || user.role === 'KEPALA_UNIT') && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">Rekap Gabungan Tiga Unit (Modul 9)</h2>
+            <h2 className="text-sm font-bold text-slate-900">Rekap Gabungan Tiga Unit</h2>
             <span className="text-xs text-slate-500">Pemisahan data per unit secara otomatis</span>
           </div>
           <div className="overflow-x-auto">
@@ -229,7 +229,7 @@ export function DashboardView({ user, db, activeUnit, onNavigate, onPrint }: Das
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <h2 className="text-sm font-bold text-slate-900">Cetak Cepat Surat Keterangan Siswa (Kop Modul 10)</h2>
+          <h2 className="text-sm font-bold text-slate-900">Cetak Cepat Surat Keterangan Siswa</h2>
           <p className="text-xs text-slate-500">
             Cetak Surat Keterangan Siswa Aktif atau Surat Pindah otomatis menggunakan identitas dan tanda tangan digital sekolah.
           </p>

@@ -152,7 +152,7 @@ export function MasterDataAndImportView({ db, activeUnit, onRefresh, navigationF
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 2 · Data Inti Sekolah Terpadu</p>
+          <p className="text-xs text-slate-500">Data Inti Sekolah Terpadu</p>
           <h1 className="text-2xl font-bold text-slate-900">Data Master & Migrasi Excel/CSV</h1>
         </div>
         <div className="flex flex-wrap gap-1 p-1 bg-slate-200/70 rounded-lg">

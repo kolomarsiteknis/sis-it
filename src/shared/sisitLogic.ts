@@ -12,7 +12,39 @@ import type {
   UserAccount,
   ModuleKey,
   LmsCourse,
+  SystemNotification,
 } from './types';
+
+/**
+ * Notifikasi yang memang ditujukan ke pengguna ini: penerima langsung,
+ * siaran peran, atau tanpa target. Untuk Orang Tua/Siswa, notifikasi yang
+ * menyebut siswa tertentu hanya tampil bila siswa itu terhubung ke akunnya.
+ * Duplikat persis (judul + isi + siswa sama) ditampilkan sekali.
+ */
+export function notificationsForUser(
+  notifications: SystemNotification[],
+  user: UserAccount
+): SystemNotification[] {
+  const linked = user.linkedStudentIds || [];
+  const seen = new Set<string>();
+  return notifications.filter((n) => {
+    const addressed =
+      n.targetUserId === user.id ||
+      (!n.targetUserId && (!n.targetRole || n.targetRole === user.role));
+    if (!addressed) return false;
+    if (
+      (user.role === 'ORANG_TUA' || user.role === 'SISWA') &&
+      n.targetStudentId &&
+      !linked.includes(n.targetStudentId)
+    ) {
+      return false;
+    }
+    const key = `${n.title}|${n.message}|${n.targetStudentId || ''}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 export function timeToMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(':').map((part) => Number(part));

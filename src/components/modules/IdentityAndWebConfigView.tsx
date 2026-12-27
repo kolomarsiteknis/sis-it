@@ -60,7 +60,7 @@ export function IdentityAndWebConfigView({ db, onRefresh }: IdentityAndWebConfig
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 10 & 15 · Pembeda Generik Multi-Sekolah & Konfigurator Web</p>
+          <p className="text-xs text-slate-500">Pembeda Generik Multi-Sekolah & Konfigurator Web</p>
           <h1 className="text-2xl font-bold text-slate-900">Identitas Sekolah & Web Sekolah Otomatis</h1>
         </div>
         <button

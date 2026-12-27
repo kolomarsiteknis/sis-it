@@ -128,7 +128,7 @@ export function PpdbView({ user, db, activeUnit, onRefresh }: PpdbViewProps) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 3 · Pendaftaran Online & Loket Offline TU → Siswa Aktif</p>
+          <p className="text-xs text-slate-500">Pendaftaran Online & Loket Offline TU → Siswa Aktif</p>
           <h1 className="text-2xl font-bold text-slate-900">PPDB Online & Offline</h1>
         </div>
         <button

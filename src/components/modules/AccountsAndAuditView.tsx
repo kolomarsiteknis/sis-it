@@ -78,7 +78,7 @@ export function AccountsAndAuditView({ user, db, onRefresh }: AccountsAndAuditVi
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-slate-500">Modul 1 · Fondasi Keamanan & Hak Akses</p>
+          <p className="text-xs text-slate-500">Fondasi Keamanan & Hak Akses</p>
           <h1 className="text-2xl font-bold text-slate-900">Akun, Peran, Hak Akses Menu & Audit Log</h1>
         </div>
         <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg w-fit">

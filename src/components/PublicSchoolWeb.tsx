@@ -19,6 +19,8 @@ import type { UnitCode, UserAccount } from '../shared/types';
 import { PrintDocumentModal, type PrintableDoc } from './PrintDocumentModal';
 import { PrototypeBanner } from './PrototypeBanner';
 import { UploadField, type UploadedFile } from './UploadField';
+import { BottomSheet, FxCard, MorphButton, RollingNumber } from './effects';
+import { AnimatePresence, motion } from 'motion/react';
 
 interface PublicSchoolWebProps {
   data: PublicWebPayload;
@@ -86,6 +88,9 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
   const [guestPurpose, setGuestPurpose] = useState('');
   const [guestTarget, setGuestTarget] = useState('');
   const [guestDone, setGuestDone] = useState(false);
+  const [chipUnit, setChipUnit] = useState<UnitCode | 'ALL'>('ALL');
+  const [facilityDetail, setFacilityDetail] = useState<(typeof facilities)[number] | null>(null);
+  const visibleFacilities = facilities.filter((f) => chipUnit === 'ALL' || f.unit === 'ALL' || f.unit === chipUnit);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -274,15 +279,15 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-12 pt-8 border-t border-slate-200">
             <div>
               <p className="text-xs text-slate-500">Siswa Aktif TKIT</p>
-              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">{unitStats.TK} Ananda</p>
+              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1"><RollingNumber value={unitStats.TK} /> Ananda</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Siswa Aktif SDIT</p>
-              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">{unitStats.SD} Siswa</p>
+              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1"><RollingNumber value={unitStats.SD} /> Siswa</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Siswa Aktif SMPIT</p>
-              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">{unitStats.SMP} Siswa</p>
+              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1"><RollingNumber value={unitStats.SMP} /> Siswa</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Legalitas & NPSN</p>
@@ -293,7 +298,23 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
       </section>
 
       {/* Dynamic Configured Sections (Modul 15) */}
-      <main className="max-w-7xl mx-auto px-6 py-12 space-y-16">
+      <div className="max-w-7xl mx-auto px-6 pt-8">
+        <div className="flex gap-2 overflow-x-auto pb-1" data-lenis-prevent role="group" aria-label="Filter jenjang">
+          {([['ALL', 'Semua Jenjang'], ['TK', 'TKIT'], ['SD', 'SDIT'], ['SMP', 'SMPIT']] as Array<[UnitCode | 'ALL', string]>).map(([u, label]) => (
+            <button
+              key={u}
+              type="button"
+              className="fx-chip"
+              aria-pressed={chipUnit === u}
+              onClick={() => { setChipUnit(u); if (u !== 'ALL') setPpdbUnit(u); }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-6 py-12 pb-32 md:pb-12 space-y-16">
         {visibleSections.map((section) => {
           if (section.key === 'tentang') {
             return (
@@ -375,9 +396,10 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
               <section key={section.id} id="fasilitas" className="scroll-mt-20 pt-8 border-t border-slate-200">
                 <p className="text-xs font-semibold text-emerald-800">03. Sarana Pembelajaran</p>
                 <h2 className="text-2xl font-bold text-slate-900 mt-1 mb-6">{section.title}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {facilities.map((fac) => (
-                    <div key={fac.id} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col sm:flex-row">
+                <div className="fx-snap-row md:grid-cols-2" data-lenis-prevent>
+                  <AnimatePresence mode="popLayout">
+                  {visibleFacilities.map((fac, i) => (
+                    <FxCard key={fac.id} index={i} layoutId={`facility-${fac.id}`} onClick={() => setFacilityDetail(fac)} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col sm:flex-row cursor-pointer">
                       <div className="sm:w-48 h-44 sm:h-auto shrink-0 bg-slate-100">
                         <img
                           src={fac.imageUrl}
@@ -390,9 +412,11 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
                         <p className="text-xs text-slate-500">Lingkup Unit: {fac.unit === 'ALL' ? 'TK, SD, SMP' : fac.unit}</p>
                         <h3 className="text-base font-bold text-slate-900">{fac.name}</h3>
                         <p className="text-xs text-slate-600 leading-relaxed">{fac.description}</p>
+                        <p className="text-[11px] font-semibold text-emerald-800">Ketuk untuk detail</p>
                       </div>
-                    </div>
+                    </FxCard>
                   ))}
+                  </AnimatePresence>
                 </div>
               </section>
             );
@@ -540,14 +564,14 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
                         />
                       </div>
                       <div className="sm:col-span-2 pt-1">
-                        <button
-                          type="submit"
-                          disabled={ppdbSubmitting}
+                        <MorphButton
+                          state={ppdbSubmitting ? 'loading' : ppdbCreatedReg ? 'success' : 'idle'}
+                          idleLabel="Kirim Pendaftaran PPDB"
+                          loadingLabel="Mengirim Formulir..."
+                          successLabel="Pendaftaran Terkirim"
                           className="px-5 py-2.5 text-xs font-semibold text-white rounded-lg cursor-pointer disabled:opacity-60"
                           style={{ backgroundColor: identity.primaryColor }}
-                        >
-                          {ppdbSubmitting ? 'Mengirim Formulir...' : 'Kirim Pendaftaran PPDB'}
-                        </button>
+                        />
                       </div>
                     </form>
                   </div>
@@ -600,9 +624,9 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
               <section key={section.id} id="artikel" className="scroll-mt-20 pt-8 border-t border-slate-200">
                 <p className="text-xs font-semibold text-emerald-800">05. Sekali Tulis untuk Web & Portal</p>
                 <h2 className="text-2xl font-bold text-slate-900 mt-1 mb-6">{section.title}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {announcements.map((ann) => (
-                    <article key={ann.id} className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-3">
+                <div className="fx-snap-row md:grid-cols-3" data-lenis-prevent>
+                  {announcements.map((ann, i) => (
+                    <FxCard key={ann.id} index={i} className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-3">
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 text-xs text-slate-500">
                           <span>{ann.category}</span>
@@ -615,7 +639,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
                       <p className="text-[11px] text-slate-400 pt-2 border-t border-slate-100">
                         {ann.authorName} · {ann.createdAt.slice(0, 10)}
                       </p>
-                    </article>
+                    </FxCard>
                   ))}
                 </div>
               </section>
@@ -627,9 +651,9 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
               <section key={section.id} id="galeri" className="scroll-mt-20 pt-8 border-t border-slate-200">
                 <p className="text-xs font-semibold text-emerald-800">06. Dokumentasi Kegiatan</p>
                 <h2 className="text-2xl font-bold text-slate-900 mt-1 mb-6">{section.title}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {gallery.map((item) => (
-                    <div key={item.id} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="fx-snap-row md:grid-cols-3" data-lenis-prevent>
+                  {gallery.map((item, i) => (
+                    <FxCard key={item.id} index={i} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                       <div className="aspect-[4/3] bg-slate-100">
                         <img
                           src={item.imageUrl}
@@ -642,7 +666,7 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
                         <p className="text-xs text-slate-500">Unit {item.unit} · {item.date}</p>
                         <h3 className="text-sm font-bold text-slate-900 mt-1">{item.title}</h3>
                       </div>
-                    </div>
+                    </FxCard>
                   ))}
                 </div>
               </section>
@@ -803,14 +827,14 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={loggingIn}
+              <MorphButton
+                state={loggingIn ? 'loading' : 'idle'}
+                idleLabel="Masuk ke Ruang Kerja"
+                loadingLabel="Memverifikasi..."
+                successLabel="Berhasil Masuk"
                 className="w-full py-2.5 text-sm font-semibold text-white rounded-lg cursor-pointer disabled:opacity-60"
                 style={{ backgroundColor: identity.primaryColor }}
-              >
-                {loggingIn ? 'Memverifikasi...' : 'Masuk ke Ruang Kerja'}
-              </button>
+              />
 
               <div className="pt-4 border-t border-slate-200">
                 <p className="text-xs font-semibold text-slate-700 mb-2">Pilih Cepat Peran Uji Coba (Kata sandi: amanah123)</p>
@@ -908,6 +932,48 @@ export function PublicSchoolWeb({ data, onAuthenticated, onRefreshPublic }: Publ
           </div>
         </div>
       )}
+
+      <div className="fx-sticky-cta fixed bottom-0 inset-x-0 z-30 md:hidden bg-white/97 backdrop-blur border-t border-slate-200 px-4 pt-3">
+        <a
+          href="#ppdb"
+          className="flex items-center justify-center gap-2 min-h-12 w-full rounded-xl text-sm font-bold text-white"
+          style={{ backgroundColor: identity.primaryColor }}
+        >
+          Daftar PPDB Online
+          <ArrowRight className="h-4 w-4" />
+        </a>
+      </div>
+
+      <BottomSheet
+        open={!!facilityDetail}
+        title={facilityDetail?.name || 'Detail Fasilitas'}
+        layoutId={facilityDetail ? `facility-${facilityDetail.id}` : undefined}
+        onClose={() => setFacilityDetail(null)}
+      >
+        {facilityDetail && (
+          <div className="space-y-4">
+            <motion.img
+              src={facilityDetail.imageUrl}
+              alt={facilityDetail.name}
+              referrerPolicy="no-referrer"
+              className="w-full aspect-[16/9] object-cover rounded-xl bg-slate-100"
+            />
+            <p className="text-xs text-slate-500">
+              Lingkup Unit: {facilityDetail.unit === 'ALL' ? 'TK, SD, SMP' : facilityDetail.unit}
+            </p>
+            <p className="text-sm leading-relaxed">{facilityDetail.description}</p>
+            <a
+              href="#ppdb"
+              onClick={() => setFacilityDetail(null)}
+              className="flex items-center justify-center gap-2 min-h-11 w-full rounded-lg text-xs font-bold text-white"
+              style={{ backgroundColor: identity.primaryColor }}
+            >
+              Daftar PPDB Online
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        )}
+      </BottomSheet>
 
       <PrintDocumentModal identity={identity} doc={printDoc} onClose={() => setPrintDoc(null)} />
     </div>

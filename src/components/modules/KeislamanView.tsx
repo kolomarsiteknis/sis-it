@@ -4,6 +4,7 @@ import { apiRequest } from '../../lib/api';
 import { computeMutabaahStats, mutabaahLast7Days, tahfidzProgressPct } from '../../shared/sisitLogic';
 import type { SisitDatabase, Student, TahfidzFluency, UnitCode, UserAccount } from '../../shared/types';
 import { PaginationBar, SearchInput, usePagination } from '../ListControls';
+import { MorphButton } from '../effects';
 
 interface KeislamanViewProps {
   user: UserAccount;
@@ -80,6 +81,7 @@ function StudentPicker({
 
 export function KeislamanView({ user, db, activeUnit, onRefresh }: KeislamanViewProps) {
   const [tab, setTab] = useState<TabKey>('setoran');
+  const [setoranSaveState, setSetoranSaveState] = useState<'idle' | 'loading' | 'success'>('idle');
   const [msg, setMsg] = useState('');
   const today = new Date().toISOString().slice(0, 10);
 
@@ -172,6 +174,7 @@ export function KeislamanView({ user, db, activeUnit, onRefresh }: KeislamanView
     e.preventDefault();
     const student = db.students.find((s) => s.id === (setStudent || sdSmp[0]?.id));
     if (!student) return;
+    setSetoranSaveState('loading');
     await apiRequest('/api/keislaman/setoran', {
       method: 'POST',
       body: JSON.stringify({
@@ -181,6 +184,8 @@ export function KeislamanView({ user, db, activeUnit, onRefresh }: KeislamanView
       }),
     });
     setSetNotes('');
+    setSetoranSaveState('success');
+    window.setTimeout(() => setSetoranSaveState('idle'), 1400);
     setMsg(`Setoran ${setType === 'ZIYADAH' ? 'ziyadah' : 'murajaah'} ${student.name} tercatat.`);
     onRefresh();
   }
@@ -331,9 +336,13 @@ export function KeislamanView({ user, db, activeUnit, onRefresh }: KeislamanView
               <label className={labelCls}>Catatan guru</label>
               <input value={setNotes} onChange={(e) => setSetNotes(e.target.value)} placeholder="Contoh: tajwid konsisten" className={inputCls} />
             </div>
-            <button type="submit" className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-800 text-white font-semibold rounded-lg cursor-pointer">
-              <Plus className="h-4 w-4" /> Simpan Setoran
-            </button>
+            <MorphButton
+              state={setoranSaveState}
+              idleLabel="Simpan Setoran"
+              loadingLabel="Menyimpan…"
+              successLabel="Tersimpan"
+              className="w-full px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold rounded-lg cursor-pointer"
+            />
           </form>
 
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden h-fit">

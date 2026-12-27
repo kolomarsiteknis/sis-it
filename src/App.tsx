@@ -63,6 +63,9 @@ import { UserManagementView } from './components/modules/UserManagementView';
 import { TeachersAndStaffView } from './components/modules/TeachersAndStaffView';
 import { ReportsAndDocsView } from './components/modules/ReportsAndDocsView';
 import { NotificationsAndRemindersView } from './components/modules/NotificationsAndRemindersView';
+import { AnimatePresence, motion } from 'motion/react';
+import { BottomSheet, PullToRefresh, SkeletonCards, SwipeToast, useHeadingWordReveal, useLenis } from './components/effects';
+import { BookOpenCheck, Home, MoonStar as MoonStarIcon, QrCode as QrCodeIcon, Receipt, UserCheck as UserCheckIcon } from 'lucide-react';
 
 interface NavItemConfig {
   key: ModuleKey;
@@ -128,6 +131,9 @@ export default function App() {
     query?: string;
     studentId?: string;
   } | null>(null);
+
+  useLenis();
+  useHeadingWordReveal(`${viewMode}-${activeModule}`);
 
   const loadPublic = useCallback(async () => {
     try {
@@ -240,8 +246,12 @@ export default function App() {
 
   if (!publicData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-600">
-        Memuat Sistem Informasi Sekolah Islam Terpadu...
+      <div className="min-h-screen bg-slate-50 px-4 py-10">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="fx-skeleton h-8 w-72 max-w-full rounded-lg" />
+          <SkeletonCards count={4} />
+          <p className="text-sm text-slate-500">Memuat Sistem Informasi Sekolah Islam Terpadu...</p>
+        </div>
       </div>
     );
   }
@@ -264,6 +274,57 @@ export default function App() {
   })).filter((sec) => sec.items.length > 0);
   const unitOptions: Array<UnitCode | 'ALL'> =
     user.role === 'YAYASAN' || user.units.length > 1 ? ['ALL', ...user.units] : user.units;
+
+
+  // Bottom navigation mobile per peran — hanya modul yang boleh diakses peran ini.
+  const bottomNavCandidates: Array<{ key: ModuleKey; label: string; icon: typeof LayoutDashboard }> =
+    user.role === 'ORANG_TUA' || user.role === 'SISWA'
+      ? [
+          { key: 'portal_ortu', label: 'Beranda', icon: Home },
+          { key: 'nilai_tahfidz', label: 'Nilai', icon: Award },
+          { key: 'keuangan', label: 'Tagihan', icon: Receipt },
+          { key: 'keislaman', label: 'Keislaman', icon: MoonStarIcon },
+          { key: 'notifikasi', label: 'Pesan', icon: MessageSquare },
+        ]
+      : user.role === 'GURU'
+        ? [
+            { key: 'dashboard', label: 'Dasbor', icon: LayoutDashboard },
+            { key: 'jadwal_absensi', label: 'Jadwal/QR', icon: CalendarCheck },
+            { key: 'nilai_tahfidz', label: 'Nilai', icon: Award },
+            { key: 'keislaman', label: 'Keislaman', icon: MoonStarIcon },
+            { key: 'notifikasi', label: 'Notif', icon: BellRing },
+          ]
+        : user.role === 'WALI_KELAS'
+          ? [
+              { key: 'dashboard', label: 'Dasbor', icon: LayoutDashboard },
+              { key: 'keislaman', label: 'Keislaman', icon: MoonStarIcon },
+              { key: 'nilai_tahfidz', label: 'Nilai', icon: Award },
+              { key: 'portal_ortu', label: 'Portal', icon: MessageSquare },
+              { key: 'notifikasi', label: 'Notif', icon: BellRing },
+            ]
+          : [
+              { key: 'dashboard', label: 'Dasbor', icon: LayoutDashboard },
+              { key: 'ppdb', label: 'PPDB', icon: UserCheck },
+              { key: 'keuangan', label: 'Keuangan', icon: Wallet },
+              { key: 'notifikasi', label: 'Notif', icon: BellRing },
+              { key: 'laporan_dokumen', label: 'Laporan', icon: FileText },
+            ];
+  const bottomNavItems = bottomNavCandidates.filter((i) => canAccessModule(user, i.key)).slice(0, 5);
+
+  // FAB kontekstual per peran — hanya menavigasi ke modul yang boleh diakses.
+  const fabCandidate: { key: ModuleKey; label: string; icon: typeof LayoutDashboard } =
+    user.role === 'GURU'
+      ? { key: 'jadwal_absensi', label: 'Scan QR', icon: QrCodeIcon }
+      : user.role === 'WALI_KELAS'
+        ? { key: 'keislaman', label: 'Setoran Hafalan', icon: MoonStarIcon }
+        : user.role === 'TU'
+          ? { key: 'ppdb', label: 'PPDB', icon: UserCheckIcon }
+          : user.role === 'ORANG_TUA'
+            ? { key: 'portal_ortu', label: 'Pesan Guru', icon: MessageSquare }
+            : user.role === 'SISWA'
+              ? { key: 'silabus_lms', label: 'Tugas', icon: BookOpenCheck }
+              : { key: 'notifikasi', label: 'Notifikasi', icon: BellRing };
+  const fab = canAccessModule(user, fabCandidate.key) && activeModule !== fabCandidate.key ? fabCandidate : null;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
@@ -456,64 +517,6 @@ export default function App() {
                 )}
               </button>
 
-              {notifPopoverOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-lg z-30 overflow-hidden text-xs">
-                  <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                    <span className="font-bold text-slate-900">Notifikasi Push & Pengingat</span>
-                    <span className="font-mono text-[11px] text-amber-800 font-semibold">
-                      {unreadNotifs.length} belum dibaca
-                    </span>
-                  </div>
-                  <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
-                    {workspaceDb.notifications.length === 0 ? (
-                      <p className="p-4 text-slate-500">Belum ada notifikasi baru.</p>
-                    ) : (
-                      workspaceDb.notifications.slice(0, 5).map((ntf) => (
-                        <div
-                          key={ntf.id}
-                          className={`p-3.5 space-y-1 ${ntf.read ? 'bg-white' : 'bg-amber-50/50'}`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-slate-900 line-clamp-1">{ntf.title}</span>
-                            {!ntf.read && (
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await apiRequest(`/api/notifications/${ntf.id}/read`, { method: 'PATCH' });
-                                  loadWorkspace();
-                                }}
-                                className="text-[11px] text-emerald-800 font-semibold hover:underline shrink-0 cursor-pointer"
-                              >
-                                Dibaca
-                              </button>
-                            )}
-                          </div>
-                          <p className="text-slate-600 line-clamp-2">{ntf.message}</p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                  <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNotifPopoverOpen(false);
-                        setActiveModule('notifikasi');
-                      }}
-                      className="font-semibold text-emerald-800 hover:underline cursor-pointer"
-                    >
-                      Buka Pusat Notifikasi & Email →
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNotifPopoverOpen(false)}
-                      className="text-slate-500 hover:text-slate-800 cursor-pointer"
-                    >
-                      Tutup
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
 
             <span className="hidden xl:inline text-xs text-slate-500 whitespace-nowrap">
@@ -522,12 +525,11 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {liveNotice && (
-            <div className="mb-4 px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900">
-              {liveNotice}
-            </div>
-          )}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
+          <PullToRefresh onRefresh={async () => { await loadWorkspace(); await loadPublic(); }}>
+          <AnimatePresence mode="wait">
+          <motion.div key={activeModule} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: "easeOut" }}>
+
 
           {activeModule === 'dashboard' && (
             <DashboardView
@@ -660,8 +662,85 @@ export default function App() {
           {activeModule === 'silabus_lms' && (
             <SyllabusAndLmsView user={user} db={workspaceDb} activeUnit={activeUnit} onRefresh={loadWorkspace} />
           )}
+          </motion.div>
+          </AnimatePresence>
+          </PullToRefresh>
         </main>
       </div>
+
+      <SwipeToast message={liveNotice} onDismiss={() => setLiveNotice(null)} />
+
+      {fab && (
+        <motion.button
+          type="button"
+          onClick={() => setActiveModule(fab.key)}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileTap={{ scale: 0.94 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+          className="fx-fab fixed right-4 z-30 lg:hidden inline-flex items-center gap-2 min-h-12 px-4 rounded-full bg-emerald-950 text-white text-xs font-bold shadow-xl cursor-pointer"
+          aria-label={fab.label}
+        >
+          <fab.icon className="h-5 w-5" />
+          {fab.label}
+        </motion.button>
+      )}
+
+      <nav
+        className="fx-bottom-nav fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/97 backdrop-blur border-t border-slate-200"
+        aria-label="Navigasi bawah"
+      >
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.max(bottomNavItems.length, 1)}, minmax(0,1fr))` }}>
+          {bottomNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeModule === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setActiveModule(item.key)}
+                aria-current={active ? 'page' : undefined}
+                className="min-h-14 flex flex-col items-center justify-center gap-0.5 py-1.5 cursor-pointer"
+              >
+                <span
+                  className={`inline-flex items-center justify-center min-h-8 px-3.5 rounded-full transition-colors duration-200 ${
+                    active ? 'bg-emerald-950 text-white' : 'text-slate-500'
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className={`text-[10px] font-semibold ${active ? 'text-emerald-950' : 'text-slate-500'}`}>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <BottomSheet
+        open={notifPopoverOpen}
+        title="Notifikasi & Pengingat"
+        onClose={() => setNotifPopoverOpen(false)}
+      >
+        <div className="divide-y divide-slate-100 -mx-1">
+          {workspaceDb.notifications.length === 0 ? (
+            <p className="py-3 text-slate-500">Belum ada notifikasi baru.</p>
+          ) : (
+            workspaceDb.notifications.slice(0, 8).map((ntf) => (
+              <div key={ntf.id} className={`py-3 px-1 space-y-1 ${ntf.read ? '' : 'bg-amber-50/60 rounded-lg'}`}>
+                <p className="font-semibold text-slate-900 text-[13px]">{ntf.title}</p>
+                <p className="text-slate-600 text-xs leading-relaxed">{ntf.message}</p>
+              </div>
+            ))
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => { setNotifPopoverOpen(false); setActiveModule('notifikasi'); }}
+          className="mt-4 w-full min-h-11 rounded-lg bg-emerald-950 text-white text-xs font-bold cursor-pointer"
+        >
+          Buka Pusat Notifikasi
+        </button>
+      </BottomSheet>
 
       <PrintDocumentModal identity={workspaceDb.identity} doc={printDoc} onClose={() => setPrintDoc(null)} />
     </div>

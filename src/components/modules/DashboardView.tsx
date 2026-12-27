@@ -7,6 +7,7 @@ import {
 } from '../../shared/sisitLogic';
 import { formatRupiah, ROLE_LABELS } from '../../lib/api';
 import type { PrintableDoc } from '../PrintDocumentModal';
+import { FxCard, RollingNumber } from '../effects';
 
 interface DashboardViewProps {
   user: UserAccount;
@@ -84,39 +85,39 @@ export function DashboardView({ user, db, activeUnit, onNavigate, onPrint }: Das
 
       {/* Top KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <FxCard index={0} className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Siswa Aktif</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">{activeStudents.length}</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1"><RollingNumber value={activeStudents.length} /></p>
           <p className="text-xs text-slate-500 mt-2">
             TK {db.students.filter((s) => s.unit === 'TK' && s.status === 'AKTIF').length} · SD{' '}
             {db.students.filter((s) => s.unit === 'SD' && s.status === 'AKTIF').length} · SMP{' '}
             {db.students.filter((s) => s.unit === 'SMP' && s.status === 'AKTIF').length}
           </p>
-        </div>
+        </FxCard>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <FxCard index={1} className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Presensi Tercatat</p>
           <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
-            {presentCount}/{Math.max(todayAtt.length, activeStudents.length)}
+            <RollingNumber value={presentCount} />/{Math.max(todayAtt.length, activeStudents.length)}
           </p>
           <p className="text-xs text-slate-500 mt-2">Guru aktif: {db.teachers.length} pendidik</p>
-        </div>
+        </FxCard>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <FxCard index={2} className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Pemasukan Tagihan</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-emerald-800 mt-1">{formatRupiah(totalPaid)}</p>
+          <p className="text-base sm:text-2xl font-bold font-mono tabular-nums tracking-tight whitespace-nowrap text-emerald-800 mt-1"><RollingNumber value={totalPaid} format={formatRupiah} /></p>
           <p className="text-xs text-slate-500 mt-2">Sisa tunggakan: {formatRupiah(totalArrears)}</p>
-        </div>
+        </FxCard>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <FxCard index={3} className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Tindak Lanjut Operasional</p>
           <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
-            {pendingWaivers.length + pendingDispositions.length + unfilledJournals.length}
+            <RollingNumber value={pendingWaivers.length + pendingDispositions.length + unfilledJournals.length} />
           </p>
           <p className="text-xs text-slate-500 mt-2">
             Keringanan {pendingWaivers.length} · Disposisi {pendingDispositions.length} · Jurnal {unfilledJournals.length}
           </p>
-        </div>
+        </FxCard>
       </div>
 
       {/* Yayasan 3-Unit Comparison Table (Modul 9) */}
